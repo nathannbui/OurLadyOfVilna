@@ -1,0 +1,49 @@
+# Decision log
+
+Last updated 2026-12-13. Statuses: **Open** (no proposal yet or undecided), **Proposed** (recommendation
+waiting on approval), **Decided**. A proposal is not a requirement until its owner approves it.
+When a decision closes, update its row here and record the date and who decided.
+
+## Standing decisions
+
+These hold across every release and override anything else in the docs.
+
+| Date | Decision | Decided by | Consequences |
+| --- | --- | --- | --- |
+| 2026-12-13 | **The website stores no children's information and no school or class records.** Religious education registration does not keep student data on the site. | Nathan (developer) | F08 is an information page plus a printable PDF form only; families return paper forms to the parish. No RE tables, uploads, form endpoints or logs. Removes R-04 by design. Reversing this needs a new recorded decision and a diocesan policy check. See [scope.md](../01-initiation/scope.md#what-the-religious-education-feature-f08-must-not-do). |
+
+## Open decisions (D-01 to D-21)
+
+| ID | Decision | Owner | Blocks | Proposal | Status |
+| --- | --- | --- | --- | --- | --- |
+| D-01 | Current contact info and leadership | Pastor / office | F14, About | None: verify every item | Decided |
+| D-02 | Verified Mass and confession schedules | Pastor | F02, F03 | None: verify every time and day | Decided |
+| D-03 | Current baptism requirements | Pastor | F04 | None: the printed section was crossed out | Proposed |
+| D-04 | Current marriage requirements | Pastor | F04 | Confirm the "one year notice" rule still applies | Proposed |
+| D-05 | Official EN and VI mission statement | Pastor | About | Publish the 1997 Vietnamese text as the original, with a church-reviewed English translation | Decided |
+| D-06 | Logo and branding | Pastor / staff | Design | Use the existing logo if one exists; otherwise a typographic wordmark | Proposed |
+| D-07 | Actual ministries and groups | Staff | F12 | None: collect a list | Proposed |
+| D-08 | Facebook page and livestream links | Staff | F11, F14 | None: collect URLs | Decided |
+| D-09 | Religious education registration form fields | RE coordinator | F08 | Start from the current paper form, then remove anything not needed. Published as a printable PDF only. | Decided |
+| D-10 | Does Sunday school registration need payment? | Pastor | F08 | No online payment; families pay in person as today | Open |
+| D-11 | Online Mass intention requests? | Pastor | F09 | R1: instructions only. R2: request form, staff call back to confirm, no online payment | Open |
+| D-12 | Mass intention review and confirmation | Office | F09 | None: document how the office does it today | Open |
+| D-13 | How staff retrieve registration records | RE coordinator + developer | F15 | No registration, student or class records on the website; records stay with the parish | Decided (2026-12-13, Nathan) |
+| D-14 | Bulletin uploads in the dashboard? | Pastor / staff | F05 | Yes: a simple "upload this week's PDF" module | Proposed |
+| D-15 | Bulletin editor later? | Pastor | Later | Defer; revisit 6 months after launch | Proposed |
+| D-16 | Email notification workflow | Pastor / staff | F13 | Weekly bulletin email plus a "send to subscribers" button staff use deliberately; never automatic | Proposed |
+| D-17 | SMS within budget? | Pastor + developer | F13c | Defer: fixed 10DLC registration fees alone use about half the budget, and Vietnamese diacritics cut segments to 70 characters | Proposed |
+| D-18 | Final technology stack | Developer | Everything technical | Astro + TypeScript on Cloudflare Workers, D1, R2, Cloudflare Access, Turnstile; Resend for email in R2 (about $11/yr) | Proposed |
+| D-19 | Domain name and ownership | Pastor | Launch | A church-owned .org, registered in a church-owned account | Proposed |
+| D-20 | Data retention and privacy policy | Pastor + diocese | F09, F13 | Covers only Mass intention requests and email subscribers (no children's data exists to retain); check diocesan policy | Proposed |
+| D-21 | Staff access and account ownership | Pastor | Auth, launch | Church email address owns all accounts; at least two people hold owner access; developer is an admin | Proposed |
+
+> D-01, D-02, D-05, D-08 and D-09 are marked Decided in the master plan doc. Their content (contacts,
+> schedules, mission text, links, form) still has to arrive from the church and be verified before it is
+> published.
+
+## Checkpoint approvals
+
+| Date | Checkpoint | Approved by | Notes |
+| --- | --- | --- | --- |
+| 2026-12-13 | 2. Requirements (v1.0) | Nathan | Includes the upload caps (10 MB per image, 20 MB per PDF), the 3-pin limit and the 2.5 s LCP target. Open items in srs.md §6 remain gated on their decisions. |
