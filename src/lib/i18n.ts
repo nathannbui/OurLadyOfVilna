@@ -49,6 +49,7 @@ const en = {
   home: 'Home',
   nav: {
     ourParish: 'Our parish', massTimes: 'Mass times', parishLife: 'Parish life', prayerCards: 'Prayer cards', contact: 'Contact',
+    ourParishAll: 'About the parish', parishLifeAll: 'All of parish life',
   },
   sub: {
     history: 'Our history', mission: 'Our mission', bulletin: 'Liên Kết bulletin', faithFormation: 'Faith formation',
@@ -62,23 +63,26 @@ const en = {
   comingSoon: 'This information is being confirmed with the parish. Please check the parish directory in the meantime.',
   welcome: {
     place: 'Worcester, Massachusetts',
-    intro: 'Welcome to the Vietnamese Martyrs Catholic Community.\nJoin us for Mass in English or Vietnamese.',
-    viewMassTimes: 'View Mass times',
+    intro: 'Home of the Vietnamese Martyrs Catholic Community in Worcester. Mass is celebrated every weekend in Vietnamese and English.',
+    viewMassTimes: 'Mass times',
     directions: 'Get directions',
     illustration: 'An illustration of Our Lady of Vilna on Sterling Street',
   },
   band: {
-    title: 'Weekend Mass', details: 'Schedule details', next: 'Next Mass', changes: 'Schedule changes',
+    title: 'Mass this weekend', details: 'Weekday Mass, confession and holy days', next: 'Next Mass', changes: 'Schedule change',
     saturdayVigil: 'Saturday vigil', comingSoon: 'Mass times are being confirmed with the parish.',
+    nextLine: (day: string, time: string, language: string) => `The next Mass is ${day} at ${time}, in ${language}.`,
   },
   news: {
-    label: 'This week', title: 'News & events', announcements: 'Announcements', none: 'No announcements right now.',
+    label: 'This week', title: 'News & events', thisWeek: 'This week at the parish',
+    bulletinOf: (date: string) => `Liên Kết for ${date}`, openBulletin: 'Open the bulletin', earlier: 'Earlier bulletins',
+    nothingYet: 'Nothing has been posted for this week yet.', announcements: 'Announcements', none: 'No announcements right now.',
     back: 'News & events', posted: 'Posted', scheduleChange: 'Schedule change', allNews: 'All news & events',
     upcoming: 'Upcoming events', past: 'Past events', noEvents: 'No upcoming events right now.',
     latestBulletin: 'This week’s bulletin', readBulletin: 'Read the bulletin', watchOnline: 'Watch Mass online',
   },
   life: {
-    label: 'Our community', title: 'Parish life',
+    label: 'Our community', title: 'Parish life', groupsTitle: 'Join a parish group', faithTitle: 'Preparing for the sacraments',
     intro: 'Read the Liên Kết bulletin, find out about sacrament preparation, or get involved in a parish group.',
     bulletinText: 'Our parish bulletin takes its name from the Vietnamese word for connection. Read the pledge our community made in Worcester on February 16, 1997.',
     readPledge: 'Read the community pledge',
@@ -93,14 +97,20 @@ const en = {
     pause: 'Pause', play: 'Play', sound: 'Sound', of: 'of', choose: 'Choose a prayer card',
   },
   history: {
-    label: 'Our history', title: 'A century on\nSterling Street', readStory: 'Read the centennial story',
+    label: 'Our history', title: 'A century on\nSterling Street', readStory: 'Read the centennial story in the Catholic Free Press',
+    dates: 'Dates in the parish’s history',
     photoAlt: 'The church seen from Sterling Street',
   },
   ourParish: { intro: 'Our Lady of Vilna is home to the Vietnamese Martyrs Catholic Community in Worcester, Massachusetts. We celebrate Mass in English and Vietnamese.' },
-  mission: { title: 'Our mission', caption: 'Liên Kết · Worcester · February 16, 1997', originalNote: 'The pledge was written in Vietnamese; this is the English translation.' },
+  mission: {
+    title: 'Our mission', caption: 'The pledge of the Vietnamese Martyrs Catholic Community, Worcester, February 16, 1997',
+    originalNote: 'The pledge was written in Vietnamese. The original is printed beside this translation.', original: 'The Vietnamese original', firstLine: 'From the community’s pledge',
+  },
   massTimes: {
     title: 'Mass times', weekend: 'Weekend Mass', weekday: 'Weekday Mass', confession: 'Confession', intentions: 'Mass intentions',
     note: 'For weekday Mass, confession, holy days and changes to the weekend schedule, please check with the parish before visiting.',
+    lede: 'Every weekend in Vietnamese and English.', notListed: 'Weekday Mass, confession and holy days are not listed here yet. The parish office can tell you the current times.',
+    where: 'Where', entranceCaption: 'The main doors of the church.', online: 'Watching from home',
   },
   livestream: {
     title: 'Livestream', intro: 'Mass is streamed on the parish Facebook page.', watch: 'Watch on Facebook',
@@ -118,15 +128,16 @@ const en = {
   bulletins: { archive: 'Bulletin archive', latest: 'Latest bulletin', none: 'No bulletins have been posted yet.', pdf: 'PDF' },
   contact: {
     title: 'Contact', visit: 'Visit us', office: 'Parish office', phone: 'Phone', email: 'Email', hours: 'Office hours',
-    officeText: 'Look up Our Lady of Vilna in the Diocese of Worcester directory for current parish office contact details.',
+    officeText: 'The parish office’s phone number and hours are kept up to date in the Diocese of Worcester’s parish directory.',
+    lede: 'How to find the church and reach the parish office.', streetCaption: 'Our Lady of Vilna seen from Sterling Street.',
     directory: 'Parish directory', directions: 'Get directions', facebook: 'Facebook page',
   },
   footer: {
-    diocese: 'Diocese of Worcester', visit: 'Visit us', contact: 'Contact', directory: 'Parish directory',
+    diocese: 'Diocese of Worcester', visit: 'Visit us', contact: 'Contact', directory: 'Parish directory', office: 'Parish office phone and hours',
     credits: 'Photo credits', top: 'Back to top', privacy: 'This website uses no tracking cookies. It remembers your language choice on this device only.',
   },
   credits: {
-    title: 'Photo credits', author: 'Farragutful · Wikimedia Commons',
+    title: 'Photo credits', author: 'Photographs by Farragutful, via Wikimedia Commons',
     text: 'The church and garden photographs were cropped and color adjusted. The AI-assisted etching adapts the Sterling Street photograph, changing the landscaping and omitting the foreground statue and flagpole.',
     license: 'CC BY-SA 4.0', street: 'Sterling Street', entrance: 'Church entrance', garden: 'Parish garden', fan: 'Construct Design',
   },
@@ -151,7 +162,10 @@ const vi: Dict = {
   menu: 'Danh mục',
   closeMenu: 'Đóng',
   home: 'Trang chủ',
-  nav: { ourParish: 'Giáo xứ', massTimes: 'Giờ lễ', parishLife: 'Sinh hoạt', prayerCards: 'Thẻ cầu nguyện', contact: 'Liên hệ' },
+  nav: {
+    ourParish: 'Giáo xứ', massTimes: 'Giờ lễ', parishLife: 'Sinh hoạt', prayerCards: 'Thẻ cầu nguyện', contact: 'Liên hệ',
+    ourParishAll: 'Về giáo xứ', parishLifeAll: 'Tất cả sinh hoạt',
+  },
   sub: {
     history: 'Lịch sử giáo xứ', mission: 'Tôn chỉ', bulletin: 'Bản tin Liên Kết', faithFormation: 'Giáo lý',
     parishGroups: 'Các hội đoàn', newsEvents: 'Tin tức & sinh hoạt', gallery: 'Hình ảnh', livestream: 'Thánh lễ trực tuyến',
@@ -164,23 +178,26 @@ const vi: Dict = {
   comingSoon: 'Thông tin này đang được giáo xứ xác nhận. Trong lúc chờ, xin xem danh bạ giáo xứ.',
   welcome: {
     place: 'Worcester, Massachusetts',
-    intro: 'Cộng đoàn Các Thánh Tử Đạo Việt Nam kính mời quý vị tham dự Thánh lễ bằng tiếng Việt hoặc tiếng Anh.',
-    viewMassTimes: 'Xem giờ lễ',
+    intro: 'Mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester. Thánh lễ được cử hành mỗi cuối tuần bằng tiếng Việt và tiếng Anh.',
+    viewMassTimes: 'Giờ lễ',
     directions: 'Chỉ đường',
     illustration: 'Tranh minh họa nhà thờ Đức Mẹ Vilna trên đường Sterling',
   },
   band: {
-    title: 'Lễ cuối tuần', details: 'Chi tiết giờ lễ', next: 'Thánh lễ kế tiếp', changes: 'Thay đổi giờ lễ',
+    title: 'Thánh lễ cuối tuần này', details: 'Lễ ngày thường, giải tội và lễ trọng', next: 'Thánh lễ kế tiếp', changes: 'Thay đổi giờ lễ',
     saturdayVigil: 'Lễ vọng thứ Bảy', comingSoon: 'Giờ lễ đang được giáo xứ xác nhận.',
+    nextLine: (day: string, time: string, language: string) => `Thánh lễ kế tiếp vào ${day} lúc ${time}, bằng ${language.charAt(0).toLowerCase()}${language.slice(1)}.`,
   },
   news: {
-    label: 'Tuần này', title: 'Tin tức & sinh hoạt', announcements: 'Thông báo', none: 'Hiện chưa có thông báo.',
+    label: 'Tuần này', title: 'Tin tức & sinh hoạt', thisWeek: 'Tuần này tại giáo xứ',
+    bulletinOf: (date: string) => `Liên Kết ngày ${date}`, openBulletin: 'Mở bản tin', earlier: 'Các bản tin trước',
+    nothingYet: 'Tuần này chưa có thông báo nào.', announcements: 'Thông báo', none: 'Hiện chưa có thông báo.',
     back: 'Tin tức & sinh hoạt', posted: 'Đăng ngày', scheduleChange: 'Thay đổi giờ lễ', allNews: 'Tất cả tin tức & sinh hoạt',
     upcoming: 'Sinh hoạt sắp tới', past: 'Sinh hoạt đã qua', noEvents: 'Hiện chưa có sinh hoạt sắp tới.',
     latestBulletin: 'Bản tin tuần này', readBulletin: 'Đọc bản tin', watchOnline: 'Xem thánh lễ trực tuyến',
   },
   life: {
-    label: 'Cộng đoàn', title: 'Đời sống giáo xứ',
+    label: 'Cộng đoàn', title: 'Đời sống giáo xứ', groupsTitle: 'Tham gia hội đoàn', faithTitle: 'Chuẩn bị lãnh nhận bí tích',
     intro: 'Tìm hiểu về bản tin Liên Kết, các lớp giáo lý chuẩn bị lãnh nhận bí tích và các hội đoàn trong giáo xứ.',
     bulletinText: 'Bản tin Liên Kết lưu giữ lời cam kết của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester ngày 16 tháng 2 năm 1997.',
     readPledge: 'Đọc tôn chỉ',
@@ -195,14 +212,20 @@ const vi: Dict = {
     pause: 'Tạm dừng', play: 'Tiếp tục', sound: 'Âm thanh', of: '/', choose: 'Chọn một thẻ cầu nguyện',
   },
   history: {
-    label: 'Lịch sử giáo xứ', title: 'Một thế kỷ trên\nđường Sterling', readStory: 'Đọc bài viết kỷ niệm 100 năm',
+    label: 'Lịch sử giáo xứ', title: 'Một thế kỷ trên\nđường Sterling', readStory: 'Đọc bài viết kỷ niệm 100 năm trên Catholic Free Press',
+    dates: 'Những mốc thời gian của giáo xứ',
     photoAlt: 'Nhà thờ nhìn từ đường Sterling',
   },
   ourParish: { intro: 'Giáo Xứ Đức Mẹ Vilna là mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester, Massachusetts. Giáo xứ cử hành Thánh lễ bằng tiếng Anh và tiếng Việt.' },
-  mission: { title: 'Tôn chỉ', caption: 'Liên Kết · Worcester · 16 tháng 2 năm 1997', originalNote: '' },
+  mission: {
+    title: 'Tôn chỉ', caption: 'Tôn chỉ của Cộng đoàn Các Thánh Tử Đạo Việt Nam, Worcester, ngày 16 tháng 2 năm 1997',
+    originalNote: '', original: 'Nguyên bản tiếng Việt', firstLine: 'Trích tôn chỉ của cộng đoàn',
+  },
   massTimes: {
     title: 'Giờ lễ', weekend: 'Lễ cuối tuần', weekday: 'Lễ ngày thường', confession: 'Giải tội', intentions: 'Xin lễ',
     note: 'Xin liên hệ giáo xứ trước khi đến để xác nhận giờ lễ ngày thường, giờ giải tội, lễ trọng và những thay đổi vào cuối tuần.',
+    lede: 'Mỗi cuối tuần bằng tiếng Việt và tiếng Anh.', notListed: 'Giờ lễ ngày thường, giờ giải tội và lễ trọng chưa được đăng ở đây. Văn phòng giáo xứ sẽ cho quý vị biết giờ hiện tại.',
+    where: 'Địa điểm', entranceCaption: 'Cửa chính nhà thờ.', online: 'Tham dự tại nhà',
   },
   livestream: {
     title: 'Thánh lễ trực tuyến', intro: 'Thánh lễ được phát trực tuyến trên trang Facebook của giáo xứ.', watch: 'Xem trên Facebook',
@@ -220,15 +243,16 @@ const vi: Dict = {
   bulletins: { archive: 'Các bản tin trước', latest: 'Bản tin mới nhất', none: 'Chưa có bản tin.', pdf: 'PDF' },
   contact: {
     title: 'Liên hệ', visit: 'Địa chỉ', office: 'Văn phòng giáo xứ', phone: 'Điện thoại', email: 'Email', hours: 'Giờ văn phòng',
-    officeText: 'Xin tìm Giáo Xứ Đức Mẹ Vilna trong danh bạ của Giáo phận Worcester để xem thông tin liên lạc mới nhất của văn phòng giáo xứ.',
+    officeText: 'Số điện thoại và giờ làm việc của văn phòng giáo xứ được cập nhật trong danh bạ giáo xứ của Giáo phận Worcester.',
+    lede: 'Cách tìm đến nhà thờ và liên lạc văn phòng giáo xứ.', streetCaption: 'Nhà thờ Đức Mẹ Vilna nhìn từ đường Sterling.',
     directory: 'Danh bạ giáo xứ', directions: 'Chỉ đường', facebook: 'Trang Facebook',
   },
   footer: {
-    diocese: 'Giáo phận Worcester', visit: 'Địa chỉ', contact: 'Liên hệ', directory: 'Danh bạ giáo xứ',
+    diocese: 'Giáo phận Worcester', visit: 'Địa chỉ', contact: 'Liên hệ', directory: 'Danh bạ giáo xứ', office: 'Điện thoại và giờ văn phòng giáo xứ',
     credits: 'Nguồn hình ảnh', top: 'Về đầu trang', privacy: 'Trang mạng này không dùng cookie theo dõi. Trang chỉ ghi nhớ ngôn ngữ quý vị chọn trên thiết bị này.',
   },
   credits: {
-    title: 'Nguồn hình ảnh', author: 'Farragutful · Wikimedia Commons',
+    title: 'Nguồn hình ảnh', author: 'Ảnh của Farragutful, trên Wikimedia Commons',
     text: 'Ảnh nhà thờ và khu vườn đã được cắt và chỉnh màu. Tranh minh họa được phỏng theo ảnh đường Sterling với sự hỗ trợ của AI, có thay đổi cảnh quan và lược bỏ bức tượng cùng cột cờ ở tiền cảnh.',
     license: 'CC BY-SA 4.0', street: 'Đường Sterling', entrance: 'Lối vào nhà thờ', garden: 'Vườn giáo xứ', fan: 'Construct Design',
   },

@@ -1,5 +1,5 @@
 ---
-import Icon from './Icon.astro';
+/** An announcement on a list: when it was posted, its title and its first lines. */
 import { announcementDate, type Announcement } from '../lib/db';
 import { localize } from '../lib/domain/content';
 import { excerpt } from '../lib/markup';
@@ -10,13 +10,16 @@ interface Props { lang: Lang; item: Announcement; headingLevel?: 'h2' | 'h3' }
 const { lang, item, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 const body = localize(item.body, lang);
+const d = announcementDate(item);
 ---
-<article class="item">
-  <p class="item__meta">
-    {item.kind === 'schedule_change' && <span class="badge badge--warn">{t(lang).news.scheduleChange}</span>}
-    {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}
+<article class="entry">
+  <time class="entry__date" datetime={d.toISOString()}>
+    <span class="entry__day">{formatDate(d, lang, { day: 'numeric' })}</span><span class="entry__month">{formatDate(d, lang, { month: 'short' })}</span>
+  </time>
+  <div>
+    {item.kind === 'schedule_change' && <p class="entry__kind">{t(lang).news.scheduleChange}</p>}
+    <H class="entry__title"><a href={href(lang, 'parish-life', 'news', item.slug)}><Text lang={lang} value={item.title} /></a></H>
+    {body.text && <p class="entry__meta" lang={body.lang}>{excerpt(body.text)}</p>}
     <AutoNote lang={lang} values={[item.title, item.body]} variant="tag" />
-  </p>
-  <H class="item__title"><a href={href(lang, 'parish-life', 'news', item.slug)}><Text lang={lang} value={item.title} /><Icon name="arrow" size={22} /></a></H>
-  {body.text && <p class="item__sub" lang={body.lang}>{excerpt(body.text)}</p>}
+  </div>
 </article>

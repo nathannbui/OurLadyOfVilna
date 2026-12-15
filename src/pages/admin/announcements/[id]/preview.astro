@@ -1,7 +1,7 @@
 ---
 /** US-25 / FR-104: a draft rendered in the public layout, visible only behind the dashboard. */
 import Base from '../../../../layouts/Base.astro';
-import PageSpread from '../../../../components/PageSpread.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import Text from '../../../../components/Text.astro';
 import { getAnnouncement, announcementDate } from '../../../../lib/db';
 import { intParam } from '../../../../lib/forms';
@@ -15,9 +15,10 @@ const s = t(lang);
 ---
 <Base lang={lang} title={localize(item.title, lang).text} alternate={false}>
   <div class="container"><p class="preview-bar"><strong>Preview.</strong> {item.status === 'draft' ? 'This draft is not on the public website.' : 'This is how it looks on the website.'} <a href={`/admin/announcements/${item.id}/`}>Back to editing</a></p></div>
-  <PageSpread lang={lang} title={localize(item.title, lang).text} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
+  <PageHead lang={lang} title={localize(item.title, lang).text} parent={{ label: s.news.back, path: ['parish-life', 'news'] }} />
+  <div class="container page-body">
     <p class="item__meta">{item.kind === 'schedule_change' && <span class="badge badge--warn">{s.news.scheduleChange}</span>}{s.news.posted} {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}</p>
     <div class="narrow"><Text lang={lang} value={item.body} rich /></div>
-  </PageSpread>
+  </div>
 </Base>
 <style>.preview-bar { background: var(--color-warning-bg); padding: var(--space-3) var(--space-4); border-radius: var(--radius); margin: var(--space-5) 0 0; } .narrow { max-width: 44rem; }</style>

@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageSpread from '../../../../components/PageSpread.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import AutoNote from '../../../../components/AutoNote.astro';
 import Text from '../../../../components/Text.astro';
 import { langParam, notFound } from '../../../../lib/page';
@@ -17,13 +17,15 @@ if (!item || !isPubliclyVisible(item, new Date())) return notFound();
 const title = localize(item.title, lang);
 ---
 <Base lang={lang} title={title.text} description={excerpt(localize(item.body, lang).text)}>
-  <PageSpread lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
+  <PageHead lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} parent={{ label: s.news.back, path: ['parish-life', 'news'] }}>
     <p class="item__meta">
-      {item.kind === 'schedule_change' && <span class="badge badge--warn">{s.news.scheduleChange}</span>}
+      {item.kind === 'schedule_change' && <><span class="badge badge--warn">{s.news.scheduleChange}</span>{' '}</>}
       {s.news.posted} {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}
     </p>
+  </PageHead>
+  <div class="container page-body">
     <AutoNote lang={lang} values={[item.title, item.body]} />
-    <div class="body"><Text lang={lang} value={item.body} rich /></div>
-  </PageSpread>
+    <div class="body reading"><Text lang={lang} value={item.body} rich /></div>
+  </div>
 </Base>
-<style>.body { max-width: 40em; font-size: 1.0625rem; } .item__meta { margin-bottom: 20px; }</style>
+<style>.body { max-width: 36em; } .item__meta { margin: 0; color: var(--umber); }</style>

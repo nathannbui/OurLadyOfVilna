@@ -1,11 +1,11 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageSpread from '../../../../components/PageSpread.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import Verified from '../../../../components/Verified.astro';
-import Icon from '../../../../components/Icon.astro';
+import OfficeNote from '../../../../components/OfficeNote.astro';
 import { langPaths } from '../../../../lib/page';
 import { t, href, type Lang } from '../../../../lib/i18n';
-import { religiousEducation as re, sacraments, visible, links } from '../../../../content/parish';
+import { religiousEducation as re, sacraments, visible } from '../../../../content/parish';
 import { pagePhoto } from '../../../../lib/photos';
 export const prerender = true;
 export const getStaticPaths = langPaths;
@@ -14,35 +14,34 @@ const s = t(lang);
 const sacramentPages = sacraments.filter(visible); // FR-21
 ---
 <Base lang={lang} title={s.sub.faithFormation} description={s.life.faithText}>
-  <PageSpread lang={lang} title={s.sub.faithFormation} section={{ label: s.nav.parishLife, path: ['parish-life'] }} photo={pagePhoto('entrance', lang)}>
-    <p class="intro">{s.life.faithText}</p>
-    <a class="arrow-link" href={links.parishDirectory} rel="noopener noreferrer">{s.life.findOffice}<Icon name="arrow" /></a>
-
-    {visible(re) && (re.schedule || re.ages || re.fees) && (
-      <Verified lang={lang} block={re} showDate quiet>
-        {re.schedule && <><h2>{s.re.schedule}</h2><p>{re.schedule[lang]}</p></>}
-        {re.ages && <><h2>{s.re.ages}</h2><p>{re.ages[lang]}</p></>}
-        {re.fees && <><h2>{s.re.fees}</h2><p>{re.fees[lang]}</p></>}
-      </Verified>
-    )}
-
-    {/* FR-81, FR-82, BR-02: a printable PDF only. No form, upload or email-to-submit here, ever. */}
-    <h2>{s.re.register}</h2>
-    <p>{re.register[lang]}</p>
-    <p class="muted small">{s.re.paperOnly}</p>
-    {re.formPdf && <a class="button" href={re.formPdf} download>{s.re.form}</a>}
-
-    {sacramentPages.length > 0 && (
-      <>
-        <h2>{s.sub.sacraments}</h2>
-        <ul class="rows">{sacramentPages.map((x) => <li><a href={href(lang, 'parish-life', 'faith-formation', x.slug)}>{x.title[lang]}<Icon name="arrow" size={24} /></a></li>)}</ul>
-      </>
-    )}
-
-    <ul class="rows more">
-      <li><a href={href(lang, 'parish-life', 'bulletin')}>{s.sub.bulletin}<Icon name="arrow" size={24} /></a></li>
-      <li><a href={href(lang, 'parish-life', 'parish-groups')}>{s.sub.parishGroups}<Icon name="arrow" size={24} /></a></li>
-    </ul>
-  </PageSpread>
+  <PageHead lang={lang} title={s.sub.faithFormation} lede={s.life.faithText} parent={{ label: s.nav.parishLife, path: ['parish-life'] }} photo={pagePhoto('entrance', lang)} />
+  <div class="container page-body split">
+    <div>
+      {visible(re) && (re.schedule || re.ages || re.fees) && (
+        <Verified lang={lang} block={re} showDate quiet>
+          {re.schedule && <section class="block"><h2>{s.re.schedule}</h2><p>{re.schedule[lang]}</p></section>}
+          {re.ages && <section class="block"><h2>{s.re.ages}</h2><p>{re.ages[lang]}</p></section>}
+          {re.fees && <section class="block"><h2>{s.re.fees}</h2><p>{re.fees[lang]}</p></section>}
+        </Verified>
+      )}
+      {/* FR-81, FR-82, BR-02: a printable PDF only. No form, upload or email-to-submit here, ever. */}
+      <section class="block">
+        <h2>{s.re.register}</h2>
+        <p class="reading">{re.register[lang]}</p>
+        <p class="small muted">{s.re.paperOnly}</p>
+        {re.formPdf && <a class="button" href={re.formPdf} download>{s.re.form}</a>}
+      </section>
+      {sacramentPages.length > 0 && (
+        <section class="block">
+          <h2>{s.sub.sacraments}</h2>
+          <ul class="links">{sacramentPages.map((x) => <li><a href={href(lang, 'parish-life', 'faith-formation', x.slug)}>{x.title[lang]}</a></li>)}</ul>
+        </section>
+      )}
+    </div>
+    <aside class="side"><OfficeNote lang={lang} /></aside>
+  </div>
 </Base>
-<style>.small { font-size: var(--text-sm); line-height: 1.7; } .more { margin-top: 40px; }</style>
+<style>
+  .links { list-style: none; padding: 0; }
+  .links a { display: inline-flex; min-height: var(--tap); align-items: center; font: 400 1.375rem/1.3 var(--font-serif); }
+</style>

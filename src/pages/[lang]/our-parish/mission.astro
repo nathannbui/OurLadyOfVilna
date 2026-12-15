@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageSpread from '../../../components/PageSpread.astro';
+import PageHead from '../../../components/PageHead.astro';
 import Verified from '../../../components/Verified.astro';
 import { langPaths } from '../../../lib/page';
 import { t, type Lang } from '../../../lib/i18n';
@@ -10,24 +10,32 @@ export const prerender = true;
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const s = t(lang);
-// D-05: the Vietnamese pledge is the original text.
-const lines = mission[lang];
+// D-05: the Vietnamese pledge is the original. On the English page it is printed beside the translation.
+const garden = pagePhoto('garden', lang);
 ---
 <Base lang={lang} title={s.mission.title}>
-  <PageSpread lang={lang} title={s.mission.title} section={{ label: s.nav.ourParish, path: ['our-parish'] }} photo={pagePhoto('garden', lang)}>
+  <PageHead lang={lang} title={s.mission.title} lede={s.mission.caption} parent={{ label: s.nav.ourParish, path: ['our-parish'] }} photo={garden} />
+  <div class="container page-body">
     <Verified lang={lang} block={mission} showDate>
-      <figure class="pledge">
-        <figcaption>{s.mission.caption}</figcaption>
-        <blockquote lang={lang}>{lines.map((l) => <p>{l}</p>)}</blockquote>
-        {lang === 'en' && s.mission.originalNote && <p class="pledge__note">{s.mission.originalNote}</p>}
-      </figure>
+      {lang === 'en' ? (
+        <>
+          <div class="parallel">
+            <div><ol class="pledge" lang="en">{mission.en.map((l) => <li>{l}</li>)}</ol></div>
+            <div><h2 class="parallel__h">{s.mission.original}</h2><ol class="pledge pledge--original" lang="vi">{mission.vi.map((l) => <li>{l}</li>)}</ol></div>
+          </div>
+          <p class="small muted">{s.mission.originalNote}</p>
+        </>
+      ) : (
+        <ol class="pledge" lang="vi">{mission.vi.map((l) => <li>{l}</li>)}</ol>
+      )}
     </Verified>
-  </PageSpread>
+  </div>
 </Base>
 <style>
-  .pledge { margin: 0; }
-  figcaption { font: 500 0.75rem/1.5 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bronze); margin-bottom: 20px; }
-  blockquote { margin: 0; padding-left: 24px; border-left: 1px solid var(--gold); }
-  blockquote p { font: 400 clamp(1.25rem, 1.6vw, 1.42rem)/1.55 var(--font-serif); letter-spacing: -0.012em; color: var(--copy); margin-bottom: 14px; }
-  .pledge__note { color: var(--umber); font-size: var(--text-xs); margin-top: 12px; }
+  .pledge { list-style: none; margin: 0 0 24px; padding: 0; counter-reset: none; }
+  .pledge li { font: 400 clamp(1.3125rem, 1.8vw, 1.5rem)/1.5 var(--font-serif); color: var(--walnut); margin-bottom: 16px; max-width: 30em; }
+  .pledge--original li { font-size: 1.1875rem; font-style: italic; color: var(--copy); }
+  .parallel { display: grid; gap: 40px; }
+  @media (min-width: 900px) { .parallel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; } .parallel__h { margin-top: -2.4rem; } }
+  .parallel__h { font: 500 0.9375rem/1.5 var(--font-body); color: var(--bronze); margin-bottom: 12px; }
 </style>

@@ -18,7 +18,7 @@ import Icon from './Icon.astro';
 import { t, type Lang } from '../lib/i18n';
 import { visiblePrayerCards } from '../content/parish';
 interface Props { lang: Lang; headingLevel?: 'h1' | 'h2'; label?: boolean }
-const { lang, headingLevel = 'h2', label = true } = Astro.props;
+const { lang, headingLevel = 'h2', label = false } = Astro.props;
 const s = t(lang);
 const cards = visiblePrayerCards().slice(0, 7);
 const n = cards.length;

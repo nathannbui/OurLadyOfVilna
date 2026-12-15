@@ -12,9 +12,9 @@ const show = anyAuto(lang, ...values);
 const s = t(lang);
 ---
 {show && (variant === 'tag'
-  ? <span class="auto-tag">· {s.auto.tag}</span>
+  ? <span class="auto-tag">{s.auto.tag}</span>
   : <p class="auto-note">{s.auto.note}</p>)}
 <style>
   .auto-note { margin: 0 0 18px; font: italic 400 0.9375rem/1.5 var(--font-body); color: var(--umber, #625449); }
-  .auto-tag { font-style: italic; }
+  .auto-tag { display: block; font: italic 400 0.875rem/1.5 var(--font-serif); color: var(--umber); }
 </style>
