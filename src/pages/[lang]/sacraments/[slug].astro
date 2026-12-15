@@ -1,0 +1,32 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import Verified from '../../../components/Verified.astro';
+import { LANGS, t, href, type Lang } from '../../../lib/i18n';
+import { sacraments, contact, visible } from '../../../content/parish';
+export const prerender = true;
+// FR-21: an unverified sacrament page is not built at all on the live site.
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => sacraments.filter(visible).map((x) => ({ params: { lang, slug: x.slug }, props: { x } })));
+}
+const { x } = Astro.props as { x: (typeof sacraments)[number] };
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={x.title[lang]} description={x.intro[lang]}>
+  <PageHeader title={x.title[lang]} intro={x.intro[lang]}>
+    <p slot="eyebrow"><a href={href(lang, 'sacraments')}>{s.sacraments.title}</a></p>
+  </PageHeader>
+  <div class="container narrow stack">
+    <Verified lang={lang} block={x} showDate>
+      <section><h2>{s.sacraments.requirements}</h2><ul>{x.requirements[lang].map((r) => <li>{r}</li>)}</ul></section>
+      <section><h2>{s.sacraments.steps}</h2><ol>{x.steps[lang].map((r) => <li>{r}</li>)}</ol></section>
+      <section class="card">
+        <h2>{s.sacraments.contact}</h2>
+        <p>{x.contact[lang]}</p>
+        {visible(contact) && contact.phone && <p><a class="button" href={`tel:${contact.phone}`}>{s.call} {contact.phoneDisplay}</a></p>}
+      </section>
+    </Verified>
+  </div>
+</Base>
+<style>.narrow { max-width: 44rem; } .card > :last-child { margin-bottom: 0; }</style>

@@ -1,0 +1,173 @@
+---
+import '../styles/global.css';
+import { t, href, switchPath, otherLang, type Lang } from '../lib/i18n';
+import { contact, visible, sacraments } from '../content/parish';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  /** Set false on pages that exist in only one language (none today). */
+  alternate?: boolean;
+}
+const { lang, title, description, alternate = true } = Astro.props;
+const s = t(lang);
+const other = otherLang(lang);
+const path = Astro.url.pathname;
+const site = Astro.site ?? new URL(Astro.url.origin);
+const fullTitle = title === s.parishName ? `${s.parishName} · ${s.parishNameAlt}` : `${title} · ${s.parishName}`;
+const showContact = visible(contact);
+const visibleSacraments = sacraments.filter(visible);
+
+const nav = [
+  { href: href(lang), label: s.nav.home, match: (p: string) => p === href(lang) },
+  { href: href(lang, 'about'), label: s.nav.about },
+  { href: href(lang, 'worship'), label: s.nav.worship },
+  ...(visibleSacraments.length ? [{ href: href(lang, 'sacraments'), label: s.nav.sacraments }] : []),
+  { href: href(lang, 'religious-education'), label: s.nav.re },
+  { href: href(lang, 'community'), label: s.nav.community },
+  { href: href(lang, 'news'), label: s.nav.news },
+  { href: href(lang, 'contact'), label: s.nav.contact },
+];
+const isCurrent = (item: (typeof nav)[number]) => (item.match ? item.match(path) : path.startsWith(item.href));
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={new URL(path, site).href} />
+    {alternate && <link rel="alternate" hreflang={lang} href={new URL(path, site).href} />}
+    {alternate && <link rel="alternate" hreflang={other} href={new URL(switchPath(path, other), site).href} />}
+    {alternate && <link rel="alternate" hreflang="x-default" href={new URL(switchPath(path, 'vi'), site).href} />}
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{s.skip}</a>
+
+    <header>
+    <div class="utility">
+      <div class="container utility__inner">
+        <a class="utility__lang" href={switchPath(path, other)} hreflang={other} lang={other} data-lang-switch={other}>
+          <span aria-hidden="true">{lang === 'en' ? 'EN' : 'VI'}&nbsp;|&nbsp;</span>{s.switchTo}
+          <span class="visually-hidden">({s.switchLabel})</span>
+        </a>
+        {showContact && contact.phone && (
+          <a class="utility__phone" href={`tel:${contact.phone}`}>{s.call} {contact.phoneDisplay}</a>
+        )}
+      </div>
+    </div>
+
+    <div class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href={href(lang)}>
+          <span class="brand__name">{s.parishName}</span>
+          <span class="brand__alt" lang={other}>{s.parishNameAlt}</span>
+        </a>
+        <nav class="nav-desktop" aria-label={s.menu}>
+          <ul>
+            {nav.map((item) => (
+              <li><a href={item.href} aria-current={isCurrent(item) ? 'page' : undefined}>{item.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <details class="nav-toggle">
+          <summary class="button button--secondary">{s.menu}</summary>
+          <nav aria-label={s.menu}>
+            <ul>
+              {nav.map((item) => (
+                <li><a href={item.href} aria-current={isCurrent(item) ? 'page' : undefined}>{item.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </details>
+      </div>
+    </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <p class="footer-name">{s.parishName}<br /><span lang={other}>{s.parishNameAlt}</span></p>
+          <p>{s.communityName}</p>
+        </div>
+        {showContact && (
+          <address>
+            <a href={href(lang, 'contact')}>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</a>
+            {contact.phone && <><br /><a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></>}
+            <br />{contact.officeHours[lang]}
+          </address>
+        )}
+        <ul class="footer-links">
+          {showContact && contact.facebookUrl && <li><a href={contact.facebookUrl} rel="noopener noreferrer">{s.contact.facebook}</a></li>}
+          <li><a href={contact.dioceseUrl} rel="noopener noreferrer">{s.contact.diocese}</a></li>
+        </ul>
+        <p class="footer-privacy"><strong>{s.footer.privacy}.</strong> {s.footer.privacyText}</p>
+      </div>
+    </footer>
+
+    <script>
+      // FR-03: remember the chosen language on this device (a functional cookie, no tracking).
+      const lang = document.documentElement.lang;
+      if (lang === 'en' || lang === 'vi') {
+        document.cookie = `lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+      }
+      // Close the phone menu with Escape.
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const open = document.querySelector<HTMLDetailsElement>('details.nav-toggle[open]');
+        if (open) { open.open = false; open.querySelector('summary')?.focus(); }
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .utility { background: var(--color-primary); color: var(--color-primary-contrast); font-size: var(--text-sm); }
+  .utility__inner { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+  .utility a { color: inherit; display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: none; font-weight: 600; }
+  .utility a:hover { text-decoration: underline; }
+
+  .site-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+  .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-3); flex-wrap: wrap; }
+  .brand { display: flex; flex-direction: column; text-decoration: none; color: var(--color-text); }
+  .brand__name { font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; line-height: 1.2; }
+  .brand__alt { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  .nav-desktop { display: none; }
+  .nav-desktop ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; }
+  .nav-desktop a { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-3); text-decoration: none; font-weight: 600; border-radius: var(--radius); }
+  .nav-desktop a[aria-current='page'] { background: var(--color-surface-alt); }
+  .nav-toggle summary { list-style: none; }
+  .nav-toggle summary::-webkit-details-marker { display: none; }
+  .nav-toggle nav ul { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+  .nav-toggle nav a { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-3); text-decoration: none; font-weight: 600; border-radius: var(--radius); }
+  .nav-toggle nav a[aria-current='page'] { background: var(--color-surface-alt); }
+  .nav-toggle[open] { flex-basis: 100%; }
+
+  @media (min-width: 64rem) {
+    .nav-toggle { display: none; }
+    .nav-desktop { display: block; }
+  }
+
+  main { display: block; padding-block: var(--space-6) var(--space-8); }
+  main:focus { outline: none; }
+
+  .site-footer { background: var(--color-surface-alt); padding-block: var(--space-6); font-size: var(--text-sm); }
+  .footer-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .footer-name { font-family: var(--font-heading); font-weight: 700; font-size: var(--text-lg); }
+  .footer-links { list-style: none; padding: 0; }
+  .footer-links a, address a { display: inline-block; padding-block: var(--space-2); }
+  address { font-style: normal; }
+  .footer-privacy { grid-column: 1 / -1; color: var(--color-text-muted); }
+</style>

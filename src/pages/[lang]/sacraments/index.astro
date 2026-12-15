@@ -1,0 +1,26 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { langPaths } from '../../../lib/page';
+import { t, href, type Lang } from '../../../lib/i18n';
+import { sacraments, visible } from '../../../content/parish';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+// FR-21: unverified sacrament pages are not linked.
+const list = sacraments.filter(visible);
+---
+<Base lang={lang} title={s.sacraments.title}>
+  <PageHeader title={s.sacraments.title} />
+  <div class="container">
+    {list.length ? (
+      <ul class="grid plain">
+        {list.map((x) => (
+          <li class="card"><h2><a href={href(lang, 'sacraments', x.slug)}>{x.title[lang]}</a></h2><p>{x.intro[lang]}</p></li>
+        ))}
+      </ul>
+    ) : <p class="notice">{s.sacraments.notYet}</p>}
+  </div>
+</Base>
+<style>.plain { list-style: none; padding: 0; } .card > :last-child { margin-bottom: 0; }</style>

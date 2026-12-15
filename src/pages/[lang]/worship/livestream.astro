@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import Text from '../../../components/Text.astro';
+import { langParam, notFound } from '../../../lib/page';
+import { t, type Lang } from '../../../lib/i18n';
+import { listLivestreams } from '../../../lib/db';
+import { contact, visible } from '../../../content/parish';
+const maybe = langParam(Astro.params);
+if (!maybe) return notFound();
+const lang: Lang = maybe;
+const s = t(lang);
+const streams = await listLivestreams(true);
+const fallback = visible(contact) ? contact.facebookUrl : null;
+---
+<Base lang={lang} title={s.livestream.title}>
+  <PageHeader title={s.livestream.title} intro={s.livestream.intro} />
+  <div class="container stack">
+    {/* FR-51 and US-12: a direct link always; no embedded player is required for this to work. */}
+    {streams.length ? streams.map((ls) => (
+      <section class="card">
+        {(ls.label.en || ls.label.vi) && <Text lang={lang} value={ls.label} as="h2" />}
+        {(ls.scheduleNote.en || ls.scheduleNote.vi) && <Text lang={lang} value={ls.scheduleNote} as="p" />}
+        <p><a class="button" href={ls.url} rel="noopener noreferrer" target="_blank">{s.livestream.watch}<span class="visually-hidden"> ({s.livestream.opensFacebook})</span></a></p>
+      </section>
+    )) : (
+      <section class="card">
+        <p>{s.livestream.none}</p>
+        {fallback && <p><a class="button" href={fallback} rel="noopener noreferrer" target="_blank">{s.livestream.watch}</a></p>}
+      </section>
+    )}
+  </div>
+</Base>
+<style>.card > :last-child { margin-bottom: 0; }</style>

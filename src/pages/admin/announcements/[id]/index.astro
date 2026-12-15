@@ -1,0 +1,103 @@
+---
+import Admin from '../../../../layouts/Admin.astro';
+import AnnouncementForm from '../../../../components/admin/AnnouncementForm.astro';
+import StatusBadge from '../../../../components/admin/StatusBadge.astro';
+import { readAnnouncement } from '../../../../lib/admin-announcements';
+import {
+  getAnnouncement, updateAnnouncement, setAnnouncementStatus, deleteAnnouncement, setPinned, pinnedAnnouncementIds, audit,
+} from '../../../../lib/db';
+import { checkTitle, pinConflict } from '../../../../lib/domain/content';
+import { intParam, str } from '../../../../lib/forms';
+import { redirect, shownStatus, adminDate } from '../../../../lib/admin';
+
+const id = intParam(Astro.params.id);
+const item0 = id ? await getAnnouncement(id) : null;
+if (!id || !item0) return new Response('Not found', { status: 404 });
+let item = item0;
+const me = Astro.locals.staff!.id;
+const self = `/admin/announcements/${id}/`;
+let errors: string[] = [];
+let conflict: { id: number; title: string }[] | null = null;
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const intent = str(f, 'intent');
+  if (intent === 'save') {
+    const { input, errors: e } = readAnnouncement(f);
+    errors = e;
+    if (!errors.length) {
+      await updateAnnouncement(id, input);
+      await audit(me, 'update', 'announcement', id);
+      return redirect(self, 'saved');
+    }
+    item = { ...item, ...input };
+  } else if (intent === 'publish') {
+    const t = checkTitle(item.title); // BR-10
+    if (t) errors.push(t.message);
+    else { await setAnnouncementStatus(id, 'published'); await audit(me, 'publish', 'announcement', id); return redirect(self, 'published'); }
+  } else if (intent === 'unpublish') {
+    await setAnnouncementStatus(id, 'draft'); await audit(me, 'unpublish', 'announcement', id); return redirect(self, 'unpublished');
+  } else if (intent === 'pin') {
+    // BR-21: a 4th pin asks which one to unpin.
+    const pinned = await pinnedAnnouncementIds();
+    const replace = Number(str(f, 'replace') ?? 0);
+    if (replace && pinned.includes(replace)) { await setPinned(replace, false); await audit(me, 'unpin', 'announcement', replace); }
+    const clash = pinConflict(pinned.filter((p) => p !== replace), id);
+    if (!clash) { await setPinned(id, true); await audit(me, 'pin', 'announcement', id); return redirect(self, 'pinned'); }
+    conflict = await Promise.all(clash.map(async (cid) => {
+      const a = await getAnnouncement(cid);
+      return { id: cid, title: a?.title.en ?? a?.title.vi ?? `#${cid}` };
+    }));
+  } else if (intent === 'unpin') {
+    await setPinned(id, false); await audit(me, 'unpin', 'announcement', id); return redirect(self, 'unpinned');
+  } else if (intent === 'delete' && str(f, 'confirm') === 'yes') {
+    await deleteAnnouncement(id); await audit(me, 'delete', 'announcement', id); return redirect('/admin/announcements/', 'deleted');
+  }
+}
+const confirmDelete = Astro.url.searchParams.get('confirm') === 'delete';
+const status = shownStatus(item);
+---
+<Admin title={item.title.en ?? item.title.vi ?? 'Announcement'} errors={errors}>
+  <p><StatusBadge status={status} /> <span class="muted">Last edited {adminDate(item.updatedAt)}</span></p>
+
+  {conflict && (
+    <div class="confirm" role="alertdialog" aria-labelledby="pin-h">
+      <h2 id="pin-h">Three announcements are already pinned</h2>
+      <p>Choose one to unpin. This one will take its place on the homepage.</p>
+      <div class="actions">
+        {conflict.map((c) => (
+          <form method="post"><input type="hidden" name="intent" value="pin" /><input type="hidden" name="replace" value={c.id} />
+            <button class="button button--secondary" type="submit">Unpin “{c.title}”</button></form>
+        ))}
+        <a href={self}>Cancel</a>
+      </div>
+    </div>
+  )}
+
+  {confirmDelete && (
+    <div class="confirm" role="alertdialog" aria-labelledby="del-h">
+      <h2 id="del-h">Delete this announcement?</h2>
+      <p>It will be removed from the website and cannot be recovered.</p>
+      <div class="actions">
+        <form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="confirm" value="yes" />
+          <button class="button button--danger" type="submit">Yes, delete it</button></form>
+        <a href={self}>No, keep it</a>
+      </div>
+    </div>
+  )}
+
+  <div class="actions toolbar">
+    {item.status === 'draft'
+      ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit">Publish</button></form>
+      : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
+    {item.pinnedAt
+      ? <form method="post"><input type="hidden" name="intent" value="unpin" /><button class="button button--secondary" type="submit">Unpin from homepage</button></form>
+      : <form method="post"><input type="hidden" name="intent" value="pin" /><button class="button button--secondary" type="submit">Pin to homepage</button></form>}
+    <a class="button button--secondary" href={`${self}preview/?lang=en`}>Preview (English)</a>
+    <a class="button button--secondary" href={`${self}preview/?lang=vi`}>Preview (Vietnamese)</a>
+    <a class="button button--danger button--small" href={`${self}?confirm=delete`}>Delete…</a>
+  </div>
+
+  <AnnouncementForm item={item} submit="Save changes" />
+</Admin>
+<style>.toolbar { margin-bottom: var(--space-6); }</style>

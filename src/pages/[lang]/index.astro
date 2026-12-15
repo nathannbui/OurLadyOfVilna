@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import AnnouncementCard from '../../components/AnnouncementCard.astro';
+import Text from '../../components/Text.astro';
+import { langParam, notFound } from '../../lib/page';
+import { t, href, formatDate, formatClock, type Lang } from '../../lib/i18n';
+import { publicAnnouncements, publicEvents, latestBulletin, listLivestreams, pinnedAnnouncementIds } from '../../lib/db';
+import { nextMass } from '../../lib/domain/mass';
+import { massSchedule, contact, visible, mapsUrl } from '../../content/parish';
+
+const maybeLang = langParam(Astro.params);
+if (!maybeLang) return notFound();
+const lang: Lang = maybeLang;
+const s = t(lang);
+const now = new Date();
+
+const [announcements, events, bulletin, streams, pinnedIds] = await Promise.all([
+  publicAnnouncements(now), publicEvents(now), latestBulletin(), listLivestreams(true), pinnedAnnouncementIds(),
+]);
+const scheduleChanges = announcements.filter((a) => a.kind === 'schedule_change');
+const cancelled = new Set(scheduleChanges.flatMap((a) => a.cancels));
+// BR-20/BR-21: up to 3 pinned, most recently pinned first.
+const pinned = pinnedIds.map((id) => announcements.find((a) => a.id === id)).filter((a) => !!a).slice(0, 3);
+const showSchedule = visible(massSchedule);
+const next = showSchedule ? nextMass(massSchedule.masses, now, cancelled) : null;
+const upcoming = events.upcoming.slice(0, 3);
+---
+<Base lang={lang} title={s.parishName} description={`${s.parishName} · ${s.communityName}`}>
+  <section class="hero">
+    <div class="container hero__inner">
+      <p class="hero__eyebrow">{s.home.welcome}</p>
+      <h1>{s.parishName}<span class="hero__alt" lang={lang === 'en' ? 'vi' : 'en'}>{s.parishNameAlt}</span></h1>
+      <p class="hero__community">{s.communityName}</p>
+    </div>
+  </section>
+
+  <div class="container home-grid">
+    <section class="card next-mass" aria-labelledby="next-mass-h">
+      <h2 id="next-mass-h">{s.home.nextMass}</h2>
+      {next ? (
+        <>
+          <p class="next-mass__when">
+            <time datetime={next.start.toISOString()}>
+              <span class="next-mass__day">{formatDate(next.start, lang, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+              <span class="next-mass__time">{formatClock(next.time, lang)}</span>
+            </time>
+          </p>
+          <p class="badge">{s.lang[next.language]}</p>
+          {!massSchedule.verified && <p class="notice">{s.unverifiedBanner}</p>}
+        </>
+      ) : (
+        <p>{showSchedule ? s.home.noUpcomingMass : s.comingSoon}</p>
+      )}
+      <p><a class="button" href={href(lang, 'worship')}>{s.home.fullSchedule}</a></p>
+    </section>
+
+    {scheduleChanges.length > 0 && (
+      <section class="card changes" aria-labelledby="changes-h">
+        <h2 id="changes-h">{s.home.scheduleChanges}</h2>
+        <ul>
+          {scheduleChanges.map((a) => <li><a href={href(lang, 'news', a.slug)}><Text lang={lang} value={a.title} /></a></li>)}
+        </ul>
+      </section>
+    )}
+
+    {pinned.length > 0 && (
+      <section class="pinned" aria-labelledby="pinned-h">
+        <h2 id="pinned-h">{s.home.pinned}</h2>
+        <div class="grid">{pinned.map((a) => <AnnouncementCard lang={lang} item={a} />)}</div>
+        <p><a href={href(lang, 'news')}>{s.home.allNews}</a></p>
+      </section>
+    )}
+
+    <section class="card bulletin" aria-labelledby="bulletin-h">
+      <h2 id="bulletin-h">{s.home.latestBulletin}</h2>
+      {bulletin ? (
+        <>
+          <p>{formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })}</p>
+          <p><a class="button" href={`/media/${bulletin.fileKey}`} type="application/pdf">{s.home.readBulletin} <span class="visually-hidden">(PDF)</span></a></p>
+        </>
+      ) : <p>{s.home.noBulletin}</p>}
+    </section>
+
+    <section class="events" aria-labelledby="events-h">
+      <h2 id="events-h">{s.home.upcomingEvents}</h2>
+      {upcoming.length ? <div class="grid">{upcoming.map((e) => <EventCard lang={lang} event={e} />)}</div> : <p>{s.home.noEvents}</p>}
+      <p><a href={href(lang, 'community', 'events')}>{s.home.allEvents}</a></p>
+    </section>
+
+    <section class="card livestream" aria-labelledby="live-h">
+      <h2 id="live-h">{s.home.watchOnline}</h2>
+      {streams[0] && streams[0].scheduleNote && <Text lang={lang} value={streams[0].scheduleNote} as="p" />}
+      <p><a class="button button--secondary" href={href(lang, 'worship', 'livestream')}>{s.livestream.title}</a></p>
+    </section>
+
+    <section class="card new-here" aria-labelledby="new-h">
+      <h2 id="new-h">{s.home.newHere}</h2>
+      <p>{s.home.newHereText}</p>
+      {visible(contact) && <p><a class="button button--secondary" href={mapsUrl()} rel="noopener noreferrer">{s.home.directions}</a></p>}
+      <p><a href={href(lang, 'contact')}>{s.nav.contact}</a></p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero { background: var(--color-primary); color: var(--color-primary-contrast); padding-block: var(--space-7); margin-top: calc(-1 * var(--space-6)); margin-bottom: var(--space-6); }
+  .hero h1 { margin-bottom: var(--space-3); }
+  .hero__alt { display: block; font-size: 0.6em; font-weight: 400; margin-top: var(--space-2); }
+  .hero__eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--text-sm); font-weight: 700; margin-bottom: var(--space-3); }
+  .hero__community { font-size: var(--text-lg); margin: 0; }
+  .home-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+  .pinned, .events { grid-column: 1 / -1; }
+  .next-mass { border-top: 6px solid var(--color-accent); }
+  .next-mass__when { margin-bottom: var(--space-3); }
+  .next-mass__when time { display: flex; flex-direction: column; }
+  .next-mass__day { font-size: var(--text-lg); font-weight: 600; }
+  .next-mass__time { font-family: var(--font-heading); font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; }
+  .card > :last-child { margin-bottom: 0; }
+</style>

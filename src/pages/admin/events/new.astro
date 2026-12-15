@@ -1,0 +1,26 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import EventForm from '../../../components/admin/EventForm.astro';
+import { readEvent } from '../../../lib/admin-events';
+import { createEvent, setEventImage, audit } from '../../../lib/db';
+import { storeUpload } from '../../../lib/storage';
+import { redirect } from '../../../lib/admin';
+let errors: string[] = [];
+let partial = null;
+if (Astro.request.method === 'POST') {
+  const r = readEvent(await Astro.request.formData());
+  errors = r.errors;
+  partial = r.partial;
+  if (r.input) {
+    const stored = r.image ? await storeUpload(r.image, 'image', 'events') : null;
+    if (stored && !stored.ok) errors.push(stored.message);
+    else {
+      const id = await createEvent(r.input);
+      await audit(Astro.locals.staff!.id, 'create', 'event', id);
+      if (stored?.ok) { await setEventImage(id, stored.key); await audit(Astro.locals.staff!.id, 'upload', 'event', id); }
+      return redirect(`/admin/events/${id}/`, 'created');
+    }
+  }
+}
+---
+<Admin title="New event" errors={errors}><EventForm item={partial} submit="Save draft" /></Admin>

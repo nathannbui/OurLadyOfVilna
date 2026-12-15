@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Verified from '../../components/Verified.astro';
+import { langPaths } from '../../lib/page';
+import { t, type Lang } from '../../lib/i18n';
+import { contact, mapsUrl } from '../../content/parish';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={s.contact.title}>
+  <PageHeader title={s.contact.title} />
+  <div class="container">
+    <Verified lang={lang} block={contact} showDate>
+      <dl class="grid contact">
+        <div class="card"><dt>{s.contact.address}</dt><dd>
+          <address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
+          <p><a class="button" href={mapsUrl()} rel="noopener noreferrer">{s.contact.directions}</a></p>
+        </dd></div>
+        {contact.phone && <div class="card"><dt>{s.contact.phone}</dt><dd><a class="big" href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></dd></div>}
+        {contact.email && <div class="card"><dt>{s.contact.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
+        <div class="card"><dt>{s.contact.hours}</dt><dd>{contact.officeHours[lang]}</dd></div>
+        {contact.facebookUrl && <div class="card"><dt>{s.contact.facebook}</dt><dd><a href={contact.facebookUrl} rel="noopener noreferrer">facebook.com</a></dd></div>}
+        <div class="card"><dt>{s.contact.diocese}</dt><dd><a href={contact.dioceseUrl} rel="noopener noreferrer">worcesterdiocese.org</a></dd></div>
+      </dl>
+    </Verified>
+  </div>
+</Base>
+<style>
+  .contact { margin: 0; }
+  dt { font-weight: 700; font-family: var(--font-heading); font-size: var(--text-lg); margin-bottom: var(--space-2); }
+  dd { margin: 0; }
+  address { font-style: normal; margin-bottom: var(--space-4); }
+  .big { font-size: var(--text-xl); font-weight: 700; display: inline-flex; min-height: var(--tap); align-items: center; }
+  dd > :last-child { margin-bottom: 0; }
+</style>

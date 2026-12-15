@@ -1,0 +1,17 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { listAlbums } from '../../../lib/db';
+const albums = await listAlbums();
+---
+<Admin title="Photo albums">
+  <p><a class="button" href="/admin/albums/new/">New album</a></p>
+  {albums.length ? (
+    <table class="table">
+      <thead><tr><th>Album</th><th>Status</th><th>Date</th><th>Photos</th></tr></thead>
+      <tbody>{albums.map((a) => (
+        <tr><td><a href={`/admin/albums/${a.id}/`}>{a.title.en ?? a.title.vi}</a></td><td><StatusBadge status={a.status} /></td><td>{a.albumDate}</td><td>{a.count}</td></tr>
+      ))}</tbody>
+    </table>
+  ) : <p>No albums yet.</p>}
+</Admin>

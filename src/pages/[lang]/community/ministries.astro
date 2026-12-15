@@ -1,0 +1,25 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import Verified from '../../../components/Verified.astro';
+import { langPaths } from '../../../lib/page';
+import { t, type Lang } from '../../../lib/i18n';
+import { ministries } from '../../../content/parish';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={s.community.ministries}>
+  <PageHeader title={s.community.ministries} />
+  <div class="container">
+    <Verified lang={lang} block={ministries} showDate>
+      <ul class="grid plain">
+        {ministries.groups.map((g) => (
+          <li class="card"><h2>{g.name[lang]}</h2><p>{g.description[lang]}</p><p class="muted"><strong>{s.community.contactPerson}:</strong> {g.contact[lang]}</p></li>
+        ))}
+      </ul>
+    </Verified>
+  </div>
+</Base>
+<style>.plain { list-style: none; padding: 0; } .card > :last-child { margin-bottom: 0; }</style>

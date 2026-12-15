@@ -1,0 +1,25 @@
+---
+/** US-25 / FR-104: a draft rendered in the public layout, visible only behind the dashboard. */
+import Base from '../../../../layouts/Base.astro';
+import PageHeader from '../../../../components/PageHeader.astro';
+import Text from '../../../../components/Text.astro';
+import { getAnnouncement, announcementDate } from '../../../../lib/db';
+import { intParam } from '../../../../lib/forms';
+import { localize } from '../../../../lib/domain/content';
+import { t, formatDate } from '../../../../lib/i18n';
+const id = intParam(Astro.params.id);
+const item = id ? await getAnnouncement(id) : null;
+if (!item) return new Response('Not found', { status: 404 });
+const lang = Astro.url.searchParams.get('lang') === 'vi' ? 'vi' : 'en';
+const s = t(lang);
+---
+<Base lang={lang} title={localize(item.title, lang).text} alternate={false}>
+  <p class="preview-bar container"><strong>Preview.</strong> {item.status === 'draft' ? 'This draft is not on the public website.' : 'This is how it looks on the website.'} <a href={`/admin/announcements/${item.id}/`}>Back to editing</a></p>
+  <PageHeader title={localize(item.title, lang).text} />
+  <article class="container narrow">
+    {item.kind === 'schedule_change' && <p class="badge badge--warn">{s.news.scheduleChange}</p>}
+    <p class="muted">{s.news.posted} {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}</p>
+    <Text lang={lang} value={item.body} rich />
+  </article>
+</Base>
+<style>.preview-bar { background: var(--color-warning-bg); padding: var(--space-3); border-radius: var(--radius); margin-bottom: var(--space-5); } .narrow { max-width: 44rem; }</style>

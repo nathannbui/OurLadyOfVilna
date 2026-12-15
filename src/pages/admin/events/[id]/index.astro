@@ -1,0 +1,70 @@
+---
+import Admin from '../../../../layouts/Admin.astro';
+import EventForm from '../../../../components/admin/EventForm.astro';
+import StatusBadge from '../../../../components/admin/StatusBadge.astro';
+import { readEvent } from '../../../../lib/admin-events';
+import { getEvent, updateEvent, setEventImage, setEventStatus, deleteEvent, audit } from '../../../../lib/db';
+import { storeUpload, deleteObject } from '../../../../lib/storage';
+import { intParam, str } from '../../../../lib/forms';
+import { redirect, adminDate } from '../../../../lib/admin';
+
+const id = intParam(Astro.params.id);
+const ev = id ? await getEvent(id) : null;
+if (!id || !ev) return new Response('Not found', { status: 404 });
+let item: Parameters<typeof EventForm>[0]['item'] = ev;
+const me = Astro.locals.staff!.id;
+const self = `/admin/events/${id}/`;
+let errors: string[] = [];
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const intent = str(f, 'intent');
+  if (intent === 'save') {
+    const r = readEvent(f);
+    errors = r.errors;
+    if (r.input) {
+      const stored = r.image ? await storeUpload(r.image, 'image', 'events') : null;
+      if (stored && !stored.ok) errors.push(stored.message);
+      else {
+        await updateEvent(id, r.input);
+        await audit(me, 'update', 'event', id);
+        if (stored?.ok || r.removeImage) {
+          await setEventImage(id, stored?.ok ? stored.key : null);
+          await deleteObject(ev.imageKey);
+          if (stored?.ok) await audit(me, 'upload', 'event', id);
+        }
+        return redirect(self, 'saved');
+      }
+    }
+    item = { ...ev, ...r.partial };
+  } else if (intent === 'publish') {
+    await setEventStatus(id, 'published'); await audit(me, 'publish', 'event', id); return redirect(self, 'published');
+  } else if (intent === 'unpublish') {
+    await setEventStatus(id, 'draft'); await audit(me, 'unpublish', 'event', id); return redirect(self, 'unpublished');
+  } else if (intent === 'delete' && str(f, 'confirm') === 'yes') {
+    await deleteEvent(id); await deleteObject(ev.imageKey); await audit(me, 'delete', 'event', id); return redirect('/admin/events/', 'deleted');
+  }
+}
+const confirmDelete = Astro.url.searchParams.get('confirm') === 'delete';
+---
+<Admin title={ev.title.en ?? ev.title.vi ?? 'Event'} errors={errors}>
+  <p><StatusBadge status={ev.status === 'published' ? 'published' : 'draft'} /> <span class="muted">Last edited {adminDate(ev.updatedAt)}</span></p>
+  {confirmDelete && (
+    <div class="confirm" role="alertdialog" aria-labelledby="del-h">
+      <h2 id="del-h">Delete this event?</h2><p>It will be removed from the website and cannot be recovered.</p>
+      <div class="actions">
+        <form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form>
+        <a href={self}>No, keep it</a>
+      </div>
+    </div>
+  )}
+  <div class="actions toolbar">
+    {ev.status === 'draft'
+      ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit">Publish</button></form>
+      : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
+    <a class="button button--secondary" href={`${self}preview/?lang=en`}>Preview (English)</a>
+    <a class="button button--secondary" href={`${self}preview/?lang=vi`}>Preview (Vietnamese)</a>
+    <a class="button button--danger button--small" href={`${self}?confirm=delete`}>Delete…</a>
+  </div>
+  <EventForm item={item} submit="Save changes" />
+</Admin>
+<style>.toolbar { margin-bottom: var(--space-6); }</style>

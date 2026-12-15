@@ -1,0 +1,28 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PageHeader from '../../../../components/PageHeader.astro';
+import EventCard from '../../../../components/EventCard.astro';
+import { langParam, notFound } from '../../../../lib/page';
+import { t, type Lang } from '../../../../lib/i18n';
+import { publicEvents } from '../../../../lib/db';
+const maybe = langParam(Astro.params);
+if (!maybe) return notFound();
+const lang: Lang = maybe;
+const s = t(lang);
+const { upcoming, past } = await publicEvents();
+---
+<Base lang={lang} title={s.events.title}>
+  <PageHeader title={s.events.title} />
+  <div class="container stack">
+    <section aria-labelledby="up">
+      <h2 id="up">{s.events.upcoming}</h2>
+      {upcoming.length ? <div class="grid">{upcoming.map((e) => <EventCard lang={lang} event={e} />)}</div> : <p>{s.events.none}</p>}
+    </section>
+    {past.length > 0 && (
+      <section aria-labelledby="past">
+        <h2 id="past">{s.events.past}</h2>
+        <div class="grid">{past.map((e) => <EventCard lang={lang} event={e} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>

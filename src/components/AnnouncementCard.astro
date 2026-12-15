@@ -1,0 +1,25 @@
+---
+import { announcementDate, type Announcement } from '../lib/db';
+import { localize } from '../lib/domain/content';
+import { excerpt } from '../lib/markup';
+import { href, formatDate, t, type Lang } from '../lib/i18n';
+import Text from './Text.astro';
+interface Props { lang: Lang; item: Announcement; headingLevel?: 'h2' | 'h3' }
+const { lang, item, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const body = localize(item.body, lang);
+---
+<article class="card ann-card">
+  {item.kind === 'schedule_change' && <p class="badge badge--warn">{t(lang).news.scheduleChange}</p>}
+  <H><a href={href(lang, 'news', item.slug)}><Text lang={lang} value={item.title} /></a></H>
+  <p class="muted ann-card__date">{formatDate(announcementDate(item), lang, { dateStyle: 'long' })}</p>
+  {body.text && <p lang={body.lang}>{excerpt(body.text)}</p>}
+</article>
+<style>
+  .ann-card h2, .ann-card h3 { margin-bottom: var(--space-2); }
+  .ann-card a { text-decoration: none; }
+  .ann-card a:hover { text-decoration: underline; }
+  .ann-card .badge { margin-bottom: var(--space-2); }
+  .ann-card__date { font-size: var(--text-sm); margin-bottom: var(--space-2); }
+  .ann-card > :last-child { margin-bottom: 0; }
+</style>

@@ -1,5 +1,9 @@
 # Architecture decision records
 
-One file per decision, numbered `ADR-001-short-title.md`, using: Context, Decision, Consequences, Status.
+One file per decision, numbered `ADR-NNN-short-title.md`, using: Context, Decision, Consequences, Status.
 
-None yet. The first ADR will record the technology stack once D-18 is approved.
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [ADR-001](ADR-001-technology-stack.md) | Astro + TypeScript on one Cloudflare Worker with D1 and R2 (closes D-18) | Accepted 2026-12-15 |
+| [ADR-002](ADR-002-staff-authentication.md) | Cloudflare Access plus a staff allowlist checked on every request | Accepted 2026-12-15 |
+| [ADR-003](ADR-003-media-and-uploads.md) | Content-checked uploads, random keys, browser-side photo resizing | Accepted 2026-12-15 |

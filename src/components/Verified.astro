@@ -1,0 +1,24 @@
+---
+/** BR-01, FR-13: shows content only once verified; otherwise a "being confirmed" notice (or a preview banner). */
+import { t, formatDate, type Lang } from '../lib/i18n';
+import { visible, type Verified as V } from '../content/parish';
+interface Props { lang: Lang; block: V; showDate?: boolean }
+const { lang, block, showDate = false } = Astro.props;
+const s = t(lang);
+const show = visible(block);
+---
+{show ? (
+  <>
+    {!block.verified && <p class="notice" role="note">{s.unverifiedBanner}</p>}
+    <slot />
+    {showDate && block.verified && block.lastVerified && (
+      <p class="muted last-verified">{s.lastVerified}: {formatDate(new Date(`${block.lastVerified}T12:00:00Z`), lang, { dateStyle: 'long' })}</p>
+    )}
+  </>
+) : (
+  <p class="notice">{s.comingSoon}</p>
+)}
+<style>
+  .notice { margin-bottom: var(--space-4); }
+  .last-verified { font-size: var(--text-sm); margin-top: var(--space-3); }
+</style>

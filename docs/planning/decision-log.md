@@ -1,6 +1,6 @@
 # Decision log
 
-Last updated 2026-12-13. Statuses: **Open** (no proposal yet or undecided), **Proposed** (recommendation
+Last updated 2026-12-15. Statuses: **Open** (no proposal yet or undecided), **Proposed** (recommendation
 waiting on approval), **Decided**. A proposal is not a requirement until its owner approves it.
 When a decision closes, update its row here and record the date and who decided.
 
@@ -33,7 +33,7 @@ These hold across every release and override anything else in the docs.
 | D-15 | Bulletin editor later? | Pastor | Later | Defer; revisit 6 months after launch | Proposed |
 | D-16 | Email notification workflow | Pastor / staff | F13 | Weekly bulletin email plus a "send to subscribers" button staff use deliberately; never automatic | Proposed |
 | D-17 | SMS within budget? | Pastor + developer | F13c | Defer: fixed 10DLC registration fees alone use about half the budget, and Vietnamese diacritics cut segments to 70 characters | Proposed |
-| D-18 | Final technology stack | Developer | Everything technical | Astro + TypeScript on Cloudflare Workers, D1, R2, Cloudflare Access, Turnstile; Resend for email in R2 (about $11/yr) | Proposed |
+| D-18 | Final technology stack | Developer | Everything technical | Astro 7 + TypeScript on one Cloudflare Worker (`@astrojs/cloudflare` 15, `cf` CLI), D1, R2, Cloudflare Access. Turnstile and Resend arrive with the R2 forms. See [ADR-001](../adr/ADR-001-technology-stack.md) | Decided (2026-12-15, Nathan) |
 | D-19 | Domain name and ownership | Pastor | Launch | A church-owned .org, registered in a church-owned account | Proposed |
 | D-20 | Data retention and privacy policy | Pastor + diocese | F09, F13 | Covers only Mass intention requests and email subscribers (no children's data exists to retain); check diocesan policy | Proposed |
 | D-21 | Staff access and account ownership | Pastor | Auth, launch | Church email address owns all accounts; at least two people hold owner access; developer is an admin | Proposed |
@@ -46,4 +46,5 @@ These hold across every release and override anything else in the docs.
 
 | Date | Checkpoint | Approved by | Notes |
 | --- | --- | --- | --- |
+| 2026-12-15 | D-18 stack approved; R1 build started on `feat/r1-mvp` | Nathan | Visual design (Checkpoint 4) is applied from the Figma file "Sacred Heritage" on top of the working build. |
 | 2026-12-13 | 2. Requirements (v1.0) | Nathan | Includes the upload caps (10 MB per image, 20 MB per PDF), the 3-pin limit and the 2.5 s LCP target. Open items in srs.md §6 remain gated on their decisions. |

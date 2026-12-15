@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Verified from '../../components/Verified.astro';
+import { langPaths } from '../../lib/page';
+import { t, href, type Lang } from '../../lib/i18n';
+import { religiousEducation as re, contact, visible } from '../../content/parish';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={s.re.title}>
+  <PageHeader title={s.re.title} />
+  <div class="container narrow stack">
+    <Verified lang={lang} block={re} showDate>
+      <section><h2>{s.re.program}</h2><p>{re.program[lang]}</p></section>
+      <section><h2>{s.re.schedule}</h2><p>{re.schedule[lang]}</p></section>
+      <section><h2>{s.re.ages}</h2><p>{re.ages[lang]}</p></section>
+      {re.fees && <section><h2>{s.re.fees}</h2><p>{re.fees[lang]}</p></section>}
+    </Verified>
+    {/* FR-81, FR-82, BR-02: a printable PDF only. There is no form, upload or email-to-submit here, ever. */}
+    <section class="card register">
+      <h2>{s.re.register}</h2>
+      <p>{re.register[lang]}</p>
+      <p class="muted">{s.re.paperOnly}</p>
+      {re.formPdf && <p><a class="button" href={re.formPdf} download>{s.re.form}</a></p>}
+      <p><a href={href(lang, 'contact')}>{s.nav.contact}</a>{visible(contact) && contact.phone && <> · <a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></>}</p>
+    </section>
+  </div>
+</Base>
+<style>.narrow { max-width: 44rem; } .register { border-top: 6px solid var(--color-accent); } .card > :last-child { margin-bottom: 0; }</style>

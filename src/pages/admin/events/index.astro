@@ -1,0 +1,23 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { listEvents } from '../../../lib/db';
+import { adminDate } from '../../../lib/admin';
+const items = await listEvents();
+const now = new Date();
+---
+<Admin title="Events">
+  <p><a class="button" href="/admin/events/new/">New event</a></p>
+  {items.length ? (
+    <table class="table">
+      <thead><tr><th>Title</th><th>Status</th><th>Starts</th></tr></thead>
+      <tbody>{items.map((e) => (
+        <tr>
+          <td><a href={`/admin/events/${e.id}/`}>{e.title.en ?? e.title.vi}</a>{(e.endsAt ?? e.startsAt) < now && <span class="muted"> (past)</span>}</td>
+          <td><StatusBadge status={e.status === 'published' ? 'published' : 'draft'} /></td>
+          <td>{adminDate(e.startsAt)}</td>
+        </tr>
+      ))}</tbody>
+    </table>
+  ) : <p>No events yet.</p>}
+</Admin>

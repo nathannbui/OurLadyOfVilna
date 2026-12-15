@@ -1,0 +1,14 @@
+---
+/** BR-12 and FR-05: the visitor's language, else the other one with a "not yet translated" label. */
+import { localize, type Bilingual } from '../lib/domain/content';
+import { t, type Lang } from '../lib/i18n';
+import { renderBody } from '../lib/markup';
+interface Props { lang: Lang; value: Bilingual; as?: 'span' | 'h1' | 'h2' | 'h3' | 'p' | 'div'; rich?: boolean; class?: string; label?: boolean }
+const { lang, value, as: Tag = 'span', rich = false, class: className, label = true } = Astro.props;
+const l = localize(value, lang);
+---
+{l.untranslated && label && rich && <p class="badge badge--warn untranslated">{t(lang).untranslated}</p>}
+{rich
+  ? <div class:list={['prose', className]} lang={l.lang} set:html={renderBody(l.text)} />
+  : <Tag class={className} lang={l.untranslated ? l.lang : undefined}>{l.text}{l.untranslated && label && <> <span class="badge badge--warn" lang={lang}>{t(lang).untranslated}</span></>}</Tag>}
+<style>.untranslated { margin-bottom: var(--space-3); }</style>

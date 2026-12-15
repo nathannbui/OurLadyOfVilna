@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Verified from '../../components/Verified.astro';
+import { langPaths } from '../../lib/page';
+import { t, type Lang } from '../../lib/i18n';
+import { about } from '../../content/parish';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={s.about.title}>
+  <PageHeader title={s.about.title} />
+  <div class="container narrow stack">
+    <Verified lang={lang} block={about}>
+      <section aria-labelledby="who"><h2 id="who">{s.about.who}</h2><p>{about.who[lang]}</p></section>
+      <section aria-labelledby="mission" class="card">
+        <h2 id="mission">{s.about.mission}</h2>
+        {/* D-05: Vietnamese original first, with the church-reviewed English. */}
+        <blockquote lang="vi"><p>{about.missionVi}</p></blockquote>
+        {lang === 'en' && <p>{about.missionEn}</p>}
+        {lang === 'en' && <p class="muted">{s.about.missionOriginal}</p>}
+      </section>
+      <section aria-labelledby="history"><h2 id="history">{s.about.history}</h2><p>{about.history[lang]}</p></section>
+      <section aria-labelledby="leaders">
+        <h2 id="leaders">{s.about.leadership}</h2>
+        <ul class="leaders">{about.leadership.map((p) => <li><strong>{p.name}</strong>, {p.role[lang]}</li>)}</ul>
+      </section>
+    </Verified>
+  </div>
+</Base>
+<style>
+  .narrow { max-width: 44rem; }
+  blockquote { margin: 0 0 var(--space-4); padding-left: var(--space-4); border-left: 4px solid var(--color-accent); font-family: var(--font-heading); font-size: var(--text-lg); }
+  .leaders { padding-left: var(--space-5); }
+</style>

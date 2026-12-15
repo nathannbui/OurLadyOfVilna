@@ -1,0 +1,21 @@
+---
+import BilingualFields from './BilingualFields.astro';
+import type { AlbumInput } from '../../lib/db';
+interface Props { item?: Partial<AlbumInput> | null | undefined; submit: string }
+const { item, submit } = Astro.props;
+---
+<form method="post" class="form">
+  <input type="hidden" name="intent" value="save" />
+  <fieldset>
+    <legend>Album</legend>
+    <BilingualFields name="title" label="Title" value={item?.title} required />
+    <div class="field"><label for="album_date">Date</label><input id="album_date" name="album_date" type="date" required value={item?.albumDate ?? ''} /></div>
+  </fieldset>
+  <fieldset>
+    <legend>Photo consent (BR-30)</legend>
+    <label class="check"><input type="checkbox" name="shows_minors" checked={item?.showsMinors} /> Some photos show children or teenagers</label>
+    <label class="check"><input type="checkbox" name="consent_confirmed" checked={item?.consentConfirmed} /> I confirm the parish photo consent policy is met for everyone under 18 in these photos</label>
+    <p class="hint">Captions and picture descriptions must never name children.</p>
+  </fieldset>
+  <div class="actions"><button class="button" type="submit">{submit}</button><a href="/admin/albums/">Cancel</a></div>
+</form>

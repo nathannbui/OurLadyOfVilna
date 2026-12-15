@@ -6,9 +6,9 @@ A bilingual (English and Vietnamese) parish website with one small, English-only
 Parishioners can find Mass times, news, events and contact details on any phone, and staff can post
 announcements, events, photos, livestream links and bulletins without touching code.
 
-> **Status:** Phase 0, Initiation. Checkpoint 1 (Project initiation and scope) is drafted and waiting on review.
-> There is no application code yet. The technology stack is a **proposal** (see [D-18](docs/planning/decision-log.md)),
-> and no framework will be scaffolded until it is approved.
+> **Status:** Release 1 is built and working locally on `feat/r1-mvp`. The stack is decided
+> ([ADR-001](docs/adr/ADR-001-technology-stack.md)). The visual design from Figma is the next pass, and no church
+> fact is published until the parish verifies it (BR-01), so the live site shows "being confirmed" notices for now.
 
 ## Ground rules
 
@@ -47,5 +47,25 @@ If the two disagree, update both; the decision log in this repository is the rec
 
 ## Setup
 
-Not yet. Setup, scripts and deployment instructions will be added here once the stack (D-18) is approved
-and the foundation sprint starts.
+```sh
+npm install
+cp .env.example .env.development.local   # signs you in to /admin locally
+npm run dev                              # http://localhost:4321
+npm run check                            # types, lint and tests
+```
+
+Deployment, Cloudflare Access, backups and publishing verified content: [operations guide](docs/operations/README.md).
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `src/content/parish.ts` | Developer-maintained facts: schedules, contacts, sacraments, RE, ministries. Each block has `verified`. |
+| `src/lib/domain/` | Business rules (BR-04, BR-10 to BR-16, BR-21, BR-30 to BR-34, BR-41) as pure, tested functions |
+| `src/lib/db.ts`, `storage.ts`, `auth.ts` | D1, R2 and Cloudflare Access, the only platform-specific code |
+| `src/lib/i18n.ts` | Language routing and every interface string in English and Vietnamese |
+| `src/pages/[lang]/` | Public pages, `/en/…` and `/vi/…` |
+| `src/pages/admin/` | Staff dashboard (English only) |
+| `src/styles/tokens.css` | Design tokens: colors, type, spacing |
+| `migrations/` | D1 schema. No table or column for children's data, enforced by `test/privacy.test.ts` |
+| `test/` | Unit tests for every domain rule and the no-children's-data rule |

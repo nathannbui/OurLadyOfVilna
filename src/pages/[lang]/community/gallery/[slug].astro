@@ -1,0 +1,26 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PageHeader from '../../../../components/PageHeader.astro';
+import Lightbox from '../../../../components/Lightbox.astro';
+import { langParam, notFound } from '../../../../lib/page';
+import { t, href, type Lang } from '../../../../lib/i18n';
+import { getAlbumBySlug, albumPhotos } from '../../../../lib/db';
+import { localize } from '../../../../lib/domain/content';
+const maybe = langParam(Astro.params);
+if (!maybe) return notFound();
+const lang: Lang = maybe;
+const s = t(lang);
+const album = await getAlbumBySlug(Astro.params.slug ?? '');
+if (!album || album.status !== 'published') return notFound();
+const photos = await albumPhotos(album.id);
+const title = localize(album.title, lang);
+---
+<Base lang={lang} title={title.text}>
+  <PageHeader title={title.text}>
+    <p slot="eyebrow"><a href={href(lang, 'community', 'gallery')}>← {s.gallery.back}</a></p>
+  </PageHeader>
+  <div class="container">
+    {title.untranslated && <p class="badge badge--warn">{s.untranslated}</p>}
+    <Lightbox lang={lang} photos={photos} />
+  </div>
+</Base>

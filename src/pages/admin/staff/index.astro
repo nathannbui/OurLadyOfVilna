@@ -1,0 +1,83 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { listStaff, addStaff, removeStaff, setStaffRole, audit } from '../../../lib/db';
+import { canRemoveOrDemote, type Role } from '../../../lib/domain/rules';
+import { intParam, str } from '../../../lib/forms';
+import { redirect } from '../../../lib/admin';
+const me = Astro.locals.staff!;
+const isOwner = me.role === 'owner';
+let errors: string[] = [];
+if (Astro.request.method === 'POST') {
+  // FR-102: only owners manage staff. Checked on the server for every action.
+  if (!isOwner) return new Response('Only owners can manage staff.', { status: 403 });
+  const f = await Astro.request.formData();
+  const intent = str(f, 'intent');
+  const staff = await listStaff();
+  if (intent === 'add') {
+    const email = str(f, 'email')?.toLowerCase() ?? '';
+    const name = str(f, 'name') ?? '';
+    const role: Role = str(f, 'role') === 'owner' ? 'owner' : 'editor';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Enter a valid email address.');
+    if (!name) errors.push('Enter the person’s name.');
+    if (staff.some((s) => s.email === email)) errors.push('That person is already on the staff list.');
+    if (!errors.length) { const id = await addStaff(email, name, role); await audit(me.id, 'staff_add', 'staff', id); return redirect('/admin/staff/', 'added'); }
+  } else {
+    const id = intParam(str(f, 'id'));
+    const target = staff.find((s) => s.id === id);
+    if (!target) errors.push('That person is not on the staff list.');
+    else if (intent === 'remove' && str(f, 'confirm') === 'yes') {
+      // BR-41
+      if (!canRemoveOrDemote(staff, target.id)) errors.push('At least two owners must remain. Make someone else an owner first.');
+      else { await removeStaff(target.id); await audit(me.id, 'staff_remove', 'staff', target.id); return redirect('/admin/staff/', 'removed'); }
+    } else if (intent === 'role') {
+      const role: Role = str(f, 'role') === 'owner' ? 'owner' : 'editor';
+      if (role === 'editor' && !canRemoveOrDemote(staff, target.id)) errors.push('At least two owners must remain. Make someone else an owner first.');
+      else { await setStaffRole(target.id, role); await audit(me.id, 'staff_role', 'staff', target.id); return redirect('/admin/staff/', 'saved'); }
+    }
+  }
+}
+const staff = await listStaff();
+const owners = staff.filter((s) => s.role === 'owner').length;
+const confirmId = intParam(Astro.url.searchParams.get('remove'));
+const confirmTarget = staff.find((s) => s.id === confirmId);
+---
+<Admin title="Staff" errors={errors}>
+  <p>People on this list can sign in to the dashboard with their own church email address. Owners can add and remove staff. Removing someone takes effect on their next click.</p>
+  {owners < 2 && <p class="flash flash--error">There should be at least two owners (D-21). Make a second person an owner.</p>}
+  {confirmTarget && isOwner && (
+    <div class="confirm" role="alertdialog" aria-labelledby="rm-h">
+      <h2 id="rm-h">Remove {confirmTarget.name}?</h2><p>They will lose access to the dashboard immediately.</p>
+      <div class="actions"><form method="post"><input type="hidden" name="intent" value="remove" /><input type="hidden" name="id" value={confirmTarget.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, remove access</button></form><a href="/admin/staff/">Cancel</a></div>
+    </div>
+  )}
+  <table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>{staff.map((s) => (
+      <tr>
+        <td>{s.name}{s.id === me.id && <span class="muted"> (you)</span>}</td>
+        <td>{s.email}</td>
+        <td>{isOwner ? (
+          <form method="post" class="actions"><input type="hidden" name="intent" value="role" /><input type="hidden" name="id" value={s.id} />
+            <label class="visually-hidden" for={`role${s.id}`}>Role for {s.name}</label>
+            <select id={`role${s.id}`} name="role"><option value="editor" selected={s.role === 'editor'}>Editor</option><option value="owner" selected={s.role === 'owner'}>Owner</option></select>
+            <button class="button button--secondary button--small" type="submit">Change</button></form>
+        ) : s.role}</td>
+        <td>{isOwner && s.id !== me.id && <a class="button button--danger button--small" href={`/admin/staff/?remove=${s.id}`}>Remove…</a>}</td>
+      </tr>
+    ))}</tbody>
+  </table>
+  {isOwner && (
+    <form method="post" class="form card add">
+      <h2>Add a staff member</h2>
+      <input type="hidden" name="intent" value="add" />
+      <div class="two-col">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" required maxlength="100" /></div>
+        <div class="field"><label for="email">Church email address</label><input id="email" name="email" type="email" required /></div>
+      </div>
+      <div class="field"><label for="role">Role</label><select id="role" name="role"><option value="editor">Editor (posts content)</option><option value="owner">Owner (also manages staff)</option></select></div>
+      <p class="hint">They must also be allowed by the Cloudflare Access policy for the dashboard (see the operations guide).</p>
+      <div class="actions"><button class="button" type="submit">Add</button></div>
+    </form>
+  )}
+</Admin>
+<style>.add { margin-top: var(--space-6); } select { font: inherit; min-height: 36px; }</style>
