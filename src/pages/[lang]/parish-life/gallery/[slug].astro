@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageSpread from '../../../../components/PageSpread.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import AutoNote from '../../../../components/AutoNote.astro';
 import Lightbox from '../../../../components/Lightbox.astro';
 import { langParam, notFound } from '../../../../lib/page';
@@ -17,9 +17,10 @@ const photos = await albumPhotos(album.id);
 const title = localize(album.title, lang);
 ---
 <Base lang={lang} title={title.text}>
-  <PageSpread lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} section={{ label: s.gallery.title, path: ['parish-life', 'gallery'] }}>
+  <PageHead lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} parent={{ label: s.gallery.title, path: ['parish-life', 'gallery'] }} />
+  <div class="container page-body">
     {title.untranslated && <p class="badge badge--warn">{s.untranslated}</p>}
     <AutoNote lang={lang} values={[album.title]} />
     <Lightbox lang={lang} photos={photos} />
-  </PageSpread>
+  </div>
 </Base>

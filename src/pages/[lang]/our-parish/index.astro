@@ -1,22 +1,52 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageSpread from '../../../components/PageSpread.astro';
-import Icon from '../../../components/Icon.astro';
+import PageHead from '../../../components/PageHead.astro';
 import { langPaths } from '../../../lib/page';
 import { t, href, type Lang } from '../../../lib/i18n';
+import { history, mission, visible } from '../../../content/parish';
 import { pagePhoto } from '../../../lib/photos';
 export const prerender = true;
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const s = t(lang);
+const photo = pagePhoto('street', lang);
 ---
 <Base lang={lang} title={s.nav.ourParish} description={s.ourParish.intro}>
-  <PageSpread lang={lang} title={s.nav.ourParish} photo={pagePhoto('street', lang)}>
-    <p class="intro">{s.ourParish.intro}</p>
-    <ul class="rows">
-      <li><a href={href(lang, 'our-parish', 'history')}>{s.sub.history}<Icon name="arrow" size={24} /></a></li>
-      <li><a href={href(lang, 'our-parish', 'mission')}>{s.sub.mission}<Icon name="arrow" size={24} /></a></li>
-      <li><a href={href(lang, 'mass-times')}>{s.nav.massTimes}<Icon name="arrow" size={24} /></a></li>
-    </ul>
-  </PageSpread>
+  <PageHead lang={lang} title={s.nav.ourParish} lede={s.ourParish.intro} photo={{ ...photo, position: '50% 30%' }} />
+  <div class="container page-body two">
+    <div>
+      <section class="block">
+        <h2><a href={href(lang, 'our-parish', 'history')}>{s.history.title.replace('\n', ' ')}</a></h2>
+        {visible(history) && <>
+          {!history.verified && <p class="notice">{s.unverifiedBanner}</p>}
+          <p class="reading">{history.text[lang]}</p>
+        </>}
+        <p><a class="more" href={href(lang, 'our-parish', 'history')}>{s.sub.history}</a></p>
+      </section>
+    </div>
+    <div>
+      <section class="block">
+        <h2><a href={href(lang, 'our-parish', 'mission')}>{s.mission.title}</a></h2>
+        {visible(mission) && <>
+          {!mission.verified && <p class="notice">{s.unverifiedBanner}</p>}
+          <figure class="quote">
+            <blockquote lang={lang}><p>{mission[lang][1]}</p></blockquote>
+            <figcaption>{s.mission.firstLine}</figcaption>
+          </figure>
+        </>}
+        <p><a class="more" href={href(lang, 'our-parish', 'mission')}>{s.mission.title}</a></p>
+      </section>
+    </div>
+  </div>
 </Base>
+<style>
+  .block h2 a { text-decoration: none; }
+  .block h2 a:hover { text-decoration: underline; }
+  .quote { margin: 0 0 8px; }
+  .quote blockquote { margin: 0; }
+  .quote blockquote p { font: italic 400 clamp(1.5rem, 2.2vw, 1.875rem)/1.35 var(--font-serif); color: var(--burgundy); margin: 0 0 8px; max-width: 22em; }
+  .quote figcaption { font-size: var(--text-sm); color: var(--umber); }
+  .two { display: grid; gap: 48px; }
+  @media (min-width: 900px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 96px; } }
+  .two > div > .block { margin-top: 0; }
+</style>

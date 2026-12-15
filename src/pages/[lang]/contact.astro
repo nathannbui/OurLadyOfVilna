@@ -1,45 +1,63 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PageSpread from '../../components/PageSpread.astro';
+import PageHead from '../../components/PageHead.astro';
 import Verified from '../../components/Verified.astro';
-import Icon from '../../components/Icon.astro';
 import { langPaths } from '../../lib/page';
 import { t, href, type Lang } from '../../lib/i18n';
 import { contact, mapsUrl, links } from '../../content/parish';
-import { pagePhoto } from '../../lib/photos';
 export const prerender = true;
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const s = t(lang);
 ---
 <Base lang={lang} title={s.contact.title}>
-  <PageSpread lang={lang} title={s.contact.title} photo={pagePhoto('entrance', lang)}>
-    <h2>{s.contact.visit}</h2>
-    <Verified lang={lang} block={contact} showDate>
-      <div class="visit">
-        <address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
-        <a class="arrow-link" href={mapsUrl()} rel="noopener noreferrer"><Icon name="pin" />{s.contact.directions}</a>
-      </div>
-      {(contact.phone || contact.email || contact.officeHours) && (
-        <dl class="facts">
-          {contact.phone && <div><dt class="label">{s.contact.phone}</dt><dd><a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></dd></div>}
-          {contact.email && <div><dt class="label">{s.contact.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
-          {contact.officeHours && <div><dt class="label">{s.contact.hours}</dt><dd>{contact.officeHours[lang]}</dd></div>}
-          {contact.facebookUrl && <div><dt class="label">{s.contact.facebook}</dt><dd><a href={contact.facebookUrl} rel="noopener noreferrer">Facebook</a></dd></div>}
-        </dl>
-      )}
-    </Verified>
-    <h2>{s.contact.office}</h2>
-    <p class="intro">{s.contact.officeText}</p>
-    <a class="arrow-link" href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}<Icon name="arrow" /></a>
-    <ul class="rows more"><li><a href={href(lang, 'mass-times')}>{s.nav.massTimes}<Icon name="arrow" size={24} /></a></li></ul>
-  </PageSpread>
+  <PageHead lang={lang} title={s.contact.title} lede={s.contact.lede} />
+  <div class="container page-body">
+    <figure class="photo street">
+      <img src="/images/church-sterling-street.webp" alt={s.history.photoAlt} width="1114" height="899" loading="eager" decoding="async" />
+      <figcaption>{s.contact.streetCaption}</figcaption>
+    </figure>
+    <div class="facts">
+      <section>
+        <h2>{s.contact.visit}</h2>
+        <Verified lang={lang} block={contact} showDate>
+          <address class="address">{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
+          <p><a class="button" href={mapsUrl()} rel="noopener noreferrer">{s.contact.directions}</a></p>
+        </Verified>
+      </section>
+      <section>
+        <h2>{s.contact.office}</h2>
+        {(contact.verified && (contact.phone || contact.email || contact.officeHours)) ? (
+          <dl>
+            {contact.phone && <div><dt class="label">{s.contact.phone}</dt><dd><a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></dd></div>}
+            {contact.email && <div><dt class="label">{s.contact.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
+            {contact.officeHours && <div><dt class="label">{s.contact.hours}</dt><dd>{contact.officeHours[lang]}</dd></div>}
+            {contact.facebookUrl && <div><dt class="label">{s.contact.facebook}</dt><dd><a href={contact.facebookUrl} rel="noopener noreferrer">Facebook</a></dd></div>}
+          </dl>
+        ) : (
+          <>
+            <p class="reading">{s.contact.officeText}</p>
+            <p><a class="more" href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}</a></p>
+          </>
+        )}
+      </section>
+      <section>
+        <h2>{s.nav.massTimes}</h2>
+        <p class="reading">{s.massTimes.lede}</p>
+        <p><a class="more" href={href(lang, 'mass-times')}>{s.massTimes.title}</a></p>
+      </section>
+    </div>
+  </div>
 </Base>
 <style>
-  .visit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 22px; border-block: 1px solid var(--rule); }
-  .visit address { font-style: normal; font-size: 1rem; line-height: 1.65; }
-  .facts { display: grid; gap: 16px; margin: 24px 0 0; }
-  .facts dd { margin: 0; font-size: 1.0625rem; }
-  .facts a { display: inline-flex; min-height: var(--tap); align-items: center; }
-  .more { margin-top: 40px; }
+  .street img { aspect-ratio: 5 / 2; object-position: 50% 45%; }
+  @media (max-width: 699px) { .street img { aspect-ratio: 4 / 3; } }
+  .facts { display: grid; gap: 40px; margin-top: 48px; }
+  @media (min-width: 900px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px; } }
+  .facts h2 { font-size: 1.75rem; margin-bottom: 12px; }
+  .address { font: 400 1.375rem/1.45 var(--font-serif); color: var(--walnut); margin-bottom: 16px; }
+  .facts .reading { font-size: 1.125rem; }
+  dl { margin: 0; display: grid; gap: 14px; }
+  dd { margin: 0; }
+  dd a { display: inline-flex; min-height: var(--tap); align-items: center; }
 </style>

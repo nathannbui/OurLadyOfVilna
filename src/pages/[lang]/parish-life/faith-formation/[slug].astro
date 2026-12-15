@@ -1,11 +1,10 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageSpread from '../../../../components/PageSpread.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import Verified from '../../../../components/Verified.astro';
-import Icon from '../../../../components/Icon.astro';
+import OfficeNote from '../../../../components/OfficeNote.astro';
 import { LANGS, t, type Lang } from '../../../../lib/i18n';
-import { sacraments, visible, links } from '../../../../content/parish';
-import { pagePhoto } from '../../../../lib/photos';
+import { sacraments, visible } from '../../../../content/parish';
 export const prerender = true;
 // FR-21: an unverified sacrament page is not built at all on the live site.
 export function getStaticPaths() {
@@ -16,16 +15,15 @@ const lang = Astro.params.lang as Lang;
 const s = t(lang);
 ---
 <Base lang={lang} title={x.title[lang]} description={x.intro[lang]}>
-  <PageSpread lang={lang} title={x.title[lang]} section={{ label: s.sub.faithFormation, path: ['parish-life', 'faith-formation'] }} photo={pagePhoto('entrance', lang)}>
-    <p class="intro">{x.intro[lang]}</p>
-    <Verified lang={lang} block={x} showDate>
-      <h2>{s.sacraments.requirements}</h2>
-      <ul>{x.requirements[lang].map((r) => <li>{r}</li>)}</ul>
-      <h2>{s.sacraments.steps}</h2>
-      <ol>{x.steps[lang].map((r) => <li>{r}</li>)}</ol>
-      <h2>{s.sacraments.contact}</h2>
-      <p>{x.contact[lang]}</p>
-    </Verified>
-    <a class="arrow-link" href={links.parishDirectory} rel="noopener noreferrer">{s.life.findOffice}<Icon name="arrow" /></a>
-  </PageSpread>
+  <PageHead lang={lang} title={x.title[lang]} lede={x.intro[lang]} parent={{ label: s.sub.faithFormation, path: ['parish-life', 'faith-formation'] }} />
+  <div class="container page-body split">
+    <div>
+      <Verified lang={lang} block={x} showDate>
+        <section class="block"><h2>{s.sacraments.requirements}</h2><ul class="reading">{x.requirements[lang].map((r) => <li>{r}</li>)}</ul></section>
+        <section class="block"><h2>{s.sacraments.steps}</h2><ol class="reading">{x.steps[lang].map((r) => <li>{r}</li>)}</ol></section>
+        <section class="block"><h2>{s.sacraments.contact}</h2><p class="reading">{x.contact[lang]}</p></section>
+      </Verified>
+    </div>
+    <aside class="side"><OfficeNote lang={lang} /></aside>
+  </div>
 </Base>

@@ -1,14 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 import { t, href, isLang } from '../lib/i18n';
 const seg = Astro.url.pathname.split('/')[1];
 const lang = isLang(seg) ? seg : 'en';
 const s = t(lang);
 ---
 <Base lang={lang} title={s.notFound.title} alternate={false}>
-  <div class="container">
-    <h1>{s.notFound.title}</h1>
-    <p>{s.notFound.text}</p>
-    <p><a class="button" href={href(lang)}>{s.notFound.home}</a></p>
-  </div>
+  <PageHead lang={lang} title={s.notFound.title} lede={s.notFound.text} />
+  <div class="container page-body"><p><a class="button" href={href(lang)}>{s.notFound.home}</a></p></div>
 </Base>

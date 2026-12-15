@@ -1,18 +1,24 @@
 ---
-import Icon from './Icon.astro';
+/** An event on a list: the date set like a notice-board stub, then what and where. */
+import { formatDate, formatTime, href, type Lang } from '../lib/i18n';
 import type { ParishEvent } from '../lib/db';
-import { href, formatDate, formatTime, type Lang } from '../lib/i18n';
 import Text from './Text.astro';
 import AutoNote from './AutoNote.astro';
 interface Props { lang: Lang; event: ParishEvent; headingLevel?: 'h2' | 'h3' }
 const { lang, event, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
+const day = formatDate(event.startsAt, lang, { day: 'numeric' });
+const month = formatDate(event.startsAt, lang, { month: 'short' });
 ---
-<article class="item">
-  <p class="item__meta">
-    <time datetime={event.startsAt.toISOString()}>{formatDate(event.startsAt, lang, { weekday: 'long', month: 'long', day: 'numeric' })} · {formatTime(event.startsAt, lang)}</time>
-    <AutoNote lang={lang} values={[event.title, event.description]} variant="tag" />
-  </p>
-  <H class="item__title"><a href={href(lang, 'parish-life', 'events', event.slug)}><Text lang={lang} value={event.title} /><Icon name="arrow" size={22} /></a></H>
-  {event.location && <p class="item__sub">{event.location}</p>}
+<article class="entry">
+  <time class="entry__date" datetime={event.startsAt.toISOString()}>
+    <span class="entry__day">{day}</span><span class="entry__month">{month}</span>
+  </time>
+  <div>
+    <H class="entry__title"><a href={href(lang, 'parish-life', 'events', event.slug)}><Text lang={lang} value={event.title} /></a></H>
+    <p class="entry__meta">
+      {formatDate(event.startsAt, lang, { weekday: 'long' })}, {formatTime(event.startsAt, lang)}{event.location && <>, {event.location}</>}
+      <AutoNote lang={lang} values={[event.title, event.description]} variant="tag" />
+    </p>
+  </div>
 </article>

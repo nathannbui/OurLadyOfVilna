@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageSpread from '../../../../components/PageSpread.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import AutoNote from '../../../../components/AutoNote.astro';
 import Text from '../../../../components/Text.astro';
 import { langParam, notFound } from '../../../../lib/page';
@@ -14,7 +14,8 @@ const s = t(lang);
 const albums = await listAlbums(true);
 ---
 <Base lang={lang} title={s.gallery.title}>
-  <PageSpread lang={lang} title={s.gallery.title} section={{ label: s.nav.parishLife, path: ['parish-life'] }}>
+  <PageHead lang={lang} title={s.gallery.title} parent={{ label: s.nav.parishLife, path: ['parish-life'] }} />
+  <div class="container page-body">
     {albums.length ? (
       <ul class="albums">
         {albums.map((a) => (
@@ -23,17 +24,19 @@ const albums = await listAlbums(true);
               {a.cover && <img src={`/media/${a.cover.thumbKey}`} alt={localize(a.cover.alt, lang).text} width={a.cover.width} height={a.cover.height} loading="lazy" />}
               <Text lang={lang} value={a.title} as="h2" class="albums__title" />
             </a>
-            <p class="label">{formatDate(new Date(`${a.albumDate}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })} · {a.count} {s.gallery.photos} <AutoNote lang={lang} values={[a.title]} variant="tag" /></p>
+            <p class="albums__meta">{formatDate(new Date(`${a.albumDate}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })}<br />{a.count} {s.gallery.photos}</p>
+            <AutoNote lang={lang} values={[a.title]} variant="tag" />
           </li>
         ))}
       </ul>
     ) : <p class="muted">{s.gallery.none}</p>}
-  </PageSpread>
+  </div>
 </Base>
 <style>
   .albums { list-style: none; padding: 0; display: grid; gap: 40px 32px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
   .albums a { display: block; text-decoration: none; }
-  .albums img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; margin-bottom: 14px; }
+  .albums img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; margin-bottom: 16px; padding: 8px; background: var(--vellum); box-shadow: 0 1px 0 var(--rule), 0 18px 36px -22px rgb(56 44 37 / 0.45); }
+  .albums__meta { margin: 0; color: var(--umber); font-size: var(--text-sm); }
   .albums :global(.albums__title) { font-size: 1.6rem; margin-bottom: 4px; }
   .albums a:hover :global(.albums__title) { text-decoration: underline; text-decoration-thickness: 1px; }
 </style>

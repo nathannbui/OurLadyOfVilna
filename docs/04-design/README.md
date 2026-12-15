@@ -43,3 +43,15 @@ Applied to the code on 2026-12-15.
 The three church photographs are by Farragutful on Wikimedia Commons; the etching is an AI-assisted adaptation of
 the Sterling Street photograph. Attribution is in the footer's "Photo credits" dialog and must stay on the site.
 Adapted images are shared under the same license.
+
+## Redesign, December 2026 (D-25)
+
+Same palette, fonts and etching; new layouts. The rules:
+
+- Burgundy for headings and links only, like the red in a missal. Gold for ornament and fine rules.
+- No all-caps labels, no "→" on links, no meta joined with middle dots, no page that is only a list of links.
+- Each fact appears once per page (the footer is the only repeat).
+- Elements come from the church: the lancet-window frame (`ArchFrame`), the rose-window quatrefoil (`Ornament`),
+  the Liên Kết bulletin drawn as its cover (`BulletinCover`), the parish dates (`Timeline`), the weekend board (`MassBoard`).
+- Inner pages open with `PageHead`: a sand band, the title, one plain sentence, and an arch-framed photo where one fits.
+- Photographs carry captions, as in print.

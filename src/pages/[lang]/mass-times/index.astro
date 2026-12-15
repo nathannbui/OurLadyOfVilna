@@ -1,11 +1,10 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageSpread from '../../../components/PageSpread.astro';
+import PageHead from '../../../components/PageHead.astro';
 import AutoNote from '../../../components/AutoNote.astro';
 import Verified from '../../../components/Verified.astro';
-import MassTimetable from '../../../components/MassTimetable.astro';
+import MassBoard from '../../../components/MassBoard.astro';
 import Text from '../../../components/Text.astro';
-import Icon from '../../../components/Icon.astro';
 import { langParam, notFound } from '../../../lib/page';
 import { t, href, formatClock, type Lang } from '../../../lib/i18n';
 import { publicAnnouncements, listLivestreams } from '../../../lib/db';
@@ -15,62 +14,70 @@ const maybe = langParam(Astro.params);
 if (!maybe) return notFound();
 const lang: Lang = maybe;
 const s = t(lang);
-// FR-14: active schedule-change notices sit beside the schedule until they expire.
+// FR-14: active schedule-change notices sit above the schedule until they expire.
 const [announcements, streams] = await Promise.all([publicAnnouncements(), listLivestreams(true)]);
 const changes = announcements.filter((a) => a.kind === 'schedule_change');
 const weekend = massSchedule.masses.filter((m) => m.weekday === 6 || m.weekday === 0);
 const weekday = massSchedule.masses.filter((m) => m.weekday >= 1 && m.weekday <= 5);
+const photo = pagePhoto('entrance', lang);
+const hasConfession = visible(confessionSchedule) && confessionSchedule.slots.length > 0;
 ---
-<Base lang={lang} title={s.massTimes.title} description={s.massTimes.note}>
-  <PageSpread lang={lang} title={s.massTimes.title} photo={pagePhoto('entrance', lang)}>
-    {changes.length > 0 && (
-      <aside class="changes" aria-labelledby="changes-h">
-        <h2 id="changes-h" class="label">{s.band.changes}</h2>
-        {changes.map((a) => (
-          <article>
-            <h3><a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></h3>
-            <AutoNote lang={lang} values={[a.title, a.body]} />
-            <Text lang={lang} value={a.body} rich label={false} />
-          </article>
-        ))}
-      </aside>
-    )}
-    <h2>{s.massTimes.weekend}</h2>
-    <Verified lang={lang} block={massSchedule} showDate>
-      <MassTimetable lang={lang} masses={weekend} days={[6, 0]} />
-      {weekday.length > 0 && <><h2>{s.massTimes.weekday}</h2><MassTimetable lang={lang} masses={weekday} /></>}
-    </Verified>
-    {visible(contact) && (
-      <div class="visit">
-        <address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
-        <a class="arrow-link" href={mapsUrl()} rel="noopener noreferrer"><Icon name="pin" />{s.welcome.directions}</a>
-      </div>
-    )}
-    {visible(confessionSchedule) && confessionSchedule.slots.length > 0 && (
-      <>
-        <h2>{s.massTimes.confession}</h2>
-        <Verified lang={lang} block={confessionSchedule} showDate quiet>
-          <ul class="plain">{confessionSchedule.slots.map((c) => <li><strong>{s.days[c.weekday]}</strong>: {formatClock(c.start, lang)}–{formatClock(c.end, lang)}</li>)}</ul>
-          {confessionSchedule.note && <p>{confessionSchedule.note[lang]}</p>}
+<Base lang={lang} title={s.massTimes.title} description={s.massTimes.lede}>
+  <PageHead lang={lang} title={s.massTimes.title} lede={s.massTimes.lede} photo={{ ...photo, position: '50% 30%' }} />
+  <div class="container page-body split">
+    <div>
+      {changes.map((a) => (
+        <section class="change" aria-label={s.band.changes}>
+          <p class="entry__kind">{s.band.changes}</p>
+          <h2><a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></h2>
+          <AutoNote lang={lang} values={[a.title, a.body]} />
+          <Text lang={lang} value={a.body} rich label={false} />
+        </section>
+      ))}
+      <div class="block">
+        <h2 class="visually-hidden">{s.massTimes.weekend}</h2>
+        <Verified lang={lang} block={massSchedule} showDate>
+          <MassBoard lang={lang} masses={weekend} days={[6, 0]} />
+          {weekday.length > 0 && <><h2 class="weekday-h">{s.massTimes.weekday}</h2><MassBoard lang={lang} masses={weekday} /></>}
         </Verified>
-      </>
-    )}
-    <p class="note">{s.massTimes.note}</p>
-    {visible(massIntentions) && <p class="note"><strong>{s.massTimes.intentions}.</strong> {massIntentions.text[lang]}</p>}
-    <p class="links">
-      <a class="arrow-link" href={href(lang, 'contact')}>{s.nav.contact}<Icon name="arrow" /></a>
-      <a class="arrow-link" href={href(lang, 'mass-times', 'livestream')}>{streams.length ? s.news.watchOnline : s.sub.livestream}<Icon name="arrow" /></a>
-    </p>
-  </PageSpread>
+      </div>
+      {hasConfession && (
+        <section class="block">
+          <h2>{s.massTimes.confession}</h2>
+          <Verified lang={lang} block={confessionSchedule} showDate quiet>
+            <ul class="plain">{confessionSchedule.slots.map((c) => <li>{s.days[c.weekday]}, {formatClock(c.start, lang)} to {formatClock(c.end, lang)}</li>)}</ul>
+            {confessionSchedule.note && <p>{confessionSchedule.note[lang]}</p>}
+          </Verified>
+        </section>
+      )}
+      {!hasConfession && weekday.length === 0 && <p class="block reading not-listed">{s.massTimes.notListed}</p>}
+      {visible(massIntentions) && (
+        <section class="block">
+          <h2>{s.massTimes.intentions}</h2>
+          <p class="reading">{massIntentions.text[lang]}</p>
+        </section>
+      )}
+    </div>
+    <aside class="side">
+      {visible(contact) && (
+        <section>
+          <h2>{s.massTimes.where}</h2>
+          <address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
+          <p><a class="more" href={mapsUrl()} rel="noopener noreferrer">{s.welcome.directions}</a></p>
+        </section>
+      )}
+      <section>
+        <h2>{s.massTimes.online}</h2>
+        <p><a class="more" href={href(lang, 'mass-times', 'livestream')}>{streams.length ? s.news.watchOnline : s.sub.livestream}</a></p>
+      </section>
+    </aside>
+  </div>
 </Base>
 <style>
-  .visit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 18px 0 28px; padding-block: 22px; border-block: 1px solid var(--rule); }
-  .visit address { font-style: normal; font-size: 1rem; line-height: 1.65; }
-  .note { color: var(--umber); font-size: var(--text-sm); line-height: 1.8; max-width: 40em; }
-  .links { display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .change { margin-bottom: 40px; padding: 18px 22px; background: var(--color-warning-bg); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); }
+  .change h2 { font-size: 1.5rem; margin-bottom: 8px; }
+  .change h2 a { text-decoration: none; }
+  .weekday-h { font-size: 1.75rem; margin: 40px 0 0; }
   .plain { list-style: none; padding: 0; }
-  .changes { margin-bottom: 32px; padding: 20px 24px; background: var(--color-warning-bg); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); }
-  .changes h2 { color: var(--color-warning-text); margin-top: 0; font-size: 0.75rem; }
-  .changes h3 { font-size: 1.4rem; margin-bottom: 6px; }
-  .changes article + article { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e3d2a4; }
+  .not-listed { font-size: 1.125rem; }
 </style>

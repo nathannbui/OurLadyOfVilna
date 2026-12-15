@@ -40,6 +40,7 @@ These hold across every release and override anything else in the docs.
 | D-22 | Information architecture | Developer | Navigation, URLs | Follow the Sacred Heritage design: Our parish (history, mission), Mass times, Parish life (bulletin, faith formation, parish groups, plus news & events and photo gallery), Prayer cards, Contact. Replaces the draft sitemap in docs/03-ux; validate with the card sort | Proposed |
 | D-23 | Prayer cards feature | Pastor | Prayer cards | From the design: a rotating set of short prayers. Only prayers the parish approves are published | Proposed |
 | D-24 | Live translation | Nathan | Dashboard, public pages | Staff write in one language; the other is machine-translated on save, goes live at once, and is marked as automatic until staff edit it (ADR-004). The mobile redesign is dropped | Decided 2026-12-15 |
+| D-25 | Premium redesign, same look | Nathan | All public pages | Keep the Sacred Heritage colours, fonts and etching. Remove template tells (all-caps labels, arrow links, dot-joined meta, menu-only pages, repeated facts). Add elements from the church itself: lancet-window photo frames, rose-window ornament, paper grain, a drawn bulletin cover, a dark history section with the parish dates. Inner pages open with a sand header instead of the shared photo-on-the-right template | Decided 2026-12-15 |
 
 > D-01, D-02, D-05, D-08 and D-09 are marked Decided in the master plan doc. Their content (contacts,
 > schedules, mission text, links, form) still has to arrive from the church and be verified before it is

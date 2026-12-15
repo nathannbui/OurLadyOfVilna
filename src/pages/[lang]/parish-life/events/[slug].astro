@@ -1,9 +1,8 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageSpread from '../../../../components/PageSpread.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import AutoNote from '../../../../components/AutoNote.astro';
 import Text from '../../../../components/Text.astro';
-import Icon from '../../../../components/Icon.astro';
 import { langParam, notFound } from '../../../../lib/page';
 import { t, formatDate, formatTime, type Lang } from '../../../../lib/i18n';
 import { getEventBySlug } from '../../../../lib/db';
@@ -20,7 +19,8 @@ const desc = localize(ev.description, lang);
 const mapHref = ev.location ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}` : null;
 ---
 <Base lang={lang} title={title.text} description={excerpt(desc.text)}>
-  <PageSpread lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
+  <PageHead lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} parent={{ label: s.news.back, path: ['parish-life', 'news'] }} />
+  <div class="container page-body">
     {title.untranslated && <p class="badge badge--warn">{s.untranslated}</p>}
     <AutoNote lang={lang} values={[ev.title, ev.description]} />
     <div class="event">
@@ -34,11 +34,11 @@ const mapHref = ev.location ? `https://www.google.com/maps/search/?api=1&query=$
           {ev.endsAt && <> – <time datetime={ev.endsAt.toISOString()}>{formatTime(ev.endsAt, lang)}</time></>}
         </dd></div>
         {ev.location && <div><dt class="label">{s.events.where}</dt><dd>{ev.location}
-          {mapHref && <><br /><a class="arrow-link" href={mapHref} rel="noopener noreferrer"><Icon name="pin" />{s.events.openMap}</a></>}</dd></div>}
+          {mapHref && <><br /><a class="more" href={mapHref} rel="noopener noreferrer">{s.events.openMap}</a></>}</dd></div>}
       </dl>
-      <p class="event__cal"><a class="button" href={`/calendar/${ev.slug}.ics?lang=${lang}`} download><Icon name="calendar" />{s.events.addToCalendar}</a></p></div>
+      <p class="event__cal"><a class="button" href={`/calendar/${ev.slug}.ics?lang=${lang}`} download>{s.events.addToCalendar}</a></p></div>
     </div>
-  </PageSpread>
+  </div>
 </Base>
 <style>
   .event { display: grid; gap: 40px; }
@@ -46,6 +46,8 @@ const mapHref = ev.location ? `https://www.google.com/maps/search/?api=1&query=$
   .event__img { margin-bottom: 24px; }
   .event__facts { margin: 0; display: grid; gap: 24px; align-content: start; padding-top: 4px; }
   .event__facts dt { margin-bottom: 4px; }
-  .event__facts dd { margin: 0; font-size: 1.0625rem; }
+  .event__facts dd { margin: 0; font: 400 1.25rem/1.5 var(--font-serif); color: var(--walnut); }
+  .event__side { padding: 26px 28px; background: var(--vellum); border: 1px solid var(--rule); border-radius: var(--radius-lg); align-self: start; }
+  .event__img { padding: 8px; background: var(--vellum); box-shadow: 0 18px 36px -22px rgb(56 44 37 / 0.45); }
   .event__cal { margin-top: 24px; }
 </style>

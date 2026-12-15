@@ -1,0 +1,28 @@
+---
+/** Where to ask: the parish office, reached through the diocesan directory until its details are confirmed. */
+import { t, type Lang } from '../lib/i18n';
+import { contact, visible, links } from '../content/parish';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const direct = visible(contact) && (contact.phone || contact.email);
+---
+<section class="office" aria-labelledby="office-h">
+  <h2 id="office-h">{s.contact.office}</h2>
+  {direct ? (
+    <p>
+      {contact.phone && <a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a>}
+      {contact.phone && contact.email && <br />}
+      {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+    </p>
+  ) : (
+    <>
+      <p class="small muted">{s.contact.officeText}</p>
+      <p><a class="more" href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}</a></p>
+    </>
+  )}
+</section>
+<style>
+  .office { padding: 22px 24px 10px; background: var(--vellum); border: 1px solid var(--rule); border-radius: var(--radius-lg); }
+  .office p { margin-bottom: 8px; }
+</style>

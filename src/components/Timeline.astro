@@ -1,0 +1,24 @@
+---
+/** The parish's dates, in order: a real sequence, so it is set as one (D-25). */
+import type { Lang } from '../lib/i18n';
+interface Props { lang: Lang; items: { year: string; text: { en: string; vi: string } }[]; label: string }
+const { lang, items, label } = Astro.props;
+---
+<ol class="timeline" aria-label={label}>
+  {items.map((i) => (
+    <li><span class="timeline__year">{i.year}</span><span class="timeline__text">{i.text[lang]}</span></li>
+  ))}
+</ol>
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .timeline li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 16px; padding-block: 14px; border-top: 1px solid var(--rule); align-items: baseline; }
+  .timeline li:last-child { border-bottom: 1px solid var(--rule); }
+  .timeline__year { font: 400 1.75rem/1 var(--font-serif); color: var(--burgundy); font-variant-numeric: oldstyle-nums; letter-spacing: -0.01em; }
+  .timeline__text { color: var(--copy); line-height: 1.55; }
+  @media (min-width: 900px) {
+    .timeline { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 28px; }
+    .timeline li, .timeline li:last-child { grid-template-columns: 1fr; gap: 8px; border-bottom: 0; padding-block: 18px 0; }
+    .timeline__year { font-size: 2.5rem; }
+    .timeline__text { font-size: var(--text-sm); }
+  }
+</style>

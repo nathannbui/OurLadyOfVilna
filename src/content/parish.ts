@@ -76,10 +76,20 @@ export const massIntentions: Verified & { text: T } = {
   },
 };
 
-/** History as written in the design (Our history page and home section). */
-export const history: Verified & { text: T } = {
+/**
+ * History as written in the design (Our history page and home section). The dates come from that text,
+ * the 1997 pledge (mission, below) and the centennial article; they are confirmed with the rest of the block.
+ */
+export const history: Verified & { text: T; timeline: { year: string; text: T }[] } = {
   verified: false,
   lastVerified: null,
+  timeline: [
+    { year: '1925', text: { en: 'Lithuanian families found the parish of Our Lady of Vilna.', vi: 'Các gia đình người Litva thành lập Giáo xứ Đức Mẹ Vilna.' } },
+    { year: '1926', text: { en: 'The first Mass is celebrated in the church on Sterling Street.', vi: 'Thánh lễ đầu tiên được cử hành trong ngôi nhà thờ trên đường Sterling.' } },
+    { year: '1997', text: { en: 'The Vietnamese Martyrs Catholic Community in Worcester writes its pledge.', vi: 'Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester viết bản tôn chỉ.' } },
+    { year: '2001', text: { en: 'The parish welcomes the Vietnamese Martyrs Catholic Community.', vi: 'Giáo xứ chào đón Cộng đoàn Các Thánh Tử Đạo Việt Nam.' } },
+    { year: '2025', text: { en: 'Our Lady of Vilna marks one hundred years.', vi: 'Giáo xứ Đức Mẹ Vilna mừng kỷ niệm 100 năm.' } },
+  ],
   text: {
     en: 'Lithuanian families founded Our Lady of Vilna in 1925. They celebrated the first Mass in this church a year later. In 2001, the parish welcomed Worcester’s Vietnamese Martyrs Catholic Community.',
     vi: 'Các gia đình người Litva thành lập Giáo Xứ Đức Mẹ Vilna năm 1925 và cử hành Thánh lễ đầu tiên trong ngôi nhà thờ này một năm sau đó. Năm 2001, giáo xứ chào đón Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester.',

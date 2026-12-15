@@ -1,53 +1,56 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageSpread from '../../../components/PageSpread.astro';
-import Icon from '../../../components/Icon.astro';
+import PageHead from '../../../components/PageHead.astro';
 import { langParam, notFound } from '../../../lib/page';
 import { t, href, formatDate, type Lang } from '../../../lib/i18n';
 import { listBulletins } from '../../../lib/db';
-import { pagePhoto } from '../../../lib/photos';
 const maybe = langParam(Astro.params);
 if (!maybe) return notFound();
 const lang: Lang = maybe;
 const s = t(lang);
 const all = await listBulletins();
 // FR-62, US-14 AC2: archive grouped by year, newest first.
-const years = [...new Set(all.map((b) => b.date.slice(0, 4)))];
+const latest = all[0];
+const rest = all.slice(1);
+const years = [...new Set(rest.map((b) => b.date.slice(0, 4)))];
 const fmt = (d: string) => formatDate(new Date(`${d}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' });
 ---
 <Base lang={lang} title={s.sub.bulletin} description={s.life.bulletinText}>
-  <PageSpread lang={lang} title={s.sub.bulletin} section={{ label: s.nav.parishLife, path: ['parish-life'] }} photo={pagePhoto('street', lang)}>
-    <p class="intro">{s.life.bulletinText}</p>
-    <a class="arrow-link" href={href(lang, 'our-parish', 'mission')}>{s.life.readPledge}<Icon name="arrow" /></a>
-
-    {all[0] ? (
+  <PageHead lang={lang} title={s.sub.bulletin} lede={s.life.bulletinText} parent={{ label: s.nav.parishLife, path: ['parish-life'] }}>
+    <p><a class="more" href={href(lang, 'our-parish', 'mission')}>{s.life.readPledge}</a></p>
+  </PageHead>
+  <div class="container page-body">
+    {latest ? (
       <>
-        <h2>{s.bulletins.latest}</h2>
-        <a class="button" href={`/media/${all[0].fileKey}`} type="application/pdf"><Icon name="calendar" />{fmt(all[0].date)}<span class="visually-hidden"> ({s.bulletins.pdf})</span></a>
-        {years.length > 0 && <h2>{s.bulletins.archive}</h2>}
-        {years.map((y) => (
-          <section aria-labelledby={`y${y}`} class="year">
-            <h3 id={`y${y}`} class="label">{y}</h3>
-            <ul class="bulletins">
-              {all.filter((b) => b.date.startsWith(y)).map((b) => <li><a href={`/media/${b.fileKey}`} type="application/pdf">{fmt(b.date)}</a> <span class="muted">{s.bulletins.pdf}</span></li>)}
-            </ul>
+        <section class="latest" aria-labelledby="latest-h">
+          <h2 id="latest-h">{s.news.bulletinOf(fmt(latest.date))}</h2>
+          <a class="button" href={`/media/${latest.fileKey}`} type="application/pdf">{s.news.openBulletin}<span class="visually-hidden"> ({s.bulletins.pdf})</span></a>
+        </section>
+        {years.length > 0 && (
+          <section class="archive" aria-labelledby="archive-h">
+            <h2 id="archive-h">{s.news.earlier}</h2>
+            {years.map((y) => (
+              <section aria-labelledby={`y${y}`} class="year">
+                <h3 id={`y${y}`}>{y}</h3>
+                <ul>
+                  {rest.filter((b) => b.date.startsWith(y)).map((b) => <li><a href={`/media/${b.fileKey}`} type="application/pdf">{fmt(b.date)}<span class="visually-hidden"> ({s.bulletins.pdf})</span></a></li>)}
+                </ul>
+              </section>
+            ))}
           </section>
-        ))}
+        )}
       </>
-    ) : <p class="muted none">{s.bulletins.none}</p>}
-
-    <ul class="rows more">
-      <li><a href={href(lang, 'parish-life', 'faith-formation')}>{s.sub.faithFormation}<Icon name="arrow" size={24} /></a></li>
-      <li><a href={href(lang, 'parish-life', 'parish-groups')}>{s.sub.parishGroups}<Icon name="arrow" size={24} /></a></li>
-    </ul>
-  </PageSpread>
+    ) : <p class="muted">{s.bulletins.none}</p>}
+  </div>
 </Base>
 <style>
+  .latest { padding: 28px 30px 32px; background: var(--vellum); border: 1px solid var(--rule); border-radius: var(--radius-lg); max-width: 40rem; }
+  .latest h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); margin-bottom: 18px; }
+  .archive { margin-top: 56px; }
+  .archive > h2 { font-size: 1.75rem; }
   .year { margin-top: 20px; }
-  .year h3 { margin-bottom: 6px; }
-  .bulletins { list-style: none; padding: 0; margin: 0; columns: 2 14rem; }
-  .bulletins li { break-inside: avoid; }
-  .bulletins a { display: inline-flex; min-height: var(--tap); align-items: center; }
-  .none { margin-top: 24px; }
-  .more { margin-top: 40px; }
+  .year h3 { font-size: 1.25rem; color: var(--bronze); margin-bottom: 4px; }
+  .year ul { list-style: none; padding: 0; margin: 0; columns: 3 12rem; column-gap: 32px; }
+  .year li { break-inside: avoid; }
+  .year a { display: inline-flex; min-height: var(--tap); align-items: center; }
 </style>

@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageSpread from '../../../../components/PageSpread.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import EventCard from '../../../../components/EventCard.astro';
 import { langParam, notFound } from '../../../../lib/page';
 import { t, type Lang } from '../../../../lib/i18n';
@@ -12,14 +12,19 @@ const s = t(lang);
 const { upcoming, past } = await publicEvents();
 ---
 <Base lang={lang} title={s.news.upcoming}>
-  <PageSpread lang={lang} title={s.news.upcoming} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
-    {upcoming.length ? <ul class="items">{upcoming.map((e) => <li><EventCard lang={lang} event={e} headingLevel="h2" /></li>)}</ul> : <p class="muted">{s.news.noEvents}</p>}
+  <PageHead lang={lang} title={s.news.upcoming} parent={{ label: s.news.back, path: ['parish-life', 'news'] }} />
+  <div class="container page-body narrow">
+    {upcoming.length ? <ul class="entries">{upcoming.map((e) => <li><EventCard lang={lang} event={e} headingLevel="h2" /></li>)}</ul> : <p class="muted">{s.news.noEvents}</p>}
     {past.length > 0 && (
       <section aria-labelledby="past-h" class="past">
         <h2 id="past-h">{s.news.past}</h2>
-        <ul class="items">{past.map((e) => <li><EventCard lang={lang} event={e} /></li>)}</ul>
+        <ul class="entries">{past.map((e) => <li><EventCard lang={lang} event={e} /></li>)}</ul>
       </section>
     )}
-  </PageSpread>
+  </div>
 </Base>
-<style>.past { margin-top: 56px; }</style>
+<style>
+  .narrow > * { max-width: 48rem; }
+  .past { margin-top: 56px; }
+  .past > h2 { font-size: 1.75rem; }
+</style>
