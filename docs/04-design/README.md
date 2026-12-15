@@ -16,7 +16,7 @@ Applied to the code on 2026-12-15.
 | Home: Welcome, Weekend Mass, Parish life, Prayer cards, Parish history | `src/pages/[lang]/index.astro` |
 | Inner page template ("page-body": trail, title, copy, photo) | `src/components/PageSpread.astro` |
 | Weekend Mass timetable (band and page) | `src/components/MassTimetable.astro` |
-| Prayer cards fan | `src/components/PrayerFan.astro` |
+| Prayer cards fan | `src/components/PrayerFan.astro`: Construct Design's fan-cards (`paper="sand"`), ported from React to Astro |
 | Photographs and etching | `public/images/` (WebP, exported from the file at 2×) |
 
 ## Deliberate differences from the file
@@ -27,8 +27,13 @@ Applied to the code on 2026-12-15.
   menu. Schedule-change notices appear as a strip under the Weekend Mass band and on Mass times (FR-14).
 - **Body text is 18 px on phones** (the file uses 15–16 px) to meet NFR-02.
 - **Next Mass** (FR-11) is a line under "Weekend Mass" in the band.
-- **Sound toggle on the prayer cards is left out.** The file has no audio, and the site does not play sound unasked.
-  Pause remains (WCAG 2.2.2), and the fan does not move at all for visitors who prefer reduced motion.
+- **The fan is Construct Design's fan-cards, ported, not rebuilt.** Its CSS, motion curves, timings and demo table are
+  the original's. Two changes were forced by the site: it is plain Astro (no React), and the per-card values the
+  original sets as inline styles are classes, because the Content Security Policy blocks inline styles. Colours are
+  the sand paper in the parish palette; card titles use Lora italic as in the Figma card.
+- **Sound is off until the visitor turns it on.** The original ticks after the first click anywhere on the page; here
+  the Sound button must be pressed first. Pause remains (WCAG 2.2.2), and with reduced motion the fan is shown open
+  and still.
 - **Prayer cards:** the file has one prayer (Peace). The other four are drafts in `src/content/parish.ts` and stay
   hidden on the live site until approved.
 - The file's prototype dialogs for Mission, Mass times, Faith formation and Parish groups are real pages instead.

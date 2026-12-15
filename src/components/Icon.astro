@@ -5,7 +5,7 @@
  */
 export type IconName =
   | 'facade' | 'bell' | 'globe' | 'down' | 'up' | 'calendar' | 'pin' | 'arrow' | 'prev' | 'plus' | 'close'
-  | 'pause' | 'play' | 'menu' | 'external' | 'cross';
+  | 'pause' | 'play' | 'menu' | 'external' | 'cross' | 'muted' | 'sound';
 interface Props { name: IconName; size?: number; class?: string; label?: string }
 const { name, size = 20, class: className, label } = Astro.props;
 
@@ -31,6 +31,8 @@ const PATHS: Record<IconName, { vb: string; body: string }> = {
   pause: { vb: '0 0 48 48', body: `<path d="M12 6h9v36h-9zm15 0h9v36h-9z" fill="currentColor" stroke="none"/>` },
   play: { vb: '0 0 48 48', body: `<path d="M12 6v36l30-18z" fill="currentColor" stroke="none"/>` },
   menu: { vb: '0 0 48 48', body: `<path d="M4 16h40M4 32h40"/>` },
+  muted: { vb: '0 0 48 48', body: `<path d="M4.8 16.8h9.6l12-9.6v33.6l-12-9.6H4.8z" stroke-width="3.84"/><path d="m33.6 19.2 9.6 9.6m0-9.6-9.6 9.6" stroke-width="3.84"/>` },
+  sound: { vb: '0 0 48 48', body: `<path d="M4.8 16.8h9.6l12-9.6v33.6l-12-9.6H4.8z" stroke-width="3.84"/><path d="M33 17a10 10 0 0 1 0 14m5.5-19.5a18 18 0 0 1 0 25" stroke-width="3.84"/>` },
   external: { vb: '0 0 48 48', body: `<path d="M14 34 34 14M18 14h16v16"/>` },
   cross: { vb: '0 0 14 17', body: `<path d="M7 1v15M2 6h10" stroke-width="1.2" stroke="#aa9148"/>` },
 };
