@@ -58,7 +58,7 @@ const entrance = pagePhoto('entrance', lang);
           {visible(contact) && <a href={mapsUrl()} rel="noopener noreferrer">{s.welcome.directions}</a>}
         </p>
       </div>
-      <ArchFrame class="welcome__art" src="/images/hero-etching.webp" alt={s.welcome.illustration} width={1460} height={974} position="50% 50%" eager />
+      <img class="welcome__art" src="/images/hero-etching.webp" alt={s.welcome.illustration} width="1460" height="974" fetchpriority="high" decoding="async" />
     </div>
   </section>
 
@@ -202,12 +202,12 @@ const entrance = pagePhoto('entrance', lang);
   .welcome__intro { color: var(--copy); font: 400 clamp(1.1875rem, 1.6vw, 1.3125rem)/1.6 var(--font-serif); max-width: 26em; }
   .welcome__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 32px 0 0; }
   .welcome__actions a:not(.button) { display: inline-flex; min-height: var(--tap); align-items: center; font-weight: 500; }
-  .welcome :global(.welcome__art) { width: min(100%, 440px); margin-inline: auto; padding-right: 16px; }
-  .welcome :global(.welcome__art .arch-frame__img) { background: var(--vellum); object-fit: cover; object-position: 50% 60%; transform: scale(1); }
+  .welcome__art { width: 100%; mix-blend-mode: multiply; }
   @media (min-width: 900px) {
     .welcome { padding-block: 72px 104px; }
-    .welcome__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 72px; }
-    .welcome :global(.welcome__art) { width: 100%; max-width: 480px; margin: 0 0 0 auto; }
+    .welcome__grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 0; }
+    .welcome__copy { position: relative; z-index: 1; padding-right: 56px; }
+    .welcome__art { margin-left: -40px; width: calc(100% + 40px + var(--gutter)); max-width: none; }
   }
 
   /* The Mass board, framed like a printed card on the burgundy band. */
