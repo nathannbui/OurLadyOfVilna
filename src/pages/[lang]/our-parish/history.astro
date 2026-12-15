@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageSpread from '../../../components/PageSpread.astro';
+import Verified from '../../../components/Verified.astro';
+import Icon from '../../../components/Icon.astro';
+import { langPaths } from '../../../lib/page';
+import { t, type Lang } from '../../../lib/i18n';
+import { history, links } from '../../../content/parish';
+import { pagePhoto } from '../../../lib/photos';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={s.sub.history}>
+  <PageSpread lang={lang} title={s.sub.history} section={{ label: s.nav.ourParish, path: ['our-parish'] }} photo={pagePhoto('street', lang)}>
+    <h2>{s.history.title.replace('\n', ' ')}</h2>
+    <Verified lang={lang} block={history} showDate>
+      <p class="intro">{history.text[lang]}</p>
+    </Verified>
+    <a class="arrow-link" href={links.centennialStory} rel="noopener noreferrer">{s.history.readStory}<Icon name="arrow" /></a>
+  </PageSpread>
+</Base>

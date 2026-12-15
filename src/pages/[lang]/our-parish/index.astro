@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageSpread from '../../../components/PageSpread.astro';
+import Icon from '../../../components/Icon.astro';
+import { langPaths } from '../../../lib/page';
+import { t, href, type Lang } from '../../../lib/i18n';
+import { pagePhoto } from '../../../lib/photos';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={s.nav.ourParish} description={s.ourParish.intro}>
+  <PageSpread lang={lang} title={s.nav.ourParish} photo={pagePhoto('street', lang)}>
+    <p class="intro">{s.ourParish.intro}</p>
+    <ul class="rows">
+      <li><a href={href(lang, 'our-parish', 'history')}>{s.sub.history}<Icon name="arrow" size={24} /></a></li>
+      <li><a href={href(lang, 'our-parish', 'mission')}>{s.sub.mission}<Icon name="arrow" size={24} /></a></li>
+      <li><a href={href(lang, 'mass-times')}>{s.nav.massTimes}<Icon name="arrow" size={24} /></a></li>
+    </ul>
+  </PageSpread>
+</Base>

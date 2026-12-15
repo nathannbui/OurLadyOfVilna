@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PrayerFan from '../../components/PrayerFan.astro';
+import Icon from '../../components/Icon.astro';
+import { langPaths } from '../../lib/page';
+import { t, href, type Lang } from '../../lib/i18n';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={s.prayer.title}>
+  <div class="page container">
+    <nav class="trail" aria-label="Breadcrumb"><a class="arrow-link arrow-link--back" href={href(lang)}><Icon name="prev" size={18} />{s.home}</a></nav>
+    <h1 class="visually-hidden">{s.prayer.title}</h1>
+    <PrayerFan lang={lang} headingLevel="h2" />
+  </div>
+</Base>
+<style>
+  .page { padding-block: 49px var(--space-9); }
+  .trail { margin-bottom: 40px; }
+  .trail .arrow-link { font-weight: 400; font-size: var(--text-xs); color: var(--umber); }
+</style>

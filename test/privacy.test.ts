@@ -23,11 +23,16 @@ describe('No children’s data (BR-02)', () => {
     }
   });
 
-  it('AC2: no route file is about registration, and the RE page has no form', () => {
+  it('AC2: no route file is about registration, and no public page has a form', () => {
     const routes = walk('src/pages');
     expect(routes.filter((r) => /regist|enrol|student|child/i.test(r))).toEqual([]);
-    const re = readFileSync('src/pages/[lang]/religious-education.astro', 'utf8');
+    // Faith formation (F08) is information plus a printable PDF only.
+    const re = readFileSync('src/pages/[lang]/parish-life/faith-formation/index.astro', 'utf8');
     expect(re).not.toMatch(/<form|<input|<textarea|type="file"|mailto:/i);
+    // R1 has no public forms at all: every form lives behind /admin.
+    for (const f of walk('src/pages').filter((r) => !r.includes('/admin/') && r.endsWith('.astro'))) {
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/<form|<input|<textarea/i);
+    }
   });
 
   it('the bucket prefixes are only bulletins, photos and event pictures', () => {

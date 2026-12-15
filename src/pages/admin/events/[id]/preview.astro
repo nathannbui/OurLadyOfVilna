@@ -1,7 +1,7 @@
 ---
 /** FR-104 / US-25: a draft event in the public layout, only behind the dashboard. */
 import Base from '../../../../layouts/Base.astro';
-import PageHeader from '../../../../components/PageHeader.astro';
+import PageSpread from '../../../../components/PageSpread.astro';
 import Text from '../../../../components/Text.astro';
 import { getEvent } from '../../../../lib/db';
 import { intParam } from '../../../../lib/forms';
@@ -14,13 +14,14 @@ const lang = Astro.url.searchParams.get('lang') === 'vi' ? 'vi' : 'en';
 const s = t(lang);
 ---
 <Base lang={lang} title={localize(ev.title, lang).text} alternate={false}>
-  <p class="preview-bar container"><strong>Preview.</strong> {ev.status === 'draft' ? 'This draft is not on the public website.' : 'This is how it looks on the website.'} <a href={`/admin/events/${ev.id}/`}>Back to editing</a></p>
-  <PageHeader title={localize(ev.title, lang).text} />
-  <div class="container narrow stack">
+  <div class="container"><p class="preview-bar"><strong>Preview.</strong> {ev.status === 'draft' ? 'This draft is not on the public website.' : 'This is how it looks on the website.'} <a href={`/admin/events/${ev.id}/`}>Back to editing</a></p></div>
+  <PageSpread lang={lang} title={localize(ev.title, lang).text} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
+  <div class="narrow stack">
     {ev.imageKey && <img src={`/admin/media/${ev.imageKey}`} alt={localize(ev.imageAlt, lang).text} />}
     <p><strong>{s.events.when}:</strong> {formatDate(ev.startsAt, lang)}, {formatTime(ev.startsAt, lang)}{ev.endsAt && ` – ${formatTime(ev.endsAt, lang)}`}</p>
     {ev.location && <p><strong>{s.events.where}:</strong> {ev.location}</p>}
     <Text lang={lang} value={ev.description} rich />
   </div>
+  </PageSpread>
 </Base>
-<style>.preview-bar { background: var(--color-warning-bg); padding: var(--space-3); border-radius: var(--radius); margin-bottom: var(--space-5); } .narrow { max-width: 44rem; }</style>
+<style>.preview-bar { background: var(--color-warning-bg); padding: var(--space-3) var(--space-4); border-radius: var(--radius); margin: var(--space-5) 0 0; } .narrow { max-width: 44rem; }</style>

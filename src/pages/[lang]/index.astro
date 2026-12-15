@@ -1,13 +1,21 @@
 ---
+/**
+ * Homepage, after the Figma frames "EN / VI · Desktop 1440 · Tablet 834 · Mobile 390":
+ * Welcome → Weekend Mass → (News & events, R1) → Parish life → Prayer cards → Parish history.
+ * BR-20: next Mass, latest bulletin, up to 3 pinned announcements and the next 3 events.
+ */
 import Base from '../../layouts/Base.astro';
-import EventCard from '../../components/EventCard.astro';
+import Icon from '../../components/Icon.astro';
+import MassTimetable from '../../components/MassTimetable.astro';
 import AnnouncementCard from '../../components/AnnouncementCard.astro';
+import EventCard from '../../components/EventCard.astro';
+import PrayerFan from '../../components/PrayerFan.astro';
 import Text from '../../components/Text.astro';
 import { langParam, notFound } from '../../lib/page';
 import { t, href, formatDate, formatClock, type Lang } from '../../lib/i18n';
 import { publicAnnouncements, publicEvents, latestBulletin, listLivestreams, pinnedAnnouncementIds } from '../../lib/db';
 import { nextMass } from '../../lib/domain/mass';
-import { massSchedule, contact, visible, mapsUrl } from '../../content/parish';
+import { massSchedule, history, visible, mapsUrl, links, visiblePrayerCards } from '../../content/parish';
 
 const maybeLang = langParam(Astro.params);
 if (!maybeLang) return notFound();
@@ -20,101 +28,249 @@ const [announcements, events, bulletin, streams, pinnedIds] = await Promise.all(
 ]);
 const scheduleChanges = announcements.filter((a) => a.kind === 'schedule_change');
 const cancelled = new Set(scheduleChanges.flatMap((a) => a.cancels));
-// BR-20/BR-21: up to 3 pinned, most recently pinned first.
 const pinned = pinnedIds.map((id) => announcements.find((a) => a.id === id)).filter((a) => !!a).slice(0, 3);
+const upcoming = events.upcoming.slice(0, 3);
 const showSchedule = visible(massSchedule);
 const next = showSchedule ? nextMass(massSchedule.masses, now, cancelled) : null;
-const upcoming = events.upcoming.slice(0, 3);
+const weekend = massSchedule.masses.filter((m) => m.weekday === 6 || m.weekday === 0);
+const hasNews = pinned.length > 0 || upcoming.length > 0 || !!bulletin || streams.length > 0;
+const otherLangName = lang === 'en' ? 'vi' : 'en';
 ---
 <Base lang={lang} title={s.parishName} description={`${s.parishName} · ${s.communityName}`}>
-  <section class="hero">
-    <div class="container hero__inner">
-      <p class="hero__eyebrow">{s.home.welcome}</p>
-      <h1>{s.parishName}<span class="hero__alt" lang={lang === 'en' ? 'vi' : 'en'}>{s.parishNameAlt}</span></h1>
-      <p class="hero__community">{s.communityName}</p>
+  <!-- Welcome -->
+  <section class="welcome">
+    <div class="container welcome__grid">
+      <div class="welcome__copy">
+        <p class="label">{s.welcome.place}</p>
+        <h1 class="welcome__name">{lang === 'en' ? <>Our Lady of<br />Vilna Parish</> : <>Giáo Xứ<br />Đức Mẹ Vilna</>}</h1>
+        <p class="welcome__alt" lang={otherLangName}>{s.parishNameAlt}</p>
+        <p class="welcome__intro">{s.welcome.intro}</p>
+        <div class="welcome__actions">
+          <a class="button" href={href(lang, 'mass-times')}><Icon name="calendar" />{s.welcome.viewMassTimes}</a>
+          <a class="button button--quiet" href={mapsUrl()} rel="noopener noreferrer"><Icon name="pin" />{s.welcome.directions}</a>
+        </div>
+      </div>
+      <img class="welcome__art" src="/images/hero-etching.webp" alt={s.welcome.illustration} width="1460" height="974" fetchpriority="high" decoding="async" />
     </div>
   </section>
 
-  <div class="container home-grid">
-    <section class="card next-mass" aria-labelledby="next-mass-h">
-      <h2 id="next-mass-h">{s.home.nextMass}</h2>
-      {next ? (
-        <>
-          <p class="next-mass__when">
-            <time datetime={next.start.toISOString()}>
-              <span class="next-mass__day">{formatDate(next.start, lang, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
-              <span class="next-mass__time">{formatClock(next.time, lang)}</span>
-            </time>
-          </p>
-          <p class="badge">{s.lang[next.language]}</p>
-          {!massSchedule.verified && <p class="notice">{s.unverifiedBanner}</p>}
-        </>
-      ) : (
-        <p>{showSchedule ? s.home.noUpcomingMass : s.comingSoon}</p>
-      )}
-      <p><a class="button" href={href(lang, 'worship')}>{s.home.fullSchedule}</a></p>
-    </section>
+  <!-- Weekend Mass -->
+  <section class="band" aria-labelledby="band-h">
+    <div class="container band__grid">
+      <div class="band__heading">
+        <Icon name="bell" size={54} class="band__bell" />
+        <div>
+          <h2 id="band-h">{s.band.title}</h2>
+          {next && <p class="band__next">{s.band.next}: {formatDate(next.start, lang, { weekday: 'long' })}, {formatClock(next.time, lang)}</p>}
+          <a class="arrow-link band__link" href={href(lang, 'mass-times')}>{s.band.details}<Icon name="arrow" size={18} /></a>
+        </div>
+      </div>
+      {showSchedule
+        ? <MassTimetable lang={lang} masses={weekend} tone="dark" days={[6, 0]} />
+        : <p class="band__pending">{s.band.comingSoon} <a href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}</a></p>}
+    </div>
+    {showSchedule && !massSchedule.verified && <div class="container"><p class="band__preview">{s.unverifiedBanner}</p></div>}
+  </section>
 
-    {scheduleChanges.length > 0 && (
-      <section class="card changes" aria-labelledby="changes-h">
-        <h2 id="changes-h">{s.home.scheduleChanges}</h2>
+  {scheduleChanges.length > 0 && (
+    <section class="changes" aria-labelledby="changes-h">
+      <div class="container changes__inner">
+        <h2 id="changes-h" class="label">{s.band.changes}</h2>
         <ul>
-          {scheduleChanges.map((a) => <li><a href={href(lang, 'news', a.slug)}><Text lang={lang} value={a.title} /></a></li>)}
+          {scheduleChanges.map((a) => <li><a class="arrow-link" href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /><Icon name="arrow" /></a></li>)}
         </ul>
-      </section>
-    )}
-
-    {pinned.length > 0 && (
-      <section class="pinned" aria-labelledby="pinned-h">
-        <h2 id="pinned-h">{s.home.pinned}</h2>
-        <div class="grid">{pinned.map((a) => <AnnouncementCard lang={lang} item={a} />)}</div>
-        <p><a href={href(lang, 'news')}>{s.home.allNews}</a></p>
-      </section>
-    )}
-
-    <section class="card bulletin" aria-labelledby="bulletin-h">
-      <h2 id="bulletin-h">{s.home.latestBulletin}</h2>
-      {bulletin ? (
-        <>
-          <p>{formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })}</p>
-          <p><a class="button" href={`/media/${bulletin.fileKey}`} type="application/pdf">{s.home.readBulletin} <span class="visually-hidden">(PDF)</span></a></p>
-        </>
-      ) : <p>{s.home.noBulletin}</p>}
+      </div>
     </section>
+  )}
 
-    <section class="events" aria-labelledby="events-h">
-      <h2 id="events-h">{s.home.upcomingEvents}</h2>
-      {upcoming.length ? <div class="grid">{upcoming.map((e) => <EventCard lang={lang} event={e} />)}</div> : <p>{s.home.noEvents}</p>}
-      <p><a href={href(lang, 'community', 'events')}>{s.home.allEvents}</a></p>
+  <!-- News & events (Release 1 content, in the design's editorial style) -->
+  {hasNews && (
+    <section class="section news" aria-labelledby="news-h">
+      <div class="container news__grid">
+        <div>
+          <p class="label">{s.news.label}</p>
+          <h2 id="news-h">{s.news.title}</h2>
+          <ul class="news__aside">
+            {bulletin && (
+              <li>
+                <span class="news__aside-label">{s.news.latestBulletin}</span>
+                <a class="arrow-link" href={`/media/${bulletin.fileKey}`} type="application/pdf">
+                  {s.news.readBulletin}: {formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })}<span class="visually-hidden"> (PDF)</span><Icon name="arrow" />
+                </a>
+              </li>
+            )}
+            {streams.length > 0 && (
+              <li>
+                <span class="news__aside-label">{s.sub.livestream}</span>
+                <a class="arrow-link" href={href(lang, 'mass-times', 'livestream')}>{s.news.watchOnline}<Icon name="arrow" /></a>
+              </li>
+            )}
+          </ul>
+        </div>
+        <div>
+          {(pinned.length > 0 || upcoming.length > 0) && (
+            <ul class="items">
+              {pinned.map((a) => <li><AnnouncementCard lang={lang} item={a} /></li>)}
+              {upcoming.map((e) => <li><EventCard lang={lang} event={e} /></li>)}
+            </ul>
+          )}
+          <p class="news__all"><a class="arrow-link" href={href(lang, 'parish-life', 'news')}>{s.news.allNews}<Icon name="arrow" /></a></p>
+        </div>
+      </div>
     </section>
+  )}
 
-    <section class="card livestream" aria-labelledby="live-h">
-      <h2 id="live-h">{s.home.watchOnline}</h2>
-      {streams[0] && streams[0].scheduleNote && <Text lang={lang} value={streams[0].scheduleNote} as="p" />}
-      <p><a class="button button--secondary" href={href(lang, 'worship', 'livestream')}>{s.livestream.title}</a></p>
-    </section>
+  <!-- Parish life -->
+  <section class="section life" aria-labelledby="life-h">
+    <div class="container life__grid">
+      <figure class="arch">
+        <img src="/images/garden-arch.webp" alt={s.life.gardenAlt} width="846" height="956" loading="lazy" decoding="async" />
+      </figure>
+      <div>
+        <p class="label">{s.life.label}</p>
+        <h2 id="life-h">{s.life.title}</h2>
+        <div class="accordion">
+          <details open>
+            <summary><span>{s.sub.bulletin}</span><Icon name="plus" size={21} class="acc-plus" /><Icon name="close" size={21} class="acc-close" /></summary>
+            <div class="accordion__body">
+              <p>{s.life.bulletinText}</p>
+              <a class="arrow-link" href={href(lang, 'our-parish', 'mission')}>{s.life.readPledge}<Icon name="arrow" /></a>
+            </div>
+          </details>
+          <details>
+            <summary><span>{s.sub.faithFormation}</span><Icon name="plus" size={21} class="acc-plus" /><Icon name="close" size={21} class="acc-close" /></summary>
+            <div class="accordion__body">
+              <p>{s.life.faithText}</p>
+              <a class="arrow-link" href={href(lang, 'parish-life', 'faith-formation')}>{s.sub.faithFormation}<Icon name="arrow" /></a>
+            </div>
+          </details>
+          <details>
+            <summary><span>{s.sub.parishGroups}</span><Icon name="plus" size={21} class="acc-plus" /><Icon name="close" size={21} class="acc-close" /></summary>
+            <div class="accordion__body">
+              <p>{s.life.groupsText}</p>
+              <a class="arrow-link" href={href(lang, 'parish-life', 'parish-groups')}>{s.sub.parishGroups}<Icon name="arrow" /></a>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <section class="card new-here" aria-labelledby="new-h">
-      <h2 id="new-h">{s.home.newHere}</h2>
-      <p>{s.home.newHereText}</p>
-      {visible(contact) && <p><a class="button button--secondary" href={mapsUrl()} rel="noopener noreferrer">{s.home.directions}</a></p>}
-      <p><a href={href(lang, 'contact')}>{s.nav.contact}</a></p>
+  <!-- Prayer cards -->
+  {visiblePrayerCards().length > 0 && (
+    <section class="section section--sand prayer-section" aria-label={s.nav.prayerCards}>
+      <div class="container"><PrayerFan lang={lang} /></div>
     </section>
-  </div>
+  )}
+
+  <!-- Parish history -->
+  {visible(history) && (
+    <section class="section story" aria-labelledby="story-h">
+      <div class="container story__grid">
+        <div>
+          <p class="label">{s.history.label}</p>
+          <h2 id="story-h">{s.history.title.split('\n').map((line, i) => <>{i > 0 && <br />}{line}</>)}</h2>
+          {!history.verified && <p class="notice">{s.unverifiedBanner}</p>}
+          <p class="story__text">{history.text[lang]}</p>
+          <a class="arrow-link" href={links.centennialStory} rel="noopener noreferrer">{s.history.readStory}<Icon name="arrow" /></a>
+        </div>
+        <figure class="story__photo">
+          <img src="/images/church-sterling-street.webp" alt={s.history.photoAlt} width="1114" height="899" loading="lazy" decoding="async" />
+        </figure>
+      </div>
+    </section>
+  )}
 </Base>
 
 <style>
-  .hero { background: var(--color-primary); color: var(--color-primary-contrast); padding-block: var(--space-7); margin-top: calc(-1 * var(--space-6)); margin-bottom: var(--space-6); }
-  .hero h1 { margin-bottom: var(--space-3); }
-  .hero__alt { display: block; font-size: 0.6em; font-weight: 400; margin-top: var(--space-2); }
-  .hero__eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--text-sm); font-weight: 700; margin-bottom: var(--space-3); }
-  .hero__community { font-size: var(--text-lg); margin: 0; }
-  .home-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
-  .pinned, .events { grid-column: 1 / -1; }
-  .next-mass { border-top: 6px solid var(--color-accent); }
-  .next-mass__when { margin-bottom: var(--space-3); }
-  .next-mass__when time { display: flex; flex-direction: column; }
-  .next-mass__day { font-size: var(--text-lg); font-weight: 600; }
-  .next-mass__time { font-family: var(--font-heading); font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; }
-  .card > :last-child { margin-bottom: 0; }
+  .section { padding-block: clamp(64px, 8.8vw, 127px); }
+  .section--sand { background: var(--sand); }
+
+  /* Welcome */
+  .welcome { padding-block: 48px 40px; }
+  .welcome__grid { display: grid; gap: 24px; align-items: center; }
+  .welcome__copy { text-align: center; }
+  .welcome__name { margin: 0 0 12px; font-size: clamp(2.75rem, 6.8vw, 6.12rem); line-height: 0.98; letter-spacing: -0.075em; }
+  .welcome__alt { font: italic 400 clamp(1.55rem, 2.45vw, 2.205rem)/1.22 var(--font-serif); letter-spacing: -0.02em; color: var(--bronze); margin: 0 0 20px; }
+  .welcome__intro { white-space: pre-line; color: #55463b; font-size: 0.9375rem; line-height: 1.65; max-width: 30em; margin-inline: auto; }
+  .welcome__actions { display: flex; flex-wrap: wrap; gap: 8px 26px; justify-content: center; margin-top: 28px; }
+  .welcome__art { width: 100%; mix-blend-mode: multiply; }
+  @media (max-width: 699px) { .welcome__intro { font-size: 1.125rem; } .welcome__name { font-size: clamp(2.75rem, 14.8vw, 3.6rem); } }
+  @media (min-width: 700px) {
+    .welcome { padding-block: 56px 40px; }
+    .welcome__grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 0; }
+    .welcome__copy { text-align: left; position: relative; z-index: 1; }
+    .welcome__intro { margin-inline: 0; font-size: 1rem; }
+    .welcome__actions { justify-content: flex-start; }
+    .welcome__art { margin-left: -6%; width: 112%; max-width: none; }
+  }
+  @media (min-width: 1100px) {
+    .welcome { padding-block: 61px 49px; }
+    .welcome__grid { grid-template-columns: 551px minmax(0, 1fr); }
+    .welcome__intro { font-size: 1.04rem; }
+    /* The etching overlaps the copy column by 35px and runs 22px past the grid, as in the design. */
+    .welcome__art { margin-left: -35px; width: calc(100% + 57px); }
+  }
+
+  /* Weekend Mass band */
+  .band { background: var(--band); color: var(--on-dark); padding-block: 36px; }
+  .band__grid { display: grid; gap: 28px; align-items: center; }
+  @media (min-width: 700px) { .band__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+  .band__heading { display: flex; align-items: center; gap: 22px; }
+  .band :global(.band__bell) { color: var(--bell); flex: none; width: 46px; }
+  @media (max-width: 699px) { .band :global(.band__bell) { display: none; } }
+  .band h2 { color: var(--on-dark); font-size: clamp(1.49rem, 2.5vw, 2.25rem); letter-spacing: -0.034em; margin: 0; }
+  .band__next { margin: 6px 0 0; color: var(--on-dark-label); font-size: var(--text-xs); }
+  .band__link.arrow-link { color: var(--on-dark-link); font-weight: 400; font-size: var(--text-xs); min-height: 40px; }
+  .band__pending { margin: 0; color: var(--on-dark); }
+  .band__pending a { color: var(--on-dark-link); }
+  .band__preview { margin: 16px 0 0; font-size: 0.8125rem; color: var(--on-dark-label); }
+
+  .changes { background: var(--color-warning-bg); border-bottom: 1px solid #e3d2a4; }
+  .changes__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding-block: 10px; }
+  .changes h2 { margin: 0; color: var(--color-warning-text); }
+  .changes ul { display: flex; flex-wrap: wrap; gap: 0 24px; list-style: none; margin: 0; padding: 0; }
+  .changes .arrow-link { color: var(--color-warning-text); }
+
+  /* News & events */
+  .news__grid { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .news__grid { grid-template-columns: minmax(0, 420px) minmax(0, 667px); justify-content: space-between; } }
+  .news__aside { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 18px; }
+  .news__aside-label { display: block; font: 500 0.75rem/1.5 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bronze); }
+  .news__all { margin: 16px 0 0; }
+  .news { padding-bottom: 0; }
+
+  /* Parish life */
+  .life__grid { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 900px) { .life__grid { grid-template-columns: minmax(0, 490px) minmax(0, 557px); justify-content: space-between; } }
+  .arch { margin: 0 auto; width: min(100%, 423px); position: relative; padding: 10px; }
+  .arch::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--gold); border-radius: 999px 999px 0 0; pointer-events: none; }
+  .arch img { width: 100%; aspect-ratio: 423 / 478; object-fit: cover; border-radius: 999px 999px 0 0; }
+  @media (max-width: 699px) { .arch { width: min(100%, 300px); } }
+  .accordion { border-bottom: 1px solid var(--rule); }
+  .accordion details { border-top: 1px solid var(--rule); }
+  .accordion summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 74px; cursor: pointer; list-style: none;
+    font: 400 clamp(1.5625rem, 2vw, 1.8rem)/1.16 var(--font-serif); letter-spacing: -0.035em; color: var(--burgundy);
+  }
+  .accordion summary::-webkit-details-marker { display: none; }
+  .accordion summary:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .accordion summary :global(svg) { flex: none; color: var(--burgundy); }
+  .accordion details :global(.acc-close) { display: none; }
+  .accordion details[open] :global(.acc-close) { display: block; }
+  .accordion details[open] :global(.acc-plus) { display: none; }
+  .accordion__body { padding-bottom: 20px; }
+  .accordion__body p { color: var(--copy); font-size: 1.05rem; line-height: 1.8; max-width: 34em; margin-bottom: 8px; }
+  @media (max-width: 699px) { .accordion__body p { font-size: 1.125rem; } }
+
+  /* Prayer cards */
+  .prayer-section { padding-block: clamp(64px, 8vw, 115px); }
+
+  /* History */
+  .story__grid { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 900px) { .story__grid { grid-template-columns: minmax(0, 557px) minmax(0, 557px); justify-content: space-between; } }
+  .story__text { color: var(--copy); font-size: 1.05rem; line-height: 1.8; max-width: 30em; }
+  @media (max-width: 699px) { .story__text { font-size: 1.125rem; } }
+  .story__photo { margin: 0; }
+  .story__photo img { width: 100%; aspect-ratio: 557 / 449; object-fit: cover; }
 </style>

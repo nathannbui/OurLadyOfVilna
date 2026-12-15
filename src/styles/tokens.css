@@ -1,49 +1,103 @@
 /*
- * Design tokens. Placeholder values until the Figma file ("Sacred Heritage") is applied in
- * Checkpoint 4; components only ever read these variables, so the visual pass is mostly here.
- * Contrast targets: WCAG 2.2 AA (NFR-01). Body text ≥ 18px on phones (NFR-02).
+ * Design tokens from the Figma file "Our Lady of Vilna Parish • Sacred Heritage"
+ * (Sterling Street redesign). Palette names follow the file's "01 • Palette" collection;
+ * the extra surface and on-dark values are read from the home and inner-page frames.
  */
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/lora/400-italic.css';
+
 :root {
-  /* color */
-  --color-bg: #fbf8f3;
-  --color-surface: #ffffff;
-  --color-surface-alt: #f3ede3;
-  --color-text: #1f1a17;
-  --color-text-muted: #5b524b;
-  --color-primary: #1f3a5f;
-  --color-primary-contrast: #ffffff;
-  --color-accent: #9a6b1f;
-  --color-border: #d9d0c3;
-  --color-focus: #b4530a;
-  --color-warning-bg: #fff4d6;
-  --color-warning-text: #5c3d00;
-  --color-danger: #a1261b;
-  --color-success: #1d6b3a;
+  /* palette (01 • Palette) */
+  --burgundy: #702a32;
+  --wine: #572028;
+  --currant: #41171d;
+  --gold: #aa9148;
+  --bronze: #79682e;
+  --walnut: #382c25;
+  --umber: #625449;
+  --ivory: #f7f3e8;
+  --cream: #eae2ce;
+  --vellum: #fffcf5;
+  --rule: #d8cfb9;
+  --error: #9d3025;
+
+  /* surfaces used by the Sterling Street frames */
+  --page: #fcf9f1;
+  --sand: #f3eddf;          /* prayer-card band */
+  --band: #61212b;          /* weekend Mass band */
+  --footer: #501c24;
+  --display: #5b2029;       /* large headings */
+  --copy: #56463c;          /* body copy on light */
+  --masthead-rule: #e7dfcf;
+  --card: #fcf7ea;
+  --ring: #b8a082;          /* round prev/next buttons */
+
+  /* on dark */
+  --on-dark: #fcf9f1;
+  --on-dark-label: #ecd29b;
+  --on-dark-link: #f1dbac;
+  --on-dark-muted: #f1dfc6;
+  --on-dark-rule: rgb(223 190 128 / 0.37);
+  --bell: #e7ca8a;
+
+  /* semantic (02 • Color) */
+  --color-bg: var(--page);
+  --color-surface: var(--vellum);
+  --color-surface-alt: var(--sand);
+  --color-text: var(--walnut);
+  --color-text-muted: var(--umber);
+  --color-primary: var(--burgundy);
+  --color-primary-hover: var(--wine);
+  --color-primary-pressed: var(--currant);
+  --color-primary-contrast: var(--on-dark);
+  --color-accent: var(--gold);
+  --color-border: var(--rule);
+  --color-focus: var(--walnut);
+  --color-warning-bg: #f6ecd2;
+  --color-warning-text: #5c4410;
+  --color-danger: var(--error);
+  --color-success: #2f5d3a;
 
   /* type */
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
-  --font-heading: Georgia, 'Noto Serif', 'Times New Roman', serif;
-  --text-base: 1.125rem;   /* 18px */
-  --text-sm: 1rem;
-  --text-lg: 1.25rem;
+  --font-serif: 'Newsreader Variable', 'Noto Serif', Georgia, serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-card: 'Lora', var(--font-serif);
+  --font-heading: var(--font-serif);
+
+  --text-base: 1.0625rem;  /* 17px desktop; 18px on phones (NFR-02) */
+  --text-sm: 0.9375rem;    /* 15 */
+  --text-xs: 0.875rem;     /* 14 */
+  --text-lg: 1.1875rem;
   --text-xl: 1.5rem;
   --text-2xl: 2rem;
   --text-3xl: 2.5rem;
-  --leading: 1.6;
-  --leading-tight: 1.25;
+  --leading: 1.8;
+  --leading-tight: 1.06;
 
-  /* space and shape */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
+  /* 03 • Layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
   --radius: 8px;
-  --radius-lg: 16px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.06);
-  --max-width: 72rem;
-  --tap: 44px;             /* minimum tap target (NFR-02) */
+  --radius-sm: 4px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 2px rgb(56 44 37 / 0.06), 0 6px 20px rgb(56 44 37 / 0.07);
+  --shadow-card: 0 8px 16px rgb(72 34 19 / 0.23);
+  --max-width: 1224px;
+  --gutter: 21px;
+  --tap: 44px;
 }
+
+@media (min-width: 700px) { :root { --gutter: 42px; } }
+@media (max-width: 699px) { :root { --text-base: 1.125rem; } }

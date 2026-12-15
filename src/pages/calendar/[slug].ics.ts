@@ -34,7 +34,7 @@ export const GET: APIRoute = async ({ params, url }) => {
     `SUMMARY:${esc(localize(ev.title, lang).text)}`,
     ...(ev.location ? [`LOCATION:${esc(ev.location)}`] : []),
     `DESCRIPTION:${esc(excerpt(localize(ev.description, lang).text, 1000))}`,
-    `URL:${url.origin}/${lang}/community/events/${ev.slug}/`,
+    `URL:${url.origin}/${lang}/parish-life/events/${ev.slug}/`,
     'END:VEVENT', 'END:VCALENDAR',
   ];
   return new Response(lines.map(fold).join('\r\n') + '\r\n', {

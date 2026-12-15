@@ -12,7 +12,7 @@ These hold across every release and override anything else in the docs.
 | --- | --- | --- | --- |
 | 2026-12-13 | **The website stores no children's information and no school or class records.** Religious education registration does not keep student data on the site. | Nathan (developer) | F08 is an information page plus a printable PDF form only; families return paper forms to the parish. No RE tables, uploads, form endpoints or logs. Removes R-04 by design. Reversing this needs a new recorded decision and a diocesan policy check. See [scope.md](../01-initiation/scope.md#what-the-religious-education-feature-f08-must-not-do). |
 
-## Open decisions (D-01 to D-21)
+## Open decisions (D-01 to D-23)
 
 | ID | Decision | Owner | Blocks | Proposal | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -37,6 +37,8 @@ These hold across every release and override anything else in the docs.
 | D-19 | Domain name and ownership | Pastor | Launch | A church-owned .org, registered in a church-owned account | Proposed |
 | D-20 | Data retention and privacy policy | Pastor + diocese | F09, F13 | Covers only Mass intention requests and email subscribers (no children's data exists to retain); check diocesan policy | Proposed |
 | D-21 | Staff access and account ownership | Pastor | Auth, launch | Church email address owns all accounts; at least two people hold owner access; developer is an admin | Proposed |
+| D-22 | Information architecture | Developer | Navigation, URLs | Follow the Sacred Heritage design: Our parish (history, mission), Mass times, Parish life (bulletin, faith formation, parish groups, plus news & events and photo gallery), Prayer cards, Contact. Replaces the draft sitemap in docs/03-ux; validate with the card sort | Proposed |
+| D-23 | Prayer cards feature | Pastor | Prayer cards | From the design: a rotating set of short prayers. Only prayers the parish approves are published | Proposed |
 
 > D-01, D-02, D-05, D-08 and D-09 are marked Decided in the master plan doc. Their content (contacts,
 > schedules, mission text, links, form) still has to arrive from the church and be verified before it is

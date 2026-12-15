@@ -1,38 +1,45 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import PageSpread from '../../components/PageSpread.astro';
 import Verified from '../../components/Verified.astro';
+import Icon from '../../components/Icon.astro';
 import { langPaths } from '../../lib/page';
-import { t, type Lang } from '../../lib/i18n';
-import { contact, mapsUrl } from '../../content/parish';
+import { t, href, type Lang } from '../../lib/i18n';
+import { contact, mapsUrl, links } from '../../content/parish';
+import { pagePhoto } from '../../lib/photos';
 export const prerender = true;
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const s = t(lang);
 ---
 <Base lang={lang} title={s.contact.title}>
-  <PageHeader title={s.contact.title} />
-  <div class="container">
+  <PageSpread lang={lang} title={s.contact.title} photo={pagePhoto('entrance', lang)}>
+    <h2>{s.contact.visit}</h2>
     <Verified lang={lang} block={contact} showDate>
-      <dl class="grid contact">
-        <div class="card"><dt>{s.contact.address}</dt><dd>
-          <address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
-          <p><a class="button" href={mapsUrl()} rel="noopener noreferrer">{s.contact.directions}</a></p>
-        </dd></div>
-        {contact.phone && <div class="card"><dt>{s.contact.phone}</dt><dd><a class="big" href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></dd></div>}
-        {contact.email && <div class="card"><dt>{s.contact.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
-        <div class="card"><dt>{s.contact.hours}</dt><dd>{contact.officeHours[lang]}</dd></div>
-        {contact.facebookUrl && <div class="card"><dt>{s.contact.facebook}</dt><dd><a href={contact.facebookUrl} rel="noopener noreferrer">facebook.com</a></dd></div>}
-        <div class="card"><dt>{s.contact.diocese}</dt><dd><a href={contact.dioceseUrl} rel="noopener noreferrer">worcesterdiocese.org</a></dd></div>
-      </dl>
+      <div class="visit">
+        <address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
+        <a class="arrow-link" href={mapsUrl()} rel="noopener noreferrer"><Icon name="pin" />{s.contact.directions}</a>
+      </div>
+      {(contact.phone || contact.email || contact.officeHours) && (
+        <dl class="facts">
+          {contact.phone && <div><dt class="label">{s.contact.phone}</dt><dd><a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></dd></div>}
+          {contact.email && <div><dt class="label">{s.contact.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
+          {contact.officeHours && <div><dt class="label">{s.contact.hours}</dt><dd>{contact.officeHours[lang]}</dd></div>}
+          {contact.facebookUrl && <div><dt class="label">{s.contact.facebook}</dt><dd><a href={contact.facebookUrl} rel="noopener noreferrer">Facebook</a></dd></div>}
+        </dl>
+      )}
     </Verified>
-  </div>
+    <h2>{s.contact.office}</h2>
+    <p class="intro">{s.contact.officeText}</p>
+    <a class="arrow-link" href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}<Icon name="arrow" /></a>
+    <ul class="rows more"><li><a href={href(lang, 'mass-times')}>{s.nav.massTimes}<Icon name="arrow" size={24} /></a></li></ul>
+  </PageSpread>
 </Base>
 <style>
-  .contact { margin: 0; }
-  dt { font-weight: 700; font-family: var(--font-heading); font-size: var(--text-lg); margin-bottom: var(--space-2); }
-  dd { margin: 0; }
-  address { font-style: normal; margin-bottom: var(--space-4); }
-  .big { font-size: var(--text-xl); font-weight: 700; display: inline-flex; min-height: var(--tap); align-items: center; }
-  dd > :last-child { margin-bottom: 0; }
+  .visit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 22px; border-block: 1px solid var(--rule); }
+  .visit address { font-style: normal; font-size: 1rem; line-height: 1.65; }
+  .facts { display: grid; gap: 16px; margin: 24px 0 0; }
+  .facts dd { margin: 0; font-size: 1.0625rem; }
+  .facts a { display: inline-flex; min-height: var(--tap); align-items: center; }
+  .more { margin-top: 40px; }
 </style>

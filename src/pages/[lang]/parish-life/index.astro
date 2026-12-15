@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageSpread from '../../../components/PageSpread.astro';
+import Icon from '../../../components/Icon.astro';
+import { langPaths } from '../../../lib/page';
+import { t, href, type Lang } from '../../../lib/i18n';
+import { pagePhoto } from '../../../lib/photos';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+const rows = [
+  ['bulletin', s.sub.bulletin], ['faith-formation', s.sub.faithFormation], ['parish-groups', s.sub.parishGroups],
+  ['news', s.sub.newsEvents], ['gallery', s.sub.gallery],
+] as const;
+---
+<Base lang={lang} title={s.nav.parishLife} description={s.life.intro}>
+  <PageSpread lang={lang} title={s.nav.parishLife} photo={pagePhoto('garden', lang)}>
+    <p class="intro">{s.life.intro}</p>
+    <ul class="rows">{rows.map(([slug, label]) => <li><a href={href(lang, 'parish-life', slug)}>{label}<Icon name="arrow" size={24} /></a></li>)}</ul>
+  </PageSpread>
+</Base>

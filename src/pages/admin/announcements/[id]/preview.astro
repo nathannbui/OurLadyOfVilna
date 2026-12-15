@@ -1,7 +1,7 @@
 ---
 /** US-25 / FR-104: a draft rendered in the public layout, visible only behind the dashboard. */
 import Base from '../../../../layouts/Base.astro';
-import PageHeader from '../../../../components/PageHeader.astro';
+import PageSpread from '../../../../components/PageSpread.astro';
 import Text from '../../../../components/Text.astro';
 import { getAnnouncement, announcementDate } from '../../../../lib/db';
 import { intParam } from '../../../../lib/forms';
@@ -14,12 +14,10 @@ const lang = Astro.url.searchParams.get('lang') === 'vi' ? 'vi' : 'en';
 const s = t(lang);
 ---
 <Base lang={lang} title={localize(item.title, lang).text} alternate={false}>
-  <p class="preview-bar container"><strong>Preview.</strong> {item.status === 'draft' ? 'This draft is not on the public website.' : 'This is how it looks on the website.'} <a href={`/admin/announcements/${item.id}/`}>Back to editing</a></p>
-  <PageHeader title={localize(item.title, lang).text} />
-  <article class="container narrow">
-    {item.kind === 'schedule_change' && <p class="badge badge--warn">{s.news.scheduleChange}</p>}
-    <p class="muted">{s.news.posted} {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}</p>
-    <Text lang={lang} value={item.body} rich />
-  </article>
+  <div class="container"><p class="preview-bar"><strong>Preview.</strong> {item.status === 'draft' ? 'This draft is not on the public website.' : 'This is how it looks on the website.'} <a href={`/admin/announcements/${item.id}/`}>Back to editing</a></p></div>
+  <PageSpread lang={lang} title={localize(item.title, lang).text} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
+    <p class="item__meta">{item.kind === 'schedule_change' && <span class="badge badge--warn">{s.news.scheduleChange}</span>}{s.news.posted} {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}</p>
+    <div class="narrow"><Text lang={lang} value={item.body} rich /></div>
+  </PageSpread>
 </Base>
-<style>.preview-bar { background: var(--color-warning-bg); padding: var(--space-3); border-radius: var(--radius); margin-bottom: var(--space-5); } .narrow { max-width: 44rem; }</style>
+<style>.preview-bar { background: var(--color-warning-bg); padding: var(--space-3) var(--space-4); border-radius: var(--radius); margin: var(--space-5) 0 0; } .narrow { max-width: 44rem; }</style>

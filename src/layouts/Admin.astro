@@ -65,7 +65,7 @@ const current = (n: (typeof nav)[number]) => (n.exact ? path === n.href : path.s
   .admin-bar__brand { font-weight: 700; text-decoration: none; margin-right: auto; }
   .admin-bar__who { opacity: 0.9; }
   .admin-shell { display: grid; grid-template-columns: 1fr; }
-  @media (min-width: 52rem) { .admin-shell { grid-template-columns: 14rem 1fr; } }
+  @media (min-width: 52rem) { .admin-shell { grid-template-columns: 14rem minmax(0, 1fr); } }
   .admin-nav ul { list-style: none; margin: 0; padding: var(--space-3); display: flex; flex-wrap: wrap; gap: var(--space-1); }
   @media (min-width: 52rem) { .admin-nav ul { flex-direction: column; position: sticky; top: 0; } }
   .admin-nav a { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-3); border-radius: var(--radius); text-decoration: none; font-weight: 600; }

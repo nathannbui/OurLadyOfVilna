@@ -6,9 +6,10 @@ A bilingual (English and Vietnamese) parish website with one small, English-only
 Parishioners can find Mass times, news, events and contact details on any phone, and staff can post
 announcements, events, photos, livestream links and bulletins without touching code.
 
-> **Status:** Release 1 is built and working locally on `feat/r1-mvp`. The stack is decided
-> ([ADR-001](docs/adr/ADR-001-technology-stack.md)). The visual design from Figma is the next pass, and no church
-> fact is published until the parish verifies it (BR-01), so the live site shows "being confirmed" notices for now.
+> **Status:** Release 1 is built on `feat/r1-mvp` with the Figma "Sacred Heritage" design applied
+> ([design notes](docs/04-design/README.md)). The stack is decided ([ADR-001](docs/adr/ADR-001-technology-stack.md)).
+> No church fact is published until the parish verifies it (BR-01), so the live site shows "being confirmed"
+> notices until the discovery checklist comes back.
 
 ## Ground rules
 

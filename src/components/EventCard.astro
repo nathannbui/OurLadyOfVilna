@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type { ParishEvent } from '../lib/db';
 import { href, formatDate, formatTime, type Lang } from '../lib/i18n';
 import Text from './Text.astro';
@@ -6,17 +7,10 @@ interface Props { lang: Lang; event: ParishEvent; headingLevel?: 'h2' | 'h3' }
 const { lang, event, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 ---
-<article class="card event-card">
-  <p class="event-card__date">
+<article class="item">
+  <p class="item__meta">
     <time datetime={event.startsAt.toISOString()}>{formatDate(event.startsAt, lang, { weekday: 'long', month: 'long', day: 'numeric' })} · {formatTime(event.startsAt, lang)}</time>
   </p>
-  <H class="event-card__title"><a href={href(lang, 'community', 'events', event.slug)}><Text lang={lang} value={event.title} /></a></H>
-  {event.location && <p class="muted">{event.location}</p>}
+  <H class="item__title"><a href={href(lang, 'parish-life', 'events', event.slug)}><Text lang={lang} value={event.title} /><Icon name="arrow" size={22} /></a></H>
+  {event.location && <p class="item__sub">{event.location}</p>}
 </article>
-<style>
-  .event-card__date { font-weight: 700; color: var(--color-accent); margin-bottom: var(--space-2); }
-  .event-card__title { margin-bottom: var(--space-2); }
-  .event-card__title a { text-decoration: none; }
-  .event-card__title a:hover { text-decoration: underline; }
-  .event-card > :last-child { margin-bottom: 0; }
-</style>

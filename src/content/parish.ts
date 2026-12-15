@@ -1,11 +1,13 @@
 /**
- * Developer-maintained parish facts (scope.md: "content files in the repository, not database rows").
+ * Developer-maintained parish content (scope.md: "content files in the repository, not database rows").
  *
- * BR-01: nothing here is published until the church verifies it in writing. Every block carries
- * `verified` and `lastVerified`. Unverified blocks are hidden on the live site and shown with a
- * warning banner only in local development or preview builds (PUBLIC_SHOW_UNVERIFIED=true).
+ * BR-01: church facts are published only after the church verifies them in writing. Every block has
+ * `verified` and `lastVerified`. Unverified blocks are hidden on the live site and shown with a warning
+ * banner only in local development or preview builds (PUBLIC_SHOW_UNVERIFIED=true).
  *
- * EVERY VALUE BELOW IS A PLACEHOLDER until the discovery checklist comes back.
+ * The values below come from the Figma file "Sacred Heritage" (Sterling Street redesign). They are the
+ * best information we have, but NONE of it has been confirmed by the parish yet. When the parish
+ * confirms a block, set `verified: true` and `lastVerified: 'YYYY-MM-DD'`.
  */
 import type { RecurringMass } from '../lib/domain/mass';
 
@@ -17,45 +19,52 @@ export interface Verified { verified: boolean; lastVerified: string | null }
 export const SHOW_UNVERIFIED = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_UNVERIFIED === 'true';
 export const visible = (v: Verified) => v.verified || SHOW_UNVERIFIED;
 
+/** Links used by the design. These are public pages, not parish facts, so they are always shown. */
+export const links = {
+  diocese: 'https://worcesterdiocese.org/',
+  parishDirectory: 'https://worcesterdiocese.org/parishfinder',
+  centennialStory: 'https://catholicfreepress.org/news/our-lady-of-vilna-parish-celebrates-100-year-anniversary',
+};
+
 export const contact: Verified & {
   street: string; city: string; region: string; postal: string;
   phone: string | null; phoneDisplay: string | null; email: string | null;
-  officeHours: T; facebookUrl: string | null; dioceseUrl: string;
+  officeHours: T | null; facebookUrl: string | null;
 } = {
   verified: false,
   lastVerified: null,
-  street: '[Street address to confirm, D-01]',
+  street: '151 Sterling Street',
   city: 'Worcester',
   region: 'MA',
-  postal: '[ZIP]',
-  phone: null, // E.164, e.g. "+15085550100"
-  phoneDisplay: null, // e.g. "(508) 555-0100"
+  postal: '01610',
+  phone: null, // E.164, e.g. "+15085550100" (D-01). Until then the design sends visitors to the diocese directory.
+  phoneDisplay: null,
   email: null,
-  officeHours: { en: '[Office hours to confirm]', vi: '[Giờ văn phòng sẽ được xác nhận]' },
+  officeHours: null,
   facebookUrl: null, // D-08
-  dioceseUrl: 'https://www.worcesterdiocese.org/',
 };
 
 export const mapsUrl = () =>
-  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`Our Lady of Vilna, ${contact.street}, ${contact.city}, ${contact.region} ${contact.postal}`)}`;
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${contact.street}, ${contact.city}, ${contact.region} ${contact.postal}`)}`;
 
-/** D-02. SAMPLE rows so the layout can be reviewed; replace with the verified schedule. */
-export const massSchedule: Verified & { masses: RecurringMass[]; note: T | null } = {
+/** D-02. Weekend schedule as shown in the design. */
+export const massSchedule: Verified & { masses: RecurringMass[] } = {
   verified: false,
   lastVerified: null,
   masses: [
-    { id: 'sat-vigil', weekday: 6, time: '17:00', language: 'vi' },
-    { id: 'sun-1', weekday: 0, time: '09:00', language: 'vi' },
-    { id: 'sun-2', weekday: 0, time: '11:30', language: 'bilingual' },
+    { id: 'sat-1600', weekday: 6, time: '16:00', language: 'en' },
+    { id: 'sat-1800', weekday: 6, time: '18:00', language: 'vi' },
+    { id: 'sun-0800', weekday: 0, time: '08:00', language: 'vi' },
+    { id: 'sun-1000', weekday: 0, time: '10:00', language: 'vi' },
   ],
-  note: null,
 };
 
+/** D-02. The design deliberately leaves confession times out ("please check with the parish"). */
 export const confessionSchedule: Verified & { slots: { weekday: number; start: string; end: string }[]; note: T | null } = {
   verified: false,
   lastVerified: null,
-  slots: [{ weekday: 6, start: '16:00', end: '16:45' }],
-  note: { en: 'Or by appointment with the pastor.', vi: 'Hoặc hẹn trước với cha xứ.' },
+  slots: [],
+  note: null,
 };
 
 export const massIntentions: Verified & { text: T } = {
@@ -67,18 +76,41 @@ export const massIntentions: Verified & { text: T } = {
   },
 };
 
-/** D-05: the 1997 Vietnamese text is the original; the English is a church-reviewed translation. */
-export const about: Verified & { who: T; missionVi: string; missionEn: string; history: T; leadership: { name: string; role: T }[] } = {
+/** History as written in the design (Our history page and home section). */
+export const history: Verified & { text: T } = {
   verified: false,
   lastVerified: null,
-  who: {
-    en: 'Our Lady of Vilna Parish is home to the Vietnamese Martyrs Catholic Community in Worcester. [Full text to come from the parish.]',
-    vi: 'Giáo Xứ Đức Mẹ Vilna là ngôi nhà của Cộng Đoàn Công Giáo Các Thánh Tử Đạo Việt Nam tại Worcester. [Nội dung đầy đủ sẽ do giáo xứ cung cấp.]',
+  text: {
+    en: 'Lithuanian families founded Our Lady of Vilna in 1925. They celebrated the first Mass in this church a year later. In 2001, the parish welcomed Worcester’s Vietnamese Martyrs Catholic Community.',
+    vi: 'Các gia đình người Litva thành lập Giáo Xứ Đức Mẹ Vilna năm 1925 và cử hành Thánh lễ đầu tiên trong ngôi nhà thờ này một năm sau đó. Năm 2001, giáo xứ chào đón Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester.',
   },
-  missionVi: '[Nguyên văn tôn chỉ năm 1997 — chờ giáo xứ cung cấp]',
-  missionEn: '[Church-reviewed English translation of the 1997 mission statement]',
-  history: { en: '[Official parish history to come from the parish.]', vi: '[Lịch sử giáo xứ sẽ do giáo xứ cung cấp.]' },
-  leadership: [{ name: '[Pastor name]', role: { en: 'Pastor', vi: 'Cha Xứ' } }],
+};
+
+/**
+ * D-05: the 1997 Vietnamese pledge is the original; the English is its translation.
+ * Both are taken from the design and still need the parish's confirmation and the reviewer's check (BR-03).
+ */
+export const mission: Verified & { vi: string[]; en: string[] } = {
+  verified: false,
+  lastVerified: null,
+  vi: [
+    'Chúng tôi thuộc Cộng Đoàn Các Thánh Tử Đạo Việt Nam – Giáo Phận Worcester.',
+    'Cùng qui tụ với nhau để tôn thờ phụng sự Thiên Chúa.',
+    'Chúng tôi đồng lòng hiệp ý lòng liên kết với nhau để làm chứng nhân cho Chúa.',
+    'Bằng việc sống đức tin, thực thi tinh thần mến Chúa yêu người.',
+    'Chúng tôi sẵn sàng nhận lãnh trách nhiệm: rao truyền Phúc Âm, đưa dẫn mọi người tìm về với Chúa.',
+    'Tương trợ lẫn nhau và cùng nhau xây dựng cộng đoàn lớn mạnh.',
+    'Là những Ki-tô hữu, chúng tôi quyết tâm thực thi tôn chỉ của cộng đoàn.',
+  ],
+  en: [
+    'We belong to the Vietnamese Martyrs Community of the Diocese of Worcester.',
+    'We gather together to worship and serve God.',
+    'We unite in heart and mind to bear witness to God.',
+    'We live our faith through loving God and loving others.',
+    'We are ready to proclaim the Gospel and lead others to God.',
+    'We support one another and work together to build a stronger community.',
+    'As Christians, we are committed to fulfilling the mission of our community.',
+  ],
 };
 
 export interface Sacrament extends Verified {
@@ -92,7 +124,7 @@ export const sacraments: Sacrament[] = [
     title: { en: 'Baptism', vi: 'Bí Tích Rửa Tội' },
     intro: { en: 'Baptism welcomes a person into the Church.', vi: 'Bí tích Rửa Tội đón nhận một người vào Hội Thánh.' },
     requirements: { en: ['[Requirements to confirm with the pastor, D-03]'], vi: ['[Điều kiện sẽ được cha xứ xác nhận, D-03]'] },
-    steps: { en: ['Call the parish office to begin.'], vi: ['Xin gọi văn phòng giáo xứ để bắt đầu.'] },
+    steps: { en: ['Contact the parish office to begin.'], vi: ['Xin liên hệ văn phòng giáo xứ để bắt đầu.'] },
     contact: { en: 'Parish office', vi: 'Văn phòng giáo xứ' },
   },
   {
@@ -106,23 +138,22 @@ export const sacraments: Sacrament[] = [
   {
     slug: 'reconciliation', verified: false, lastVerified: null,
     title: { en: 'Reconciliation', vi: 'Bí Tích Hòa Giải' },
-    intro: { en: 'Confession is offered at the times on the Worship page, or by appointment.', vi: 'Giờ giải tội có trong trang Thánh Lễ, hoặc hẹn trước với cha xứ.' },
+    intro: { en: 'All are welcome to the sacrament of Reconciliation.', vi: 'Mọi người đều được đón nhận đến với bí tích Hòa Giải.' },
     requirements: { en: ['None. All are welcome.'], vi: ['Mọi người đều được đón nhận.'] },
-    steps: { en: ['Come at a scheduled confession time, or call to make an appointment.'], vi: ['Đến vào giờ giải tội, hoặc gọi để hẹn.'] },
+    steps: { en: ['Check confession times with the parish, or ask for an appointment.'], vi: ['Xin hỏi giáo xứ về giờ giải tội, hoặc xin hẹn trước.'] },
     contact: { en: 'Pastor', vi: 'Cha xứ' },
   },
 ];
 
-/** F08. No registration data is ever collected online (BR-02). D-09 form, D-10 fee wording. */
+/** F08 details beyond the design's text. No registration data is ever collected online (BR-02). */
 export const religiousEducation: Verified & {
-  program: T; schedule: T; ages: T; fees: T | null; register: T; formPdf: string | null;
+  schedule: T | null; ages: T | null; fees: T | null; register: T; formPdf: string | null;
 } = {
   verified: false,
   lastVerified: null,
-  program: { en: '[Program description to come from the RE coordinator.]', vi: '[Mô tả chương trình sẽ do ban giáo lý cung cấp.]' },
-  schedule: { en: '[Class day and time]', vi: '[Ngày và giờ học]' },
-  ages: { en: '[Ages and grades]', vi: '[Độ tuổi và lớp]' },
-  fees: null, // D-10 is Open; leave null to hide the fees section
+  schedule: null,
+  ages: null,
+  fees: null, // D-10 is Open
   register: {
     en: 'Print the registration form, fill it in by hand, and bring it to the parish office.',
     vi: 'Xin in phiếu ghi danh, điền bằng tay và mang đến văn phòng giáo xứ.',
@@ -130,11 +161,82 @@ export const religiousEducation: Verified & {
   formPdf: null, // e.g. "/forms/re-registration.pdf" once D-09 delivers the paper form
 };
 
-/** D-07. */
+/** D-07. The design describes groups in general; individual groups are listed here once the parish confirms them. */
 export const ministries: Verified & { groups: { name: T; description: T; contact: T }[] } = {
   verified: false,
   lastVerified: null,
-  groups: [
-    { name: { en: '[Ministry name]', vi: '[Tên hội đoàn]' }, description: { en: '[Short description]', vi: '[Mô tả ngắn]' }, contact: { en: '[Contact person]', vi: '[Người liên lạc]' } },
-  ],
+  groups: [],
+};
+
+/**
+ * Prayer cards. "Peace" is the design's own prayer. The other four are drafts written to match their
+ * card images: they need the parish's approval (and the reviewer's, for Vietnamese) before they appear
+ * on the live site. Only `approved` cards are shown in production.
+ */
+export interface PrayerCard {
+  id: 'hope' | 'love' | 'mercy' | 'faith' | 'peace';
+  approved: boolean;
+  title: T;
+  caption: T;
+  heading: T;
+  prayer: T;
+  image: string;
+}
+export const prayerCards: PrayerCard[] = [
+  {
+    id: 'hope', approved: false, image: '/images/card-hope.webp',
+    title: { en: 'Hope', vi: 'Hy vọng' }, caption: { en: 'A path of light', vi: 'Con đường ánh sáng' },
+    heading: { en: 'A prayer for hope', vi: 'Xin ơn hy vọng' },
+    prayer: {
+      en: 'Lord, when the way ahead is dark, be the light I walk toward. Keep my steps steady and my heart open to tomorrow. Amen.',
+      vi: 'Lạy Chúa, khi con đường phía trước tối tăm, xin Chúa là ánh sáng con hướng về. Xin giữ bước chân con vững vàng và lòng con mở ra với ngày mai. Amen.',
+    },
+  },
+  {
+    id: 'mercy', approved: false, image: '/images/card-mercy.webp',
+    title: { en: 'Mercy', vi: 'Lòng thương xót' }, caption: { en: 'Eyes that see', vi: 'Đôi mắt biết nhìn' },
+    heading: { en: 'A prayer for mercy', vi: 'Xin ơn thương xót' },
+    prayer: {
+      en: 'Lord, look on me with mercy, and teach me to see others as you see them: with patience and forgiveness. Amen.',
+      vi: 'Lạy Chúa, xin đoái nhìn con với lòng thương xót, và dạy con biết nhìn người khác như Chúa nhìn họ: với lòng nhẫn nại và tha thứ. Amen.',
+    },
+  },
+  {
+    id: 'peace', approved: true, image: '/images/card-peace.webp',
+    title: { en: 'Peace', vi: 'Bình an' }, caption: { en: 'Open hands', vi: 'Đôi tay rộng mở' },
+    heading: { en: 'A prayer for peace', vi: 'Xin ơn bình an' },
+    prayer: {
+      en: 'Lord, I place today’s worries in your hands. Give me a quiet heart and help me bring peace to my home. Amen.',
+      vi: 'Lạy Chúa, con xin phó thác mọi lo âu hôm nay trong tay Chúa. Xin cho lòng con được an bình và giúp con đem bình an đến cho gia đình. Amen.',
+    },
+  },
+  {
+    id: 'faith', approved: false, image: '/images/card-faith.webp',
+    title: { en: 'Faith', vi: 'Đức tin' }, caption: { en: 'Clear as crystal', vi: 'Trong như pha lê' },
+    heading: { en: 'A prayer for faith', vi: 'Xin ơn đức tin' },
+    prayer: {
+      en: 'Lord, make my faith clear and steady. When I cannot see the whole way, help me trust that you are near. Amen.',
+      vi: 'Lạy Chúa, xin cho đức tin con được trong sáng và vững bền. Khi con không thấy hết con đường, xin giúp con tin rằng Chúa luôn ở gần. Amen.',
+    },
+  },
+  {
+    id: 'love', approved: false, image: '/images/card-love.webp',
+    title: { en: 'Love', vi: 'Yêu thương' }, caption: { en: 'Hands aglow', vi: 'Đôi tay rực sáng' },
+    heading: { en: 'A prayer for love', vi: 'Xin ơn yêu thương' },
+    prayer: {
+      en: 'Lord, warm my hands with your love, so that what I give to others is patient, kind and freely given. Amen.',
+      vi: 'Lạy Chúa, xin sưởi ấm đôi tay con bằng tình yêu của Chúa, để những gì con trao cho người khác luôn nhẫn nại, nhân hậu và quảng đại. Amen.',
+    },
+  },
+];
+// Order matters: the design fans them Hope, Mercy, Peace (middle), Faith, Love.
+export const visiblePrayerCards = () => prayerCards.filter((c) => c.approved || SHOW_UNVERIFIED);
+
+/** CC BY-SA 4.0 attribution for the photographs (shown in the footer's "Photo credits"). */
+export const photoCredits = {
+  licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  street: 'https://commons.wikimedia.org/wiki/File:Our_Lady_of_Vilna_-_Worcester_01.jpg',
+  entrance: 'https://commons.wikimedia.org/wiki/File:Our_Lady_of_Vilna_-_Worcester_02.jpg',
+  garden: 'https://commons.wikimedia.org/wiki/File:Our_Lady_of_Vilna_-_Worcester_06.jpg',
+  fan: 'https://www.tobiadonadon.com/projects/construct/design?block=fan-cards',
 };

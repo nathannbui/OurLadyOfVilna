@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageSpread from '../../../components/PageSpread.astro';
+import Verified from '../../../components/Verified.astro';
+import Icon from '../../../components/Icon.astro';
+import { langPaths } from '../../../lib/page';
+import { t, href, type Lang } from '../../../lib/i18n';
+import { ministries, visible } from '../../../content/parish';
+import { pagePhoto } from '../../../lib/photos';
+export const prerender = true;
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={s.sub.parishGroups} description={s.life.groupsText}>
+  <PageSpread lang={lang} title={s.sub.parishGroups} section={{ label: s.nav.parishLife, path: ['parish-life'] }} photo={pagePhoto('garden', lang)}>
+    <p class="intro">{s.life.groupsText}</p>
+    <a class="arrow-link" href={href(lang, 'contact')}>{s.life.contactParish}<Icon name="arrow" /></a>
+    {visible(ministries) && ministries.groups.length > 0 && (
+      <Verified lang={lang} block={ministries} showDate quiet>
+        <ul class="groups">
+          {ministries.groups.map((g) => (
+            <li><h2>{g.name[lang]}</h2><p>{g.description[lang]}</p><p class="muted"><strong>{s.groups.contactPerson}:</strong> {g.contact[lang]}</p></li>
+          ))}
+        </ul>
+      </Verified>
+    )}
+    <ul class="rows more">
+      <li><a href={href(lang, 'parish-life', 'bulletin')}>{s.sub.bulletin}<Icon name="arrow" size={24} /></a></li>
+      <li><a href={href(lang, 'parish-life', 'faith-formation')}>{s.sub.faithFormation}<Icon name="arrow" size={24} /></a></li>
+    </ul>
+  </PageSpread>
+</Base>
+<style>.groups { list-style: none; padding: 0; } .groups h2 { font-size: 1.8rem; } .more { margin-top: 40px; }</style>

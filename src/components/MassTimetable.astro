@@ -1,0 +1,54 @@
+---
+/**
+ * Weekend Mass times grouped by day, styled like the design's timetable.
+ * `tone="dark"` is the burgundy band on the homepage; `tone="light"` is the Mass times page.
+ */
+import { t, clockParts, type Lang } from '../lib/i18n';
+import type { RecurringMass } from '../lib/domain/mass';
+interface Props { lang: Lang; masses: RecurringMass[]; tone?: 'dark' | 'light'; days?: number[] }
+const { lang, masses, tone = 'light', days } = Astro.props;
+const s = t(lang);
+const order = [6, 0, 1, 2, 3, 4, 5];
+const wanted = days ?? order;
+const groups = order
+  .filter((d) => wanted.includes(d))
+  .map((d) => ({ day: d, masses: masses.filter((m) => m.weekday === d).sort((a, b) => a.time.localeCompare(b.time)) }))
+  .filter((g) => g.masses.length);
+// "Saturday vigil" when every Saturday Mass is in the afternoon or evening.
+const dayLabel = (d: number, ms: RecurringMass[]) => (d === 6 && ms.every((m) => m.time >= '15:00') ? s.band.saturdayVigil : s.days[d]);
+---
+<div class:list={['timetable', `timetable--${tone}`]}>
+  {groups.map((g) => (
+    <section class="timetable__day" aria-label={dayLabel(g.day, g.masses)}>
+      <p class="timetable__label" aria-hidden="true">{dayLabel(g.day, g.masses)}</p>
+      <ul class="timetable__times">
+        {g.masses.map((m) => {
+          const c = clockParts(m.time, lang);
+          return (
+            <li class="mass-time">
+              <span class="mass-time__clock">{c.clock}<small>{c.period}</small></span>
+              <span class="mass-time__lang">{s.lang[m.language]}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</div>
+<style>
+  .timetable__label { margin: 0 0 12px; font: 500 0.75rem/1.5 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; }
+  .timetable__times { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .timetable--light .timetable__day { padding-block: 16px 8px; }
+  .timetable--light .timetable__day + .timetable__day { padding-top: 24px; }
+  .timetable--light .timetable__label { color: var(--bronze); }
+  .timetable--light .mass-time__clock { color: var(--burgundy); }
+  .timetable--dark { display: grid; gap: 28px; }
+  .timetable--dark .timetable__label { color: var(--on-dark-label); }
+  .timetable--dark .mass-time { color: var(--on-dark); }
+  .timetable--dark .mass-time__lang { opacity: 0.88; }
+  @media (min-width: 700px) {
+    .timetable--dark { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 0; }
+    .timetable--dark .timetable__day { padding-left: 40px; border-left: 1px solid var(--on-dark-rule); }
+  }
+  @media (min-width: 1100px) { .timetable--dark .timetable__day { padding-left: 72px; } }
+</style>

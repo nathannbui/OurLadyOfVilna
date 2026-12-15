@@ -8,13 +8,13 @@ export const GET: APIRoute = async ({ site, url }) => {
   const origin = (site ?? url).origin;
   const [ann, ev, albums] = await Promise.all([publicAnnouncements(), publicEvents(), listAlbums(true)]);
   const paths = [
-    '', 'about', 'worship', 'worship/livestream', 'religious-education', 'community', 'community/ministries',
-    'community/events', 'community/gallery', 'news', 'news/bulletins', 'contact',
-    ...(sacraments.some(visible) ? ['sacraments'] : []),
-    ...sacraments.filter(visible).map((x) => `sacraments/${x.slug}`),
-    ...ann.map((a) => `news/${a.slug}`),
-    ...ev.upcoming.map((e) => `community/events/${e.slug}`),
-    ...albums.map((a) => `community/gallery/${a.slug}`),
+    '', 'our-parish', 'our-parish/history', 'our-parish/mission', 'mass-times', 'mass-times/livestream',
+    'parish-life', 'parish-life/bulletin', 'parish-life/faith-formation', 'parish-life/parish-groups',
+    'parish-life/news', 'parish-life/events', 'parish-life/gallery', 'prayer-cards', 'contact',
+    ...sacraments.filter(visible).map((x) => `parish-life/faith-formation/${x.slug}`),
+    ...ann.map((a) => `parish-life/news/${a.slug}`),
+    ...ev.upcoming.map((e) => `parish-life/events/${e.slug}`),
+    ...albums.map((a) => `parish-life/gallery/${a.slug}`),
   ];
   const loc = (lang: string, p: string) => `${origin}/${lang}/${p ? `${p}/` : ''}`;
   const body = paths.flatMap((p) => LANGS.map((lang) => `<url><loc>${loc(lang, p)}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${loc(l, p)}"/>`).join('')}</url>`)).join('');
