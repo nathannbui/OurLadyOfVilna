@@ -30,8 +30,13 @@ To preview it on a staging deploy, build with `PUBLIC_SHOW_UNVERIFIED=true`. Nev
    - Policy: Allow, include the staff email addresses (or the church's email domain).
    - Login method: One-time PIN (or the church's identity provider).
    - Copy the **Application Audience (AUD) tag** and the **team domain** (`<team>.cloudflareaccess.com`).
-5. Put those into `cloudflare.config.ts` (`ACCESS_AUD`, `ACCESS_TEAM_DOMAIN`) and set
-   `BOOTSTRAP_OWNER_EMAILS` to the two initial owners (comma-separated). Deploy again.
+5. Put those into `cloudflare.config.ts` (`ACCESS_AUD`, `ACCESS_TEAM_DOMAIN`). Set the secret
+   `BOOTSTRAP_OWNER_EMAILS` to the initial owners (comma-separated) in the dashboard: Worker → Settings →
+   Variables and Secrets → Add → Secret. It is a secret so no address sits in this public repository. Deploy again.
+   Find both values from the terminal: `npx cf zero-trust access applications list` (`aud`) and
+   `npx cf zero-trust organization get` (`auth_domain`).
+   Current setup: the Access application protects `<worker>.workers.dev/admin`; add `ourladyofvilna.org/admin`
+   as a second destination once that domain is active.
 6. Both owners sign in once at `/admin/`. After that, add other staff from the Staff page. You can then clear
    `BOOTSTRAP_OWNER_EMAILS`.
 7. Attach the church-owned domain (D-19) to the Worker and update `site` in `astro.config.mjs` and `public/robots.txt`.

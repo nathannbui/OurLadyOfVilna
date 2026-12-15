@@ -16,11 +16,14 @@ export default defineConfig({
       // reaches it (remoteBindings is off in astro.config.mjs, so dev and builds need no Cloudflare login); in local
       // dev the dashboard saves without translating, or set DEV_FAKE_TRANSLATE=1 to try the flow with marked text.
       AI: bindings.ai(),
-      // Cloudflare Access: the team domain and the dashboard application's audience tag.
-      ACCESS_TEAM_DOMAIN: bindings.text('REPLACE-ME.cloudflareaccess.com'),
-      ACCESS_AUD: bindings.text('REPLACE-ME'),
-      // Comma-separated church emails that become owners on first sign-in while the staff table is empty (D-21).
-      BOOTSTRAP_OWNER_EMAILS: bindings.text(''),
+      // Cloudflare Access: the team domain and the "Parish admin" application's audience (AUD) tag.
+      // Neither is secret: both appear on the public sign-in page and in every Access token.
+      ACCESS_TEAM_DOMAIN: bindings.text('round-mud-0139.cloudflareaccess.com'),
+      ACCESS_AUD: bindings.text('9a7083bfd69ddb1bb5610473e22792bf324146be8afc7c1b57ab6e47b9502c6a'),
+      // Comma-separated emails that become owners on first sign-in while the staff table is empty (D-21).
+      // A secret, set in the dashboard (Worker → Settings → Variables and Secrets), so no address sits in this
+      // public repository. Clear it once the owners have signed in.
+      BOOTSTRAP_OWNER_EMAILS: bindings.secret(),
     },
   },
 });

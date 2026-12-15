@@ -61,8 +61,9 @@ export async function authenticate(request: Request): Promise<AuthResult> {
     // Local development only; this branch is removed from production builds.
     email = String(import.meta.env['DEV_STAFF_EMAIL']).toLowerCase();
   } else {
-    const team = env.ACCESS_TEAM_DOMAIN;
-    const aud = env.ACCESS_AUD;
+    // Typed as plain strings: the config's literal values would make the placeholder check below look impossible.
+    const team: string = env.ACCESS_TEAM_DOMAIN;
+    const aud: string = env.ACCESS_AUD;
     if (!team || !aud || team.startsWith('REPLACE-ME') || aud === 'REPLACE-ME') return { ok: false, reason: 'misconfigured' };
     const token = request.headers.get('Cf-Access-Jwt-Assertion');
     if (!token) return { ok: false, reason: 'no-identity' };
