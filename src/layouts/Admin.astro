@@ -83,10 +83,11 @@ const current = (n: (typeof nav)[number]) => (n.exact ? path === n.href : path.s
   .form { display: grid; gap: var(--space-5); }
   .form fieldset { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); margin: 0; background: #fff; }
   .form legend { font-weight: 700; padding-inline: var(--space-2); }
-  .field { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
+  .field { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); align-content: start; }
   .field:last-child { margin-bottom: 0; }
   .field label { font-weight: 600; }
   .field .hint { font-size: 0.9rem; color: var(--color-text-muted); }
+  .field .hint--auto { color: var(--color-text); font-style: italic; }
   .field input[type='text'], .field input[type='url'], .field input[type='email'], .field input[type='date'],
   .field input[type='datetime-local'], .field textarea, .field select, .field input[type='file'] {
     font: inherit; padding: var(--space-2) var(--space-3); border: 1px solid #8a8178; border-radius: var(--radius); background: #fff; min-height: var(--tap); width: 100%;

@@ -1,6 +1,7 @@
 ---
 import Base from '../../../../layouts/Base.astro';
 import PageSpread from '../../../../components/PageSpread.astro';
+import AutoNote from '../../../../components/AutoNote.astro';
 import Text from '../../../../components/Text.astro';
 import { langParam, notFound } from '../../../../lib/page';
 import { t, formatDate, type Lang } from '../../../../lib/i18n';
@@ -21,6 +22,7 @@ const title = localize(item.title, lang);
       {item.kind === 'schedule_change' && <span class="badge badge--warn">{s.news.scheduleChange}</span>}
       {s.news.posted} {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}
     </p>
+    <AutoNote lang={lang} values={[item.title, item.body]} />
     <div class="body"><Text lang={lang} value={item.body} rich /></div>
   </PageSpread>
 </Base>

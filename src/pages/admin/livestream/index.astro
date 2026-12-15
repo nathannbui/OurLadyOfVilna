@@ -4,6 +4,7 @@ import BilingualFields from '../../../components/admin/BilingualFields.astro';
 import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit } from '../../../lib/db';
 import { bilingual, checked, httpsUrl, intParam, str } from '../../../lib/forms';
 import { redirect } from '../../../lib/admin';
+import { autoTranslate } from '../../../lib/translate';
 const me = Astro.locals.staff!.id;
 let errors: string[] = [];
 if (Astro.request.method === 'POST') {
@@ -14,10 +15,15 @@ if (Astro.request.method === 'POST') {
     const url = httpsUrl(str(f, 'url'));
     if (!url) errors.push('Enter the full livestream address, starting with https://');
     else {
-      const input = { label: bilingual(f, 'label'), url, scheduleNote: bilingual(f, 'note'), active: checked(f, 'active') };
-      if (id && (await getLivestream(id))) { await updateLivestream(id, input); await audit(me, 'update', 'livestream', id); }
+      const prev = id ? await getLivestream(id) : null;
+      const tr = await autoTranslate( // D-24
+        { label: bilingual(f, 'label'), scheduleNote: bilingual(f, 'note') },
+        prev ? { label: prev.label, scheduleNote: prev.scheduleNote } : null,
+      );
+      const input = { ...tr.values, url, active: checked(f, 'active') };
+      if (prev && id) { await updateLivestream(id, input); await audit(me, 'update', 'livestream', id); }
       else { const nid = await createLivestream(input); await audit(me, 'create', 'livestream', nid); }
-      return redirect('/admin/livestream/', 'saved');
+      return redirect('/admin/livestream/', tr.failed ? 'savedUntranslated' : 'saved');
     }
   } else if (intent === 'delete' && id && str(f, 'confirm') === 'yes') {
     await deleteLivestream(id); await audit(me, 'delete', 'livestream', id); return redirect('/admin/livestream/', 'deleted');

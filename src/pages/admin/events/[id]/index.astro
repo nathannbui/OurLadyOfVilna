@@ -7,6 +7,7 @@ import { getEvent, updateEvent, setEventImage, setEventStatus, deleteEvent, audi
 import { storeUpload, deleteObject } from '../../../../lib/storage';
 import { intParam, str } from '../../../../lib/forms';
 import { redirect, adminDate } from '../../../../lib/admin';
+import { autoTranslate } from '../../../../lib/translate';
 
 const id = intParam(Astro.params.id);
 const ev = id ? await getEvent(id) : null;
@@ -25,14 +26,20 @@ if (Astro.request.method === 'POST') {
       const stored = r.image ? await storeUpload(r.image, 'image', 'events') : null;
       if (stored && !stored.ok) errors.push(stored.message);
       else {
-        await updateEvent(id, r.input);
+        const i = r.input;
+        const tr = await autoTranslate( // D-24
+          { title: i.title, description: i.description, imageAlt: i.imageAlt },
+          { title: ev.title, description: ev.description, imageAlt: ev.imageAlt },
+          ['description'],
+        );
+        await updateEvent(id, { ...i, ...tr.values });
         await audit(me, 'update', 'event', id);
         if (stored?.ok || r.removeImage) {
           await setEventImage(id, stored?.ok ? stored.key : null);
           await deleteObject(ev.imageKey);
           if (stored?.ok) await audit(me, 'upload', 'event', id);
         }
-        return redirect(self, 'saved');
+        return redirect(self, tr.failed ? 'savedUntranslated' : 'saved');
       }
     }
     item = { ...ev, ...r.partial };

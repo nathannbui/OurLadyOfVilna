@@ -12,6 +12,8 @@ npm run check                            # types, lint, unit tests
 ```
 
 Migrations in `migrations/` are applied to the local database automatically on the first request.
+Local dev does not reach Workers AI, so saving in the dashboard says the translation did not work. Add
+`DEV_FAKE_TRANSLATE=1` to `.env.development.local` to see the flow with marked `[VI] …` text instead (ADR-004).
 Unverified content (`verified: false` in `src/content/parish.ts`) is shown with a warning banner in dev only.
 To preview it on a staging deploy, build with `PUBLIC_SHOW_UNVERIFIED=true`. Never set it for production.
 
@@ -21,6 +23,8 @@ To preview it on a staging deploy, build with `PUBLIC_SHOW_UNVERIFIED=true`. Nev
 2. `npx cf auth login`, then `npm run deploy`. The first deploy provisions the `vilna-db` D1 database and the
    `vilna-media` R2 bucket named in `cloudflare.config.ts`.
 3. Apply migrations to production: `D1_DATABASE_ID=<id from the dashboard> npm run db:migrate`.
+   Workers AI (live translation, ADR-004) needs no setup: the `AI` binding works on any account. Its usage shows
+   under AI → Workers AI in the dashboard.
 4. **Cloudflare Access** (Zero Trust → Access → Applications → Self-hosted):
    - Application domain: the site's domain, path `admin` (covers `/admin*`).
    - Policy: Allow, include the staff email addresses (or the church's email domain).

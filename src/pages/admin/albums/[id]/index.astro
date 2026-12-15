@@ -10,6 +10,7 @@ import { albumPublishProblems } from '../../../../lib/domain/rules';
 import { deleteObject } from '../../../../lib/storage';
 import { bilingual, intParam, str } from '../../../../lib/forms';
 import { redirect } from '../../../../lib/admin';
+import { autoTranslate } from '../../../../lib/translate';
 
 const id = intParam(Astro.params.id);
 const album0 = id ? await getAlbum(id) : null;
@@ -26,23 +27,26 @@ if (Astro.request.method === 'POST') {
     const r = readAlbum(f);
     errors = r.errors;
     if (!errors.length) {
-      await updateAlbum(id, r.input); await audit(me, 'update', 'album', id);
+      const tr = await autoTranslate({ title: r.input.title }, { title: album0.title }); // D-24
+      await updateAlbum(id, { ...r.input, ...tr.values }); await audit(me, 'update', 'album', id);
       // Changing consent answers on a published album re-checks the rules; unpublish if they now fail.
       if (album.status === 'published' && albumPublishProblems({ ...r.input, photos: (await albumPhotos(id)).map((p) => ({ altEn: p.alt.en, altVi: p.alt.vi })) }).length) {
         await setAlbumStatus(id, 'draft'); await audit(me, 'unpublish', 'album', id);
       }
-      return redirect(self, 'saved');
+      return redirect(self, tr.failed ? 'savedUntranslated' : 'saved');
     }
     album = { ...album, ...r.input };
   } else if (intent === 'alt') {
-    // Saves every photo's description in one go.
-    for (const p of await albumPhotos(id)) {
-      await updatePhotoAlt(p.id, id, bilingual(f, `alt_${p.id}`));
-    }
+    // Saves every photo's description in one go, filling in the other language where it is missing (D-24).
+    const results = await Promise.all((await albumPhotos(id)).map(async (p) => {
+      const tr = await autoTranslate({ alt: bilingual(f, `alt_${p.id}`) }, { alt: p.alt });
+      await updatePhotoAlt(p.id, id, tr.values.alt);
+      return tr.failed;
+    }));
     const cover = intParam(str(f, 'cover'));
     await setAlbumCover(id, cover);
     await audit(me, 'update', 'album', id);
-    return redirect(self, 'saved');
+    return redirect(self, results.some(Boolean) ? 'savedUntranslated' : 'saved');
   } else if (intent === 'publish') {
     const photos = await albumPhotos(id);
     errors = albumPublishProblems({ showsMinors: album.showsMinors, consentConfirmed: album.consentConfirmed, photos: photos.map((p) => ({ altEn: p.alt.en, altVi: p.alt.vi })) });
@@ -112,8 +116,8 @@ const confirmPhoto = intParam(Astro.url.searchParams.get('photo'));
           <img src={`/admin/media/${p.thumbKey}`} alt="" width="160" />
           <div>
             <div class="two-col">
-              <div class="field"><label for={`alt_${p.id}_en`}>Description (English)</label><input id={`alt_${p.id}_en`} name={`alt_${p.id}_en`} type="text" lang="en" value={p.alt.en ?? ''} maxlength="300" /></div>
-              <div class="field"><label for={`alt_${p.id}_vi`}>Description (Vietnamese)</label><input id={`alt_${p.id}_vi`} name={`alt_${p.id}_vi`} type="text" lang="vi" value={p.alt.vi ?? ''} maxlength="300" /></div>
+              <div class="field"><label for={`alt_${p.id}_en`}>Description (English)</label><input id={`alt_${p.id}_en`} name={`alt_${p.id}_en`} type="text" lang="en" value={p.alt.en ?? ''} maxlength="300" />{p.alt.auto === 'en' && <span class="hint hint--auto">Translated automatically. Edit it to use your own wording.</span>}</div>
+              <div class="field"><label for={`alt_${p.id}_vi`}>Description (Vietnamese)</label><input id={`alt_${p.id}_vi`} name={`alt_${p.id}_vi`} type="text" lang="vi" value={p.alt.vi ?? ''} maxlength="300" />{p.alt.auto === 'vi' && <span class="hint hint--auto">Translated automatically. Edit it to use your own wording.</span>}</div>
             </div>
             <div class="actions">
               <label class="check"><input type="radio" name="cover" value={p.id} checked={album.coverPhotoId === p.id || (!album.coverPhotoId && n === 0)} /> Album cover</label>

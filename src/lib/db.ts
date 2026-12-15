@@ -2,6 +2,7 @@
 import { env } from 'cloudflare:workers';
 import type { Bilingual, Status } from './domain/content';
 import { isPubliclyVisible, isUpcoming } from './domain/content';
+import { autoMapJson, parseAutoMap, withAuto } from './domain/translation';
 import type { Role } from './domain/rules';
 
 const db = () => env.DB;
@@ -105,10 +106,10 @@ export interface Announcement {
 type AnnRow = {
   id: number; slug: string; title_en: string | null; title_vi: string | null; body_en: string | null; body_vi: string | null;
   kind: Announcement['kind']; cancels: string; status: Status; publish_at: string | null; expires_at: string | null;
-  pinned_at: string | null; created_at: string; updated_at: string;
+  pinned_at: string | null; created_at: string; updated_at: string; auto_lang: string;
 };
-const toAnn = (r: AnnRow): Announcement => ({
-  id: r.id, slug: r.slug, title: { en: r.title_en, vi: r.title_vi }, body: { en: r.body_en, vi: r.body_vi },
+const toAnn = (r: AnnRow, m = parseAutoMap(r.auto_lang)): Announcement => ({
+  id: r.id, slug: r.slug, title: withAuto({ en: r.title_en, vi: r.title_vi }, m, 'title'), body: withAuto({ en: r.body_en, vi: r.body_vi }, m, 'body'),
   kind: r.kind, cancels: safeJsonList(r.cancels), status: r.status, publishAt: d(r.publish_at), expiresAt: d(r.expires_at),
   pinnedAt: d(r.pinned_at), createdAt: new Date(r.created_at), updatedAt: new Date(r.updated_at),
 });
@@ -120,12 +121,12 @@ export const announcementDate = (a: Announcement) => a.publishAt ?? a.createdAt;
 
 export async function listAnnouncements(): Promise<Announcement[]> {
   const { results } = await db().prepare('SELECT * FROM announcements ORDER BY COALESCE(publish_at, created_at) DESC').all<AnnRow>();
-  return results.map(toAnn);
+  return results.map((r) => toAnn(r));
 }
 /** FR-33: current announcements, newest first. Filtering uses the tested domain rule, not SQL. */
 export async function publicAnnouncements(now = new Date()): Promise<Announcement[]> {
   const { results } = await db().prepare("SELECT * FROM announcements WHERE status = 'published' ORDER BY COALESCE(publish_at, created_at) DESC LIMIT 200").all<AnnRow>();
-  return results.map(toAnn).filter((a) => isPubliclyVisible(a, now));
+  return results.map((r) => toAnn(r)).filter((a) => isPubliclyVisible(a, now));
 }
 export async function getAnnouncement(id: number) {
   const r = await db().prepare('SELECT * FROM announcements WHERE id = ?').bind(id).first<AnnRow>();
@@ -143,16 +144,16 @@ export async function createAnnouncement(i: AnnouncementInput): Promise<number> 
   const base = slugify(`${(i.publishAt ?? new Date()).toISOString().slice(0, 7)}-${i.title.en ?? i.title.vi ?? ''}`);
   const slug = await uniqueSlug('announcements', base);
   const r = await db()
-    .prepare(`INSERT INTO announcements (slug, title_en, title_vi, body_en, body_vi, kind, cancels, publish_at, expires_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
-    .bind(slug, i.title.en, i.title.vi, i.body.en, i.body.vi, i.kind, JSON.stringify(i.cancels), i.publishAt?.toISOString() ?? null, i.expiresAt?.toISOString() ?? null)
+    .prepare(`INSERT INTO announcements (slug, title_en, title_vi, body_en, body_vi, kind, cancels, publish_at, expires_at, auto_lang)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
+    .bind(slug, i.title.en, i.title.vi, i.body.en, i.body.vi, i.kind, JSON.stringify(i.cancels), i.publishAt?.toISOString() ?? null, i.expiresAt?.toISOString() ?? null, autoMapJson({ title: i.title, body: i.body }))
     .first<{ id: number }>();
   return r!.id;
 }
 export async function updateAnnouncement(id: number, i: AnnouncementInput) {
   await db()
-    .prepare(`UPDATE announcements SET title_en=?, title_vi=?, body_en=?, body_vi=?, kind=?, cancels=?, publish_at=?, expires_at=?, updated_at=? WHERE id=?`)
-    .bind(i.title.en, i.title.vi, i.body.en, i.body.vi, i.kind, JSON.stringify(i.cancels), i.publishAt?.toISOString() ?? null, i.expiresAt?.toISOString() ?? null, nowIso(), id)
+    .prepare(`UPDATE announcements SET title_en=?, title_vi=?, body_en=?, body_vi=?, kind=?, cancels=?, publish_at=?, expires_at=?, auto_lang=?, updated_at=? WHERE id=?`)
+    .bind(i.title.en, i.title.vi, i.body.en, i.body.vi, i.kind, JSON.stringify(i.cancels), i.publishAt?.toISOString() ?? null, i.expiresAt?.toISOString() ?? null, autoMapJson({ title: i.title, body: i.body }), nowIso(), id)
     .run();
 }
 export async function setAnnouncementStatus(id: number, status: Status) {
@@ -179,21 +180,21 @@ export interface ParishEvent {
 type EvRow = {
   id: number; slug: string; title_en: string | null; title_vi: string | null; description_en: string | null; description_vi: string | null;
   starts_at: string; ends_at: string | null; location: string | null; image_key: string | null; image_alt_en: string | null; image_alt_vi: string | null;
-  status: Status; created_at: string; updated_at: string;
+  status: Status; created_at: string; updated_at: string; auto_lang: string;
 };
-const toEvent = (r: EvRow): ParishEvent => ({
-  id: r.id, slug: r.slug, title: { en: r.title_en, vi: r.title_vi }, description: { en: r.description_en, vi: r.description_vi },
+const toEvent = (r: EvRow, m = parseAutoMap(r.auto_lang)): ParishEvent => ({
+  id: r.id, slug: r.slug, title: withAuto({ en: r.title_en, vi: r.title_vi }, m, 'title'), description: withAuto({ en: r.description_en, vi: r.description_vi }, m, 'description'),
   startsAt: new Date(r.starts_at), endsAt: d(r.ends_at), location: r.location, imageKey: r.image_key,
-  imageAlt: { en: r.image_alt_en, vi: r.image_alt_vi }, status: r.status, createdAt: new Date(r.created_at), updatedAt: new Date(r.updated_at),
+  imageAlt: withAuto({ en: r.image_alt_en, vi: r.image_alt_vi }, m, 'imageAlt'), status: r.status, createdAt: new Date(r.created_at), updatedAt: new Date(r.updated_at),
 });
 export async function listEvents(): Promise<ParishEvent[]> {
   const { results } = await db().prepare('SELECT * FROM events ORDER BY starts_at DESC').all<EvRow>();
-  return results.map(toEvent);
+  return results.map((r) => toEvent(r));
 }
 /** FR-41 and BR-15: upcoming ascending, past descending. */
 export async function publicEvents(now = new Date()): Promise<{ upcoming: ParishEvent[]; past: ParishEvent[] }> {
   const { results } = await db().prepare("SELECT * FROM events WHERE status = 'published' ORDER BY starts_at ASC LIMIT 500").all<EvRow>();
-  const all = results.map(toEvent);
+  const all = results.map((r) => toEvent(r));
   return {
     upcoming: all.filter((e) => isUpcoming(e, now)),
     past: all.filter((e) => !isUpcoming(e, now)).reverse().slice(0, 50),
@@ -211,19 +212,20 @@ export interface EventInput {
   title: Bilingual; description: Bilingual; startsAt: Date; endsAt: Date | null; location: string | null;
   imageAlt: Bilingual;
 }
+const eventAuto = (i: EventInput) => autoMapJson({ title: i.title, description: i.description, imageAlt: i.imageAlt });
 export async function createEvent(i: EventInput): Promise<number> {
   const slug = await uniqueSlug('events', slugify(`${i.startsAt.toISOString().slice(0, 10)}-${i.title.en ?? i.title.vi ?? ''}`));
   const r = await db()
-    .prepare(`INSERT INTO events (slug, title_en, title_vi, description_en, description_vi, starts_at, ends_at, location, image_alt_en, image_alt_vi)
-              VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id`)
-    .bind(slug, i.title.en, i.title.vi, i.description.en, i.description.vi, i.startsAt.toISOString(), i.endsAt?.toISOString() ?? null, i.location, i.imageAlt.en, i.imageAlt.vi)
+    .prepare(`INSERT INTO events (slug, title_en, title_vi, description_en, description_vi, starts_at, ends_at, location, image_alt_en, image_alt_vi, auto_lang)
+              VALUES (?,?,?,?,?,?,?,?,?,?,?) RETURNING id`)
+    .bind(slug, i.title.en, i.title.vi, i.description.en, i.description.vi, i.startsAt.toISOString(), i.endsAt?.toISOString() ?? null, i.location, i.imageAlt.en, i.imageAlt.vi, eventAuto(i))
     .first<{ id: number }>();
   return r!.id;
 }
 export async function updateEvent(id: number, i: EventInput) {
   await db()
-    .prepare(`UPDATE events SET title_en=?, title_vi=?, description_en=?, description_vi=?, starts_at=?, ends_at=?, location=?, image_alt_en=?, image_alt_vi=?, updated_at=? WHERE id=?`)
-    .bind(i.title.en, i.title.vi, i.description.en, i.description.vi, i.startsAt.toISOString(), i.endsAt?.toISOString() ?? null, i.location, i.imageAlt.en, i.imageAlt.vi, nowIso(), id)
+    .prepare(`UPDATE events SET title_en=?, title_vi=?, description_en=?, description_vi=?, starts_at=?, ends_at=?, location=?, image_alt_en=?, image_alt_vi=?, auto_lang=?, updated_at=? WHERE id=?`)
+    .bind(i.title.en, i.title.vi, i.description.en, i.description.vi, i.startsAt.toISOString(), i.endsAt?.toISOString() ?? null, i.location, i.imageAlt.en, i.imageAlt.vi, eventAuto(i), nowIso(), id)
     .run();
 }
 export async function setEventImage(id: number, key: string | null) {
@@ -245,14 +247,14 @@ export interface Album {
 }
 type AlbumRow = {
   id: number; slug: string; title_en: string | null; title_vi: string | null; album_date: string; shows_minors: number; consent_confirmed: number;
-  cover_photo_id: number | null; status: Status; created_at: string; updated_at: string;
+  cover_photo_id: number | null; status: Status; created_at: string; updated_at: string; auto_lang: string;
 };
-type PhotoRow = { id: number; album_id: number; full_key: string; thumb_key: string; width: number; height: number; alt_en: string | null; alt_vi: string | null; sort: number };
+type PhotoRow = { id: number; album_id: number; full_key: string; thumb_key: string; width: number; height: number; alt_en: string | null; alt_vi: string | null; sort: number; auto_lang: string };
 const toAlbum = (r: AlbumRow): Album => ({
-  id: r.id, slug: r.slug, title: { en: r.title_en, vi: r.title_vi }, albumDate: r.album_date, showsMinors: !!r.shows_minors,
+  id: r.id, slug: r.slug, title: withAuto({ en: r.title_en, vi: r.title_vi }, parseAutoMap(r.auto_lang), 'title'), albumDate: r.album_date, showsMinors: !!r.shows_minors,
   consentConfirmed: !!r.consent_confirmed, coverPhotoId: r.cover_photo_id, status: r.status, createdAt: new Date(r.created_at), updatedAt: new Date(r.updated_at),
 });
-const toPhoto = (r: PhotoRow): Photo => ({ id: r.id, albumId: r.album_id, fullKey: r.full_key, thumbKey: r.thumb_key, width: r.width, height: r.height, alt: { en: r.alt_en, vi: r.alt_vi }, sort: r.sort });
+const toPhoto = (r: PhotoRow): Photo => ({ id: r.id, albumId: r.album_id, fullKey: r.full_key, thumbKey: r.thumb_key, width: r.width, height: r.height, alt: withAuto({ en: r.alt_en, vi: r.alt_vi }, parseAutoMap(r.auto_lang), 'alt'), sort: r.sort });
 
 export async function listAlbums(publishedOnly = false): Promise<(Album & { cover: Photo | null; count: number })[]> {
   const { results } = await db()
@@ -287,15 +289,15 @@ export interface AlbumInput { title: Bilingual; albumDate: string; showsMinors: 
 export async function createAlbum(i: AlbumInput): Promise<number> {
   const slug = await uniqueSlug('albums', slugify(`${i.albumDate}-${i.title.en ?? i.title.vi ?? ''}`));
   const r = await db()
-    .prepare('INSERT INTO albums (slug, title_en, title_vi, album_date, shows_minors, consent_confirmed) VALUES (?,?,?,?,?,?) RETURNING id')
-    .bind(slug, i.title.en, i.title.vi, i.albumDate, i.showsMinors ? 1 : 0, i.consentConfirmed ? 1 : 0)
+    .prepare('INSERT INTO albums (slug, title_en, title_vi, album_date, shows_minors, consent_confirmed, auto_lang) VALUES (?,?,?,?,?,?,?) RETURNING id')
+    .bind(slug, i.title.en, i.title.vi, i.albumDate, i.showsMinors ? 1 : 0, i.consentConfirmed ? 1 : 0, autoMapJson({ title: i.title }))
     .first<{ id: number }>();
   return r!.id;
 }
 export async function updateAlbum(id: number, i: AlbumInput) {
   await db()
-    .prepare('UPDATE albums SET title_en=?, title_vi=?, album_date=?, shows_minors=?, consent_confirmed=?, updated_at=? WHERE id=?')
-    .bind(i.title.en, i.title.vi, i.albumDate, i.showsMinors ? 1 : 0, i.consentConfirmed ? 1 : 0, nowIso(), id)
+    .prepare('UPDATE albums SET title_en=?, title_vi=?, album_date=?, shows_minors=?, consent_confirmed=?, auto_lang=?, updated_at=? WHERE id=?')
+    .bind(i.title.en, i.title.vi, i.albumDate, i.showsMinors ? 1 : 0, i.consentConfirmed ? 1 : 0, autoMapJson({ title: i.title }), nowIso(), id)
     .run();
 }
 export async function setAlbumStatus(id: number, status: Status) {
@@ -316,7 +318,7 @@ export async function addPhoto(p: Omit<Photo, 'id' | 'sort'>): Promise<number> {
   return r!.id;
 }
 export async function updatePhotoAlt(id: number, albumId: number, alt: Bilingual) {
-  await db().prepare('UPDATE photos SET alt_en=?, alt_vi=? WHERE id=? AND album_id=?').bind(alt.en, alt.vi, id, albumId).run();
+  await db().prepare('UPDATE photos SET alt_en=?, alt_vi=?, auto_lang=? WHERE id=? AND album_id=?').bind(alt.en, alt.vi, autoMapJson({ alt }), id, albumId).run();
 }
 export async function getPhoto(id: number) {
   const r = await db().prepare('SELECT * FROM photos WHERE id=?').bind(id).first<PhotoRow>();
@@ -330,11 +332,11 @@ export async function deletePhoto(id: number) {
 // ---------- livestreams ----------
 
 export interface Livestream { id: number; label: Bilingual; url: string; scheduleNote: Bilingual; sort: number; active: boolean }
-type LsRow = { id: number; label_en: string | null; label_vi: string | null; url: string; schedule_note_en: string | null; schedule_note_vi: string | null; sort: number; active: number };
-const toLs = (r: LsRow): Livestream => ({ id: r.id, label: { en: r.label_en, vi: r.label_vi }, url: r.url, scheduleNote: { en: r.schedule_note_en, vi: r.schedule_note_vi }, sort: r.sort, active: !!r.active });
+type LsRow = { id: number; label_en: string | null; label_vi: string | null; url: string; schedule_note_en: string | null; schedule_note_vi: string | null; sort: number; active: number; auto_lang: string };
+const toLs = (r: LsRow, m = parseAutoMap(r.auto_lang)): Livestream => ({ id: r.id, label: withAuto({ en: r.label_en, vi: r.label_vi }, m, 'label'), url: r.url, scheduleNote: withAuto({ en: r.schedule_note_en, vi: r.schedule_note_vi }, m, 'scheduleNote'), sort: r.sort, active: !!r.active });
 export async function listLivestreams(activeOnly = false): Promise<Livestream[]> {
   const { results } = await db().prepare(`SELECT * FROM livestreams ${activeOnly ? 'WHERE active=1' : ''} ORDER BY sort, id`).all<LsRow>();
-  return results.map(toLs);
+  return results.map((r) => toLs(r));
 }
 export async function getLivestream(id: number) {
   const r = await db().prepare('SELECT * FROM livestreams WHERE id=?').bind(id).first<LsRow>();
@@ -343,16 +345,16 @@ export async function getLivestream(id: number) {
 export interface LivestreamInput { label: Bilingual; url: string; scheduleNote: Bilingual; active: boolean }
 export async function createLivestream(i: LivestreamInput): Promise<number> {
   const r = await db()
-    .prepare(`INSERT INTO livestreams (label_en, label_vi, url, schedule_note_en, schedule_note_vi, active, sort)
-              VALUES (?,?,?,?,?,?, (SELECT COALESCE(MAX(sort),0)+1 FROM livestreams)) RETURNING id`)
-    .bind(i.label.en, i.label.vi, i.url, i.scheduleNote.en, i.scheduleNote.vi, i.active ? 1 : 0)
+    .prepare(`INSERT INTO livestreams (label_en, label_vi, url, schedule_note_en, schedule_note_vi, active, auto_lang, sort)
+              VALUES (?,?,?,?,?,?,?, (SELECT COALESCE(MAX(sort),0)+1 FROM livestreams)) RETURNING id`)
+    .bind(i.label.en, i.label.vi, i.url, i.scheduleNote.en, i.scheduleNote.vi, i.active ? 1 : 0, autoMapJson({ label: i.label, scheduleNote: i.scheduleNote }))
     .first<{ id: number }>();
   return r!.id;
 }
 export async function updateLivestream(id: number, i: LivestreamInput) {
   await db()
-    .prepare('UPDATE livestreams SET label_en=?, label_vi=?, url=?, schedule_note_en=?, schedule_note_vi=?, active=? WHERE id=?')
-    .bind(i.label.en, i.label.vi, i.url, i.scheduleNote.en, i.scheduleNote.vi, i.active ? 1 : 0, id)
+    .prepare('UPDATE livestreams SET label_en=?, label_vi=?, url=?, schedule_note_en=?, schedule_note_vi=?, active=?, auto_lang=? WHERE id=?')
+    .bind(i.label.en, i.label.vi, i.url, i.scheduleNote.en, i.scheduleNote.vi, i.active ? 1 : 0, autoMapJson({ label: i.label, scheduleNote: i.scheduleNote }), id)
     .run();
 }
 export async function deleteLivestream(id: number) {

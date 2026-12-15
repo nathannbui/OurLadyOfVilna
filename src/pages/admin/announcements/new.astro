@@ -4,15 +4,17 @@ import AnnouncementForm from '../../../components/admin/AnnouncementForm.astro';
 import { readAnnouncement } from '../../../lib/admin-announcements';
 import { createAnnouncement, audit, type Announcement } from '../../../lib/db';
 import { redirect } from '../../../lib/admin';
+import { autoTranslate } from '../../../lib/translate';
 let errors: string[] = [];
 let draft: Announcement | null = null;
 if (Astro.request.method === 'POST') {
   const { input, errors: e } = readAnnouncement(await Astro.request.formData());
   errors = e;
   if (!errors.length) {
-    const id = await createAnnouncement(input);
+    const tr = await autoTranslate({ title: input.title, body: input.body }, null, ['body']); // D-24
+    const id = await createAnnouncement({ ...input, ...tr.values });
     await audit(Astro.locals.staff!.id, 'create', 'announcement', id);
-    return redirect(`/admin/announcements/${id}/`, 'created');
+    return redirect(`/admin/announcements/${id}/`, tr.failed ? 'createdUntranslated' : 'created');
   }
   // Re-show what was typed so nothing is lost.
   draft = { ...input, id: 0, slug: '', status: 'draft', pinnedAt: null, createdAt: new Date(), updatedAt: new Date() };

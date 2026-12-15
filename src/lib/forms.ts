@@ -45,6 +45,8 @@ export function httpsUrl(v: string | null): string | null {
 /** Short one-word flash messages carried in the query string after a redirect (POST → redirect → GET). */
 export const MESSAGES: Record<string, string> = {
   saved: 'Saved.',
+  savedUntranslated: 'Saved. The automatic translation did not work this time: save again in a minute, or type the other language yourself.',
+  createdUntranslated: 'Created as a draft. The automatic translation did not work this time: save again in a minute, or type the other language yourself.',
   created: 'Created as a draft. Publish it when you are ready.',
   published: 'Published. It is now on the public website.',
   unpublished: 'Unpublished. It is no longer on the public website.',

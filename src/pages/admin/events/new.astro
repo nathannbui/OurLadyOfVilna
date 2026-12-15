@@ -5,6 +5,7 @@ import { readEvent } from '../../../lib/admin-events';
 import { createEvent, setEventImage, audit } from '../../../lib/db';
 import { storeUpload } from '../../../lib/storage';
 import { redirect } from '../../../lib/admin';
+import { autoTranslate } from '../../../lib/translate';
 let errors: string[] = [];
 let partial = null;
 if (Astro.request.method === 'POST') {
@@ -15,10 +16,12 @@ if (Astro.request.method === 'POST') {
     const stored = r.image ? await storeUpload(r.image, 'image', 'events') : null;
     if (stored && !stored.ok) errors.push(stored.message);
     else {
-      const id = await createEvent(r.input);
+      const i = r.input;
+      const tr = await autoTranslate({ title: i.title, description: i.description, imageAlt: i.imageAlt }, null, ['description']); // D-24
+      const id = await createEvent({ ...i, ...tr.values });
       await audit(Astro.locals.staff!.id, 'create', 'event', id);
       if (stored?.ok) { await setEventImage(id, stored.key); await audit(Astro.locals.staff!.id, 'upload', 'event', id); }
-      return redirect(`/admin/events/${id}/`, 'created');
+      return redirect(`/admin/events/${id}/`, tr.failed ? 'createdUntranslated' : 'created');
     }
   }
 }

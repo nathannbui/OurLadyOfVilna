@@ -5,6 +5,7 @@ import { localize } from '../lib/domain/content';
 import { excerpt } from '../lib/markup';
 import { href, formatDate, t, type Lang } from '../lib/i18n';
 import Text from './Text.astro';
+import AutoNote from './AutoNote.astro';
 interface Props { lang: Lang; item: Announcement; headingLevel?: 'h2' | 'h3' }
 const { lang, item, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
@@ -14,6 +15,7 @@ const body = localize(item.body, lang);
   <p class="item__meta">
     {item.kind === 'schedule_change' && <span class="badge badge--warn">{t(lang).news.scheduleChange}</span>}
     {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}
+    <AutoNote lang={lang} values={[item.title, item.body]} variant="tag" />
   </p>
   <H class="item__title"><a href={href(lang, 'parish-life', 'news', item.slug)}><Text lang={lang} value={item.title} /><Icon name="arrow" size={22} /></a></H>
   {body.text && <p class="item__sub" lang={body.lang}>{excerpt(body.text)}</p>}
