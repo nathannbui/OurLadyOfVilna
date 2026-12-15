@@ -4,7 +4,7 @@ import { bindings, defineConfig } from 'cf/config';
 // Real resource IDs are filled in by `cf deploy` on first provisioning; nothing secret lives here.
 export default defineConfig({
   worker: {
-    name: 'our-lady-of-vilna',
+    name: 'ourladyofvilna', // must match the Worker name in the Cloudflare dashboard (Workers Builds)
     compatibilityDate: '2026-12-01',
     compatibilityFlags: ['nodejs_compat'],
     env: {
