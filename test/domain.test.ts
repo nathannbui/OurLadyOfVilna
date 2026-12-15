@@ -68,8 +68,8 @@ describe('BR-10 to BR-15 content rules', () => {
     expect(isUpcoming({ startsAt: iso('2027-01-10T10:00:00Z'), endsAt: null }, now)).toBe(false);
   });
   it('BR-12 falls back to the other language and flags it', () => {
-    expect(localize({ en: 'Picnic', vi: null }, 'vi')).toEqual({ text: 'Picnic', untranslated: true, lang: 'en' });
-    expect(localize({ en: 'Picnic', vi: 'Dã ngoại' }, 'vi')).toEqual({ text: 'Dã ngoại', untranslated: false, lang: 'vi' });
+    expect(localize({ en: 'Picnic', vi: null }, 'vi')).toEqual({ text: 'Picnic', untranslated: true, lang: 'en', auto: false });
+    expect(localize({ en: 'Picnic', vi: 'Dã ngoại' }, 'vi')).toEqual({ text: 'Dã ngoại', untranslated: false, lang: 'vi', auto: false });
   });
   it('BR-21 at most three pinned', () => {
     expect(pinConflict([1, 2], 3)).toBeNull();

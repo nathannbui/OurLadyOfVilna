@@ -6,6 +6,8 @@ export type Status = 'draft' | 'published';
 export interface Bilingual {
   en: string | null;
   vi: string | null;
+  /** Which side was filled in by machine translation, if any (D-24). */
+  auto?: Lang;
 }
 
 const filled = (s: string | null | undefined): s is string => typeof s === 'string' && s.trim().length > 0;
@@ -57,15 +59,20 @@ export interface Localized {
   untranslated: boolean;
   /** The language the text is actually in, for the lang attribute. */
   lang: Lang;
+  /** True when the text shown was machine-translated (D-24). */
+  auto: boolean;
 }
 
 /** BR-12: show the visitor's language, else the other one with a "not yet translated" flag. Never hide. */
 export function localize(value: Bilingual, lang: Lang): Localized {
   const other: Lang = lang === 'en' ? 'vi' : 'en';
-  if (filled(value[lang])) return { text: value[lang], untranslated: false, lang };
-  if (filled(value[other])) return { text: value[other], untranslated: true, lang: other };
-  return { text: '', untranslated: false, lang };
+  if (filled(value[lang])) return { text: value[lang], untranslated: false, lang, auto: value.auto === lang };
+  if (filled(value[other])) return { text: value[other], untranslated: true, lang: other, auto: value.auto === other };
+  return { text: '', untranslated: false, lang, auto: false };
 }
+
+/** D-24: whether any of an item's fields, as shown in this language, was machine-translated. */
+export const anyAuto = (lang: Lang, ...values: Bilingual[]) => values.some((v) => localize(v, lang).auto);
 
 export const MAX_PINNED = 3;
 

@@ -65,6 +65,7 @@ Deployment, Cloudflare Access, backups and publishing verified content: [operati
 | `src/lib/domain/` | Business rules (BR-04, BR-10 to BR-16, BR-21, BR-30 to BR-34, BR-41) as pure, tested functions |
 | `src/lib/db.ts`, `storage.ts`, `auth.ts` | D1, R2 and Cloudflare Access, the only platform-specific code |
 | `src/lib/i18n.ts` | Language routing and every interface string in English and Vietnamese |
+| `src/lib/translate.ts`, `src/lib/domain/translation.ts` | Live translation of staff-written content (ADR-004) |
 | `src/pages/[lang]/` | Public pages, `/en/…` and `/vi/…` |
 | `src/pages/admin/` | Staff dashboard (English only) |
 | `src/styles/tokens.css` | Design tokens: colors, type, spacing |

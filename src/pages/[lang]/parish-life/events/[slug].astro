@@ -1,6 +1,7 @@
 ---
 import Base from '../../../../layouts/Base.astro';
 import PageSpread from '../../../../components/PageSpread.astro';
+import AutoNote from '../../../../components/AutoNote.astro';
 import Text from '../../../../components/Text.astro';
 import Icon from '../../../../components/Icon.astro';
 import { langParam, notFound } from '../../../../lib/page';
@@ -21,6 +22,7 @@ const mapHref = ev.location ? `https://www.google.com/maps/search/?api=1&query=$
 <Base lang={lang} title={title.text} description={excerpt(desc.text)}>
   <PageSpread lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
     {title.untranslated && <p class="badge badge--warn">{s.untranslated}</p>}
+    <AutoNote lang={lang} values={[ev.title, ev.description]} />
     <div class="event">
       <div>
         {ev.imageKey && <img class="event__img" src={`/media/${ev.imageKey}`} alt={localize(ev.imageAlt, lang).text} />}

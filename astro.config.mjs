@@ -10,6 +10,9 @@ export default defineConfig({
   adapter: cloudflare({
     // Photos are resized in the browser before upload (FR-71), so no paid image transforms are needed.
     imageService: 'passthrough',
+    // Dev and builds never connect to the Cloudflare account (no login needed, CI stays offline). The deployed
+    // Worker still has every binding, Workers AI included (D-24).
+    remoteBindings: false,
   }),
   security: {
     checkOrigin: true,

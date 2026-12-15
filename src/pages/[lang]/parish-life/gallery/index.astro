@@ -1,6 +1,7 @@
 ---
 import Base from '../../../../layouts/Base.astro';
 import PageSpread from '../../../../components/PageSpread.astro';
+import AutoNote from '../../../../components/AutoNote.astro';
 import Text from '../../../../components/Text.astro';
 import { langParam, notFound } from '../../../../lib/page';
 import { t, href, formatDate, type Lang } from '../../../../lib/i18n';
@@ -22,7 +23,7 @@ const albums = await listAlbums(true);
               {a.cover && <img src={`/media/${a.cover.thumbKey}`} alt={localize(a.cover.alt, lang).text} width={a.cover.width} height={a.cover.height} loading="lazy" />}
               <Text lang={lang} value={a.title} as="h2" class="albums__title" />
             </a>
-            <p class="label">{formatDate(new Date(`${a.albumDate}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })} · {a.count} {s.gallery.photos}</p>
+            <p class="label">{formatDate(new Date(`${a.albumDate}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })} · {a.count} {s.gallery.photos} <AutoNote lang={lang} values={[a.title]} variant="tag" /></p>
           </li>
         ))}
       </ul>

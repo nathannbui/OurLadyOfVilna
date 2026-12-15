@@ -9,6 +9,7 @@ import {
 import { checkTitle, pinConflict } from '../../../../lib/domain/content';
 import { intParam, str } from '../../../../lib/forms';
 import { redirect, shownStatus, adminDate } from '../../../../lib/admin';
+import { autoTranslate } from '../../../../lib/translate';
 
 const id = intParam(Astro.params.id);
 const item0 = id ? await getAnnouncement(id) : null;
@@ -26,9 +27,10 @@ if (Astro.request.method === 'POST') {
     const { input, errors: e } = readAnnouncement(f);
     errors = e;
     if (!errors.length) {
-      await updateAnnouncement(id, input);
+      const tr = await autoTranslate({ title: input.title, body: input.body }, { title: item0.title, body: item0.body }, ['body']); // D-24
+      await updateAnnouncement(id, { ...input, ...tr.values });
       await audit(me, 'update', 'announcement', id);
-      return redirect(self, 'saved');
+      return redirect(self, tr.failed ? 'savedUntranslated' : 'saved');
     }
     item = { ...item, ...input };
   } else if (intent === 'publish') {

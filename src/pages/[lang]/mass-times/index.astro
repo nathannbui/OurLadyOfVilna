@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import PageSpread from '../../../components/PageSpread.astro';
+import AutoNote from '../../../components/AutoNote.astro';
 import Verified from '../../../components/Verified.astro';
 import MassTimetable from '../../../components/MassTimetable.astro';
 import Text from '../../../components/Text.astro';
@@ -28,6 +29,7 @@ const weekday = massSchedule.masses.filter((m) => m.weekday >= 1 && m.weekday <=
         {changes.map((a) => (
           <article>
             <h3><a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></h3>
+            <AutoNote lang={lang} values={[a.title, a.body]} />
             <Text lang={lang} value={a.body} rich label={false} />
           </article>
         ))}
