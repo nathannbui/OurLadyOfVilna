@@ -1,0 +1,33 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listAnnouncements, listEvents, listAlbums, listLivestreams, listBulletins, listAudit } from '../../lib/db';
+import { shownStatus, adminDate } from '../../lib/admin';
+const [ann, ev, albums, ls, bul, log] = await Promise.all([listAnnouncements(), listEvents(), listAlbums(), listLivestreams(), listBulletins(), listAudit(5)]);
+const now = new Date();
+const live = ann.filter((a) => shownStatus(a, now) === 'published').length;
+const upcoming = ev.filter((e) => e.status === 'published' && (e.endsAt ?? e.startsAt) > now).length;
+const modules = [
+  { href: '/admin/announcements/', title: 'Announcements', text: `${live} on the website · ${ann.filter((a) => a.status === 'draft').length} drafts`, cta: '/admin/announcements/new/', ctaText: 'New announcement' },
+  { href: '/admin/events/', title: 'Events', text: `${upcoming} upcoming · ${ev.filter((e) => e.status === 'draft').length} drafts`, cta: '/admin/events/new/', ctaText: 'New event' },
+  { href: '/admin/bulletins/', title: 'Bulletins', text: bul[0] ? `Latest: ${bul[0].date}` : 'None yet', cta: '/admin/bulletins/', ctaText: 'Upload this week’s bulletin' },
+  { href: '/admin/albums/', title: 'Photo albums', text: `${albums.filter((a) => a.status === 'published').length} published · ${albums.filter((a) => a.status === 'draft').length} drafts`, cta: '/admin/albums/new/', ctaText: 'New album' },
+  { href: '/admin/livestream/', title: 'Livestream', text: ls.filter((l) => l.active).length ? `${ls.filter((l) => l.active).length} link(s) shown` : 'No link set', cta: '/admin/livestream/', ctaText: 'Edit links' },
+];
+---
+<Admin title="Dashboard">
+  <div class="module-grid">
+    {modules.map((m) => (
+      <section class="card">
+        <h2><a href={m.href}>{m.title}</a></h2>
+        <p class="muted">{m.text}</p>
+        <p><a class="button button--small" href={m.cta}>{m.ctaText}</a></p>
+      </section>
+    ))}
+  </div>
+  <section class="recent">
+    <h2>Recent activity</h2>
+    {log.length ? <ul>{log.map((l) => <li>{adminDate(new Date(l.at))}: {l.actorName} · {l.action.replace('_', ' ')} {l.itemType} {l.itemId ? `#${l.itemId}` : ''}</li>)}</ul> : <p class="muted">Nothing yet.</p>}
+    <p><a href="/admin/activity/">Full activity log</a></p>
+  </section>
+</Admin>
+<style>.recent { margin-top: var(--space-7); } .card > :last-child { margin-bottom: 0; }</style>

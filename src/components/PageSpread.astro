@@ -1,0 +1,57 @@
+---
+/**
+ * The inner-page template from the design ("page-body"): a trail back to Home (and the section),
+ * a large title, a content column and a tall photograph on the right (below the copy on phones).
+ */
+import Icon from './Icon.astro';
+import { t, href, type Lang } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+  title: string;
+  titleLang?: string | undefined;
+  section?: { label: string; path: string[] } | undefined;
+  photo?: { src: string; alt: string } | undefined;
+}
+const { lang, title, titleLang, section, photo } = Astro.props;
+const s = t(lang);
+---
+<div class="spread container">
+  <nav class="trail" aria-label="Breadcrumb">
+    <a class="arrow-link arrow-link--back" href={href(lang)}><Icon name="prev" size={18} />{s.home}</a>
+    {section && <><span aria-hidden="true" class="trail__sep">/</span><a class="trail__section" href={href(lang, ...section.path)}>{section.label}</a></>}
+  </nav>
+  <div class:list={['spread__body', { 'spread__body--photo': !!photo }]}>
+    <div class="spread__copy">
+      <h1 lang={titleLang}>{title}</h1>
+      <slot />
+    </div>
+    {photo && (
+      <figure class="spread__photo">
+        <img src={photo.src} alt={photo.alt} width="992" height="1240" loading="eager" decoding="async" />
+      </figure>
+    )}
+  </div>
+</div>
+<style>
+  .spread { padding-block: 49px var(--space-9); }
+  .trail { display: flex; align-items: center; gap: 10px; margin-bottom: 46px; font-size: var(--text-xs); }
+  .trail .arrow-link { font-weight: 400; font-size: var(--text-xs); color: var(--umber); }
+  .trail__sep { color: var(--rule); }
+  .trail__section { color: var(--umber); text-decoration: none; min-height: var(--tap); display: inline-flex; align-items: center; }
+  .trail__section:hover { text-decoration: underline; color: var(--burgundy); }
+  .spread__body { display: grid; gap: var(--space-7); }
+  @media (min-width: 700px) {
+    .spread__body--photo { grid-template-columns: minmax(0, 1fr) minmax(0, 282px); gap: 48px; }
+  }
+  @media (min-width: 1100px) {
+    .spread__body--photo { grid-template-columns: minmax(0, 606px) minmax(0, 496px); justify-content: space-between; }
+  }
+  .spread__copy { min-width: 0; }
+  .spread__copy > :global(h1) { margin-bottom: 28px; }
+  .spread__copy :global(h2) { font-size: clamp(1.75rem, 2.65vw, 2.385rem); letter-spacing: -0.027em; line-height: 1.18; margin-top: var(--space-6); }
+  .spread__copy :global(h2:first-child) { margin-top: 0; }
+  .spread__copy :global(.intro) { margin-bottom: var(--space-6); }
+  .spread__photo { margin: 0; }
+  .spread__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  @media (max-width: 699px) { .spread__photo { order: 2; } .spread__photo img { aspect-ratio: 347 / 294; } }
+</style>

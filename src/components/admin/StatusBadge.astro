@@ -1,0 +1,6 @@
+---
+import { STATUS_LABEL, type Shown } from '../../lib/admin';
+interface Props { status: Shown }
+const { status } = Astro.props;
+---
+<span class={`status status--${status}`}>{STATUS_LABEL[status]}</span>

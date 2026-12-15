@@ -1,0 +1,27 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # BR-01: a production build must not render unverified content.
+      - name: Production build hides unverified content
+        run: |
+          if grep -rl --include=*.html -e "has not been verified by the parish yet" -e "\[Street" -e "\[Pastor" .cloudflare/output/v1/workers/default/assets; then
+            echo "Unverified content leaked into the production build"; exit 1
+          fi

@@ -1,0 +1,30 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
+
+export default defineConfig({
+  site: 'https://ourladyofvilna.org', // placeholder until D-19 (domain) is decided
+  output: 'server',
+  trailingSlash: 'ignore',
+  session: false,
+  adapter: cloudflare({
+    // Photos are resized in the browser before upload (FR-71), so no paid image transforms are needed.
+    imageService: 'passthrough',
+  }),
+  security: {
+    checkOrigin: true,
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: blob:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+    },
+  },
+  build: { inlineStylesheets: 'never' },
+  devToolbar: { enabled: false },
+});

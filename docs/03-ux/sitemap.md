@@ -1,5 +1,9 @@
 # Sitemap and navigation
 
+> **Superseded in code by the Sacred Heritage design (D-22, proposed).** The site now uses `/en|vi/our-parish/`,
+> `/mass-times/`, `/parish-life/…`, `/prayer-cards/` and `/contact/`. See [docs/04-design](../04-design/README.md). Keep
+> this page for the card sort, then update it to match whatever the research confirms.
+
 Checkpoint 3 · Draft v0.1, 2026-12-13 · Carried over from the master plan; **to be revised after the card sort**
 
 Seven main sections, about the most an older visitor can scan in a phone menu. Mass times also sit on the

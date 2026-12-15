@@ -1,0 +1,35 @@
+{
+  "name": "our-lady-of-vilna",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "astro check",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "db:migrate": "cf d1 migrations apply $D1_DATABASE_ID",
+    "deploy": "astro build && cf deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@typescript-eslint/parser": "^8.76.0",
+    "axe-core": "^4.14.1",
+    "cf": "^1.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

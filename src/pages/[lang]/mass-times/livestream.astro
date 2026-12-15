@@ -1,0 +1,46 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageSpread from '../../../components/PageSpread.astro';
+import Text from '../../../components/Text.astro';
+import Icon from '../../../components/Icon.astro';
+import { langParam, notFound } from '../../../lib/page';
+import { t, type Lang } from '../../../lib/i18n';
+import { listLivestreams } from '../../../lib/db';
+import { contact, visible } from '../../../content/parish';
+const maybe = langParam(Astro.params);
+if (!maybe) return notFound();
+const lang: Lang = maybe;
+const s = t(lang);
+const streams = await listLivestreams(true);
+const fallback = visible(contact) ? contact.facebookUrl : null;
+---
+<Base lang={lang} title={s.livestream.title}>
+  <PageSpread lang={lang} title={s.livestream.title} section={{ label: s.nav.massTimes, path: ['mass-times'] }}>
+    <p class="intro">{s.livestream.intro}</p>
+    {/* FR-51 and US-12: always a direct link; no embedded player is needed for this to work. */}
+    {streams.length ? (
+      <ul class="rows streams">
+        {streams.map((ls) => (
+          <li>
+            <a href={ls.url} rel="noopener noreferrer" target="_blank">
+              <span>
+                {(ls.label.en || ls.label.vi) ? <Text lang={lang} value={ls.label} /> : s.livestream.watch}
+                {(ls.scheduleNote.en || ls.scheduleNote.vi) && <span class="streams__note"><Text lang={lang} value={ls.scheduleNote} /></span>}
+                <span class="visually-hidden"> ({s.livestream.opensFacebook})</span>
+              </span>
+              <Icon name="external" size={24} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <>
+        <p class="notice">{s.livestream.none}</p>
+        {fallback && <a class="button" href={fallback} rel="noopener noreferrer" target="_blank">{s.livestream.watch}</a>}
+      </>
+    )}
+  </PageSpread>
+</Base>
+<style>
+  .streams__note { display: block; font: 400 var(--text-sm)/1.6 var(--font-body); letter-spacing: 0; color: var(--umber); margin-top: 4px; }
+</style>

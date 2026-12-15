@@ -1,0 +1,25 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PageSpread from '../../../../components/PageSpread.astro';
+import EventCard from '../../../../components/EventCard.astro';
+import { langParam, notFound } from '../../../../lib/page';
+import { t, type Lang } from '../../../../lib/i18n';
+import { publicEvents } from '../../../../lib/db';
+const maybe = langParam(Astro.params);
+if (!maybe) return notFound();
+const lang: Lang = maybe;
+const s = t(lang);
+const { upcoming, past } = await publicEvents();
+---
+<Base lang={lang} title={s.news.upcoming}>
+  <PageSpread lang={lang} title={s.news.upcoming} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
+    {upcoming.length ? <ul class="items">{upcoming.map((e) => <li><EventCard lang={lang} event={e} headingLevel="h2" /></li>)}</ul> : <p class="muted">{s.news.noEvents}</p>}
+    {past.length > 0 && (
+      <section aria-labelledby="past-h" class="past">
+        <h2 id="past-h">{s.news.past}</h2>
+        <ul class="items">{past.map((e) => <li><EventCard lang={lang} event={e} /></li>)}</ul>
+      </section>
+    )}
+  </PageSpread>
+</Base>
+<style>.past { margin-top: 56px; }</style>

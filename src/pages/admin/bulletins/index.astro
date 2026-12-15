@@ -1,0 +1,77 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { listBulletins, getBulletinByDate, getBulletin, upsertBulletin, deleteBulletin, audit } from '../../../lib/db';
+import { bulletinUpload } from '../../../lib/domain/rules';
+import { storeUpload, deleteObject } from '../../../lib/storage';
+import { checked, file, intParam, isoDate, str } from '../../../lib/forms';
+import { redirect } from '../../../lib/admin';
+import { parishDateKey } from '../../../lib/domain/time';
+const me = Astro.locals.staff!.id;
+let errors: string[] = [];
+let needsReplace: string | null = null;
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const intent = str(f, 'intent');
+  if (intent === 'upload') {
+    const date = isoDate(f, 'date');
+    const pdf = file(f, 'pdf');
+    if (!date) errors.push('Choose the bulletin date.');
+    if (!pdf) errors.push('Choose the PDF file.');
+    if (date && pdf) {
+      const existing = await getBulletinByDate(date);
+      // BR-33: replacing needs an explicit confirmation.
+      if (bulletinUpload(existing ? [existing.date] : [], date) === 'confirm-replace' && !checked(f, 'replace')) {
+        needsReplace = date;
+        errors.push(`A bulletin for ${date} already exists. Tick “Replace the existing bulletin” and choose the file again.`);
+      } else {
+        const stored = await storeUpload(pdf, 'pdf', 'bulletins');
+        if (!stored.ok) errors.push(stored.message);
+        else {
+          const { id, replacedKey } = await upsertBulletin(date, stored.key, stored.size);
+          await deleteObject(replacedKey);
+          await audit(me, 'upload', 'bulletin', id);
+          return redirect('/admin/bulletins/', replacedKey ? 'replaced' : 'uploaded');
+        }
+      }
+    }
+  } else if (intent === 'delete' && str(f, 'confirm') === 'yes') {
+    const b = await getBulletin(intParam(str(f, 'id')) ?? 0);
+    if (b) { await deleteBulletin(b.id); await deleteObject(b.fileKey); await audit(me, 'delete', 'bulletin', b.id); return redirect('/admin/bulletins/', 'deleted'); }
+  }
+}
+const items = await listBulletins();
+const confirmId = intParam(Astro.url.searchParams.get('delete'));
+const confirmItem = items.find((b) => b.id === confirmId);
+// Default to the coming Sunday, the usual bulletin date.
+const today = new Date();
+const sunday = new Date(today.getTime() + ((7 - new Date(`${parishDateKey(today)}T12:00:00Z`).getUTCDay()) % 7) * 86400000);
+---
+<Admin title="Bulletins" errors={errors}>
+  {confirmItem && (
+    <div class="confirm" role="alertdialog" aria-labelledby="del-h">
+      <h2 id="del-h">Delete the bulletin for {confirmItem.date}?</h2><p>It will be removed from the website and cannot be recovered.</p>
+      <div class="actions"><form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={confirmItem.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form><a href="/admin/bulletins/">No, keep it</a></div>
+    </div>
+  )}
+  <form method="post" enctype="multipart/form-data" class="form card">
+    <h2>Upload a bulletin</h2>
+    <input type="hidden" name="intent" value="upload" />
+    <div class="two-col">
+      <div class="field"><label for="date">Bulletin date</label><input id="date" name="date" type="date" required value={needsReplace ?? parishDateKey(sunday)} /></div>
+      <div class="field"><label for="pdf">PDF file</label><input id="pdf" name="pdf" type="file" accept="application/pdf" required /><span class="hint">PDF only, up to 20 MB. It becomes the homepage’s “This week’s bulletin” if it is the newest date.</span></div>
+    </div>
+    {needsReplace && <label class="check"><input type="checkbox" name="replace" /> Replace the existing bulletin for {needsReplace}</label>}
+    <div class="actions"><button class="button" type="submit">Upload</button></div>
+  </form>
+  <h2>All bulletins</h2>
+  {items.length ? (
+    <table class="table">
+      <thead><tr><th>Date</th><th>Size</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>{items.map((b, i) => (
+        <tr><td><a href={`/admin/media/${b.fileKey}`}>{b.date}</a>{i === 0 && <span class="badge"> Latest</span>}</td><td>{(b.sizeBytes / 1024 / 1024).toFixed(1)} MB</td>
+          <td><a class="button button--danger button--small" href={`/admin/bulletins/?delete=${b.id}`}>Delete…</a></td></tr>
+      ))}</tbody>
+    </table>
+  ) : <p>No bulletins yet.</p>}
+</Admin>
+<style>.card { margin-bottom: var(--space-6); }</style>

@@ -1,0 +1,55 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import BilingualFields from '../../../components/admin/BilingualFields.astro';
+import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit } from '../../../lib/db';
+import { bilingual, checked, httpsUrl, intParam, str } from '../../../lib/forms';
+import { redirect } from '../../../lib/admin';
+const me = Astro.locals.staff!.id;
+let errors: string[] = [];
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const intent = str(f, 'intent');
+  const id = intParam(str(f, 'id'));
+  if (intent === 'save') {
+    const url = httpsUrl(str(f, 'url'));
+    if (!url) errors.push('Enter the full livestream address, starting with https://');
+    else {
+      const input = { label: bilingual(f, 'label'), url, scheduleNote: bilingual(f, 'note'), active: checked(f, 'active') };
+      if (id && (await getLivestream(id))) { await updateLivestream(id, input); await audit(me, 'update', 'livestream', id); }
+      else { const nid = await createLivestream(input); await audit(me, 'create', 'livestream', nid); }
+      return redirect('/admin/livestream/', 'saved');
+    }
+  } else if (intent === 'delete' && id && str(f, 'confirm') === 'yes') {
+    await deleteLivestream(id); await audit(me, 'delete', 'livestream', id); return redirect('/admin/livestream/', 'deleted');
+  }
+}
+const items = await listLivestreams();
+const confirmId = intParam(Astro.url.searchParams.get('delete'));
+---
+<Admin title="Livestream links" errors={errors}>
+  <p>The public Livestream page always shows a direct “Watch on Facebook” button for each link that is turned on (FR-51).</p>
+  {items.map((ls) => (<>
+    {confirmId === ls.id && (
+      <div class="confirm" role="alertdialog" aria-labelledby={`del${ls.id}`}><h2 id={`del${ls.id}`}>Delete this link?</h2><p>{ls.url}</p>
+        <div class="actions"><form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={ls.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form><a href="/admin/livestream/">No, keep it</a></div></div>
+    )}
+    <form method="post" class="form card">
+      <input type="hidden" name="intent" value="save" /><input type="hidden" name="id" value={ls.id} />
+      <div class="field"><label for={`url${ls.id}`}>Facebook livestream or page address</label><input id={`url${ls.id}`} name="url" type="url" required value={ls.url} /></div>
+      <BilingualFields name="label" label="Label (optional)" value={ls.label} />
+      <BilingualFields name="note" label="When it streams (optional)" value={ls.scheduleNote} hint="For example: Sundays at 9:00 AM." />
+      <label class="check"><input type="checkbox" name="active" checked={ls.active} /> Show on the website</label>
+      <div class="actions"><button class="button" type="submit">Save</button><a class="button button--danger button--small" href={`/admin/livestream/?delete=${ls.id}`}>Delete…</a></div>
+    </form>
+  </>))}
+  <form method="post" class="form card">
+    <h2>Add a link</h2>
+    <input type="hidden" name="intent" value="save" />
+    <div class="field"><label for="url-new">Facebook livestream or page address</label><input id="url-new" name="url" type="url" required placeholder="https://www.facebook.com/…" /></div>
+    <BilingualFields name="label" label="Label (optional)" />
+    <BilingualFields name="note" label="When it streams (optional)" />
+    <label class="check"><input type="checkbox" name="active" checked /> Show on the website</label>
+    <div class="actions"><button class="button" type="submit">Add link</button></div>
+  </form>
+</Admin>
+<style>.card { margin-bottom: var(--space-5); }</style>

@@ -1,0 +1,170 @@
+---
+import Admin from '../../../../layouts/Admin.astro';
+import AlbumForm from '../../../../components/admin/AlbumForm.astro';
+import StatusBadge from '../../../../components/admin/StatusBadge.astro';
+import { readAlbum } from '../../../../lib/admin-albums';
+import {
+  getAlbum, albumPhotos, updateAlbum, setAlbumStatus, setAlbumCover, deleteAlbum, deletePhoto, getPhoto, updatePhotoAlt, audit,
+} from '../../../../lib/db';
+import { albumPublishProblems } from '../../../../lib/domain/rules';
+import { deleteObject } from '../../../../lib/storage';
+import { bilingual, intParam, str } from '../../../../lib/forms';
+import { redirect } from '../../../../lib/admin';
+
+const id = intParam(Astro.params.id);
+const album0 = id ? await getAlbum(id) : null;
+if (!id || !album0) return new Response('Not found', { status: 404 });
+let album = album0;
+const me = Astro.locals.staff!.id;
+const self = `/admin/albums/${id}/`;
+let errors: string[] = [];
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const intent = str(f, 'intent');
+  if (intent === 'save') {
+    const r = readAlbum(f);
+    errors = r.errors;
+    if (!errors.length) {
+      await updateAlbum(id, r.input); await audit(me, 'update', 'album', id);
+      // Changing consent answers on a published album re-checks the rules; unpublish if they now fail.
+      if (album.status === 'published' && albumPublishProblems({ ...r.input, photos: (await albumPhotos(id)).map((p) => ({ altEn: p.alt.en, altVi: p.alt.vi })) }).length) {
+        await setAlbumStatus(id, 'draft'); await audit(me, 'unpublish', 'album', id);
+      }
+      return redirect(self, 'saved');
+    }
+    album = { ...album, ...r.input };
+  } else if (intent === 'alt') {
+    // Saves every photo's description in one go.
+    for (const p of await albumPhotos(id)) {
+      await updatePhotoAlt(p.id, id, bilingual(f, `alt_${p.id}`));
+    }
+    const cover = intParam(str(f, 'cover'));
+    await setAlbumCover(id, cover);
+    await audit(me, 'update', 'album', id);
+    return redirect(self, 'saved');
+  } else if (intent === 'publish') {
+    const photos = await albumPhotos(id);
+    errors = albumPublishProblems({ showsMinors: album.showsMinors, consentConfirmed: album.consentConfirmed, photos: photos.map((p) => ({ altEn: p.alt.en, altVi: p.alt.vi })) });
+    if (!errors.length) { await setAlbumStatus(id, 'published'); await audit(me, 'publish', 'album', id); return redirect(self, 'published'); }
+  } else if (intent === 'unpublish') {
+    await setAlbumStatus(id, 'draft'); await audit(me, 'unpublish', 'album', id); return redirect(self, 'unpublished');
+  } else if (intent === 'delete-photo' && str(f, 'confirm') === 'yes') {
+    const pid = intParam(str(f, 'photo'));
+    const p = pid ? await getPhoto(pid) : null;
+    if (p && p.albumId === id) {
+      await deletePhoto(p.id); await deleteObject(p.fullKey); await deleteObject(p.thumbKey); await audit(me, 'delete', 'photo', p.id);
+      return redirect(self, 'deleted');
+    }
+  } else if (intent === 'delete' && str(f, 'confirm') === 'yes') {
+    const photos = await albumPhotos(id);
+    await deleteAlbum(id);
+    for (const p of photos) { await deleteObject(p.fullKey); await deleteObject(p.thumbKey); }
+    await audit(me, 'delete', 'album', id);
+    return redirect('/admin/albums/', 'deleted');
+  }
+}
+const photos = await albumPhotos(id);
+const confirm = Astro.url.searchParams.get('confirm');
+const confirmPhoto = intParam(Astro.url.searchParams.get('photo'));
+---
+<Admin title={album.title.en ?? album.title.vi ?? 'Album'} errors={errors}>
+  <p><StatusBadge status={album.status} /> <span class="muted">{photos.length} photos</span></p>
+
+  {confirm === 'delete' && (
+    <div class="confirm" role="alertdialog" aria-labelledby="del-h">
+      <h2 id="del-h">Delete this whole album?</h2><p>All {photos.length} photos will be deleted and cannot be recovered.</p>
+      <div class="actions"><form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete the album</button></form><a href={self}>No, keep it</a></div>
+    </div>
+  )}
+  {confirm === 'photo' && confirmPhoto && (
+    <div class="confirm" role="alertdialog" aria-labelledby="delp-h">
+      <h2 id="delp-h">Delete this photo?</h2>
+      {(() => { const p = photos.find((x) => x.id === confirmPhoto); return p ? <img src={`/admin/media/${p.thumbKey}`} alt="" width="200" /> : null; })()}
+      <div class="actions"><form method="post"><input type="hidden" name="intent" value="delete-photo" /><input type="hidden" name="photo" value={confirmPhoto} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form><a href={self}>No, keep it</a></div>
+    </div>
+  )}
+
+  <div class="actions toolbar">
+    {album.status === 'draft'
+      ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit">Publish album</button></form>
+      : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
+    {album.status === 'published' && <a class="button button--secondary" href={`/en/parish-life/gallery/${album.slug}/`}>View on website</a>}
+    <a class="button button--danger button--small" href={`${self}?confirm=delete`}>Delete album…</a>
+  </div>
+
+  <section class="card upload" aria-labelledby="up-h">
+    <h2 id="up-h">Add photos</h2>
+    <p class="hint">Photos are resized on this device before uploading, and location data is removed. JPEG, PNG or WebP, up to 10 MB each.</p>
+    <div class="field"><label for="photos">Choose photos</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple data-album={id} /></div>
+    <p id="photos-status" aria-live="polite"></p>
+    <noscript><p class="flash flash--error">Adding photos needs JavaScript to resize them first.</p></noscript>
+  </section>
+
+  {photos.length > 0 && (
+    <form method="post" class="form photos-form">
+      <input type="hidden" name="intent" value="alt" />
+      <h2>Photo descriptions</h2>
+      <p class="hint">Every photo needs a short description before the album can be published (BR-34). Describe the scene; never name children.</p>
+      {photos.map((p, n) => (
+        <fieldset class="photo-row">
+          <legend>Photo {n + 1}</legend>
+          <img src={`/admin/media/${p.thumbKey}`} alt="" width="160" />
+          <div>
+            <div class="two-col">
+              <div class="field"><label for={`alt_${p.id}_en`}>Description (English)</label><input id={`alt_${p.id}_en`} name={`alt_${p.id}_en`} type="text" lang="en" value={p.alt.en ?? ''} maxlength="300" /></div>
+              <div class="field"><label for={`alt_${p.id}_vi`}>Description (Vietnamese)</label><input id={`alt_${p.id}_vi`} name={`alt_${p.id}_vi`} type="text" lang="vi" value={p.alt.vi ?? ''} maxlength="300" /></div>
+            </div>
+            <div class="actions">
+              <label class="check"><input type="radio" name="cover" value={p.id} checked={album.coverPhotoId === p.id || (!album.coverPhotoId && n === 0)} /> Album cover</label>
+              <a class="button button--danger button--small" href={`${self}?confirm=photo&photo=${p.id}`}>Delete photo…</a>
+            </div>
+          </div>
+        </fieldset>
+      ))}
+      <div class="actions"><button class="button" type="submit">Save descriptions</button></div>
+    </form>
+  )}
+
+  <h2 class="details-h">Album details</h2>
+  <AlbumForm item={album} submit="Save album details" />
+</Admin>
+<script>
+  import { resizeImage, FULL_MAX, THUMB_MAX } from '../../../../scripts/resize';
+  const input = document.querySelector<HTMLInputElement>('input[data-album]');
+  const status = document.getElementById('photos-status')!;
+  input?.addEventListener('change', async () => {
+    const files = [...(input.files ?? [])];
+    if (!files.length) return;
+    input.disabled = true;
+    let done = 0;
+    const failed: string[] = [];
+    for (const file of files) {
+      status.textContent = `Uploading ${done + 1} of ${files.length}…`;
+      try {
+        const full = await resizeImage(file, FULL_MAX);
+        const thumb = await resizeImage(file, THUMB_MAX, 0.8);
+        const body = new FormData();
+        body.append('full', full.blob);
+        body.append('thumb', thumb.blob);
+        body.append('width', String(full.width));
+        body.append('height', String(full.height));
+        const res = await fetch(`/admin/albums/${input.dataset.album}/photos/`, { method: 'POST', body });
+        if (!res.ok) throw new Error(await res.text());
+        done++;
+      } catch (e) {
+        failed.push(`${file.name}: ${e instanceof Error ? e.message : 'failed'}`);
+      }
+    }
+    status.textContent = `${done} uploaded.${failed.length ? ` ${failed.length} failed: ${failed.join('; ')}` : ''} Reloading…`;
+    setTimeout(() => location.reload(), failed.length ? 4000 : 600);
+  });
+</script>
+<style>
+  .toolbar, .upload { margin-bottom: var(--space-6); }
+  .photos-form { margin-bottom: var(--space-7); }
+  .photo-row { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+  @media (min-width: 44rem) { .photo-row { grid-template-columns: 160px 1fr; } }
+  .photo-row img { border-radius: var(--radius); }
+  .details-h { margin-top: var(--space-6); }
+</style>

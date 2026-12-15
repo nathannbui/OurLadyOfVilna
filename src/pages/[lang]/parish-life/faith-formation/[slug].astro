@@ -1,0 +1,31 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PageSpread from '../../../../components/PageSpread.astro';
+import Verified from '../../../../components/Verified.astro';
+import Icon from '../../../../components/Icon.astro';
+import { LANGS, t, type Lang } from '../../../../lib/i18n';
+import { sacraments, visible, links } from '../../../../content/parish';
+import { pagePhoto } from '../../../../lib/photos';
+export const prerender = true;
+// FR-21: an unverified sacrament page is not built at all on the live site.
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => sacraments.filter(visible).map((x) => ({ params: { lang, slug: x.slug }, props: { x } })));
+}
+const { x } = Astro.props as { x: (typeof sacraments)[number] };
+const lang = Astro.params.lang as Lang;
+const s = t(lang);
+---
+<Base lang={lang} title={x.title[lang]} description={x.intro[lang]}>
+  <PageSpread lang={lang} title={x.title[lang]} section={{ label: s.sub.faithFormation, path: ['parish-life', 'faith-formation'] }} photo={pagePhoto('entrance', lang)}>
+    <p class="intro">{x.intro[lang]}</p>
+    <Verified lang={lang} block={x} showDate>
+      <h2>{s.sacraments.requirements}</h2>
+      <ul>{x.requirements[lang].map((r) => <li>{r}</li>)}</ul>
+      <h2>{s.sacraments.steps}</h2>
+      <ol>{x.steps[lang].map((r) => <li>{r}</li>)}</ol>
+      <h2>{s.sacraments.contact}</h2>
+      <p>{x.contact[lang]}</p>
+    </Verified>
+    <a class="arrow-link" href={links.parishDirectory} rel="noopener noreferrer">{s.life.findOffice}<Icon name="arrow" /></a>
+  </PageSpread>
+</Base>

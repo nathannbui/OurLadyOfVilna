@@ -1,0 +1,74 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageSpread from '../../../components/PageSpread.astro';
+import Verified from '../../../components/Verified.astro';
+import MassTimetable from '../../../components/MassTimetable.astro';
+import Text from '../../../components/Text.astro';
+import Icon from '../../../components/Icon.astro';
+import { langParam, notFound } from '../../../lib/page';
+import { t, href, formatClock, type Lang } from '../../../lib/i18n';
+import { publicAnnouncements, listLivestreams } from '../../../lib/db';
+import { massSchedule, confessionSchedule, massIntentions, contact, visible, mapsUrl } from '../../../content/parish';
+import { pagePhoto } from '../../../lib/photos';
+const maybe = langParam(Astro.params);
+if (!maybe) return notFound();
+const lang: Lang = maybe;
+const s = t(lang);
+// FR-14: active schedule-change notices sit beside the schedule until they expire.
+const [announcements, streams] = await Promise.all([publicAnnouncements(), listLivestreams(true)]);
+const changes = announcements.filter((a) => a.kind === 'schedule_change');
+const weekend = massSchedule.masses.filter((m) => m.weekday === 6 || m.weekday === 0);
+const weekday = massSchedule.masses.filter((m) => m.weekday >= 1 && m.weekday <= 5);
+---
+<Base lang={lang} title={s.massTimes.title} description={s.massTimes.note}>
+  <PageSpread lang={lang} title={s.massTimes.title} photo={pagePhoto('entrance', lang)}>
+    {changes.length > 0 && (
+      <aside class="changes" aria-labelledby="changes-h">
+        <h2 id="changes-h" class="label">{s.band.changes}</h2>
+        {changes.map((a) => (
+          <article>
+            <h3><a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></h3>
+            <Text lang={lang} value={a.body} rich label={false} />
+          </article>
+        ))}
+      </aside>
+    )}
+    <h2>{s.massTimes.weekend}</h2>
+    <Verified lang={lang} block={massSchedule} showDate>
+      <MassTimetable lang={lang} masses={weekend} days={[6, 0]} />
+      {weekday.length > 0 && <><h2>{s.massTimes.weekday}</h2><MassTimetable lang={lang} masses={weekday} /></>}
+    </Verified>
+    {visible(contact) && (
+      <div class="visit">
+        <address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
+        <a class="arrow-link" href={mapsUrl()} rel="noopener noreferrer"><Icon name="pin" />{s.welcome.directions}</a>
+      </div>
+    )}
+    {visible(confessionSchedule) && confessionSchedule.slots.length > 0 && (
+      <>
+        <h2>{s.massTimes.confession}</h2>
+        <Verified lang={lang} block={confessionSchedule} showDate quiet>
+          <ul class="plain">{confessionSchedule.slots.map((c) => <li><strong>{s.days[c.weekday]}</strong>: {formatClock(c.start, lang)}–{formatClock(c.end, lang)}</li>)}</ul>
+          {confessionSchedule.note && <p>{confessionSchedule.note[lang]}</p>}
+        </Verified>
+      </>
+    )}
+    <p class="note">{s.massTimes.note}</p>
+    {visible(massIntentions) && <p class="note"><strong>{s.massTimes.intentions}.</strong> {massIntentions.text[lang]}</p>}
+    <p class="links">
+      <a class="arrow-link" href={href(lang, 'contact')}>{s.nav.contact}<Icon name="arrow" /></a>
+      <a class="arrow-link" href={href(lang, 'mass-times', 'livestream')}>{streams.length ? s.news.watchOnline : s.sub.livestream}<Icon name="arrow" /></a>
+    </p>
+  </PageSpread>
+</Base>
+<style>
+  .visit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 18px 0 28px; padding-block: 22px; border-block: 1px solid var(--rule); }
+  .visit address { font-style: normal; font-size: 1rem; line-height: 1.65; }
+  .note { color: var(--umber); font-size: var(--text-sm); line-height: 1.8; max-width: 40em; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .plain { list-style: none; padding: 0; }
+  .changes { margin-bottom: 32px; padding: 20px 24px; background: var(--color-warning-bg); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); }
+  .changes h2 { color: var(--color-warning-text); margin-top: 0; font-size: 0.75rem; }
+  .changes h3 { font-size: 1.4rem; margin-bottom: 6px; }
+  .changes article + article { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e3d2a4; }
+</style>

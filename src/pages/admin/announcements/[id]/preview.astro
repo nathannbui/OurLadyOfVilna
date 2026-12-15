@@ -1,0 +1,23 @@
+---
+/** US-25 / FR-104: a draft rendered in the public layout, visible only behind the dashboard. */
+import Base from '../../../../layouts/Base.astro';
+import PageSpread from '../../../../components/PageSpread.astro';
+import Text from '../../../../components/Text.astro';
+import { getAnnouncement, announcementDate } from '../../../../lib/db';
+import { intParam } from '../../../../lib/forms';
+import { localize } from '../../../../lib/domain/content';
+import { t, formatDate } from '../../../../lib/i18n';
+const id = intParam(Astro.params.id);
+const item = id ? await getAnnouncement(id) : null;
+if (!item) return new Response('Not found', { status: 404 });
+const lang = Astro.url.searchParams.get('lang') === 'vi' ? 'vi' : 'en';
+const s = t(lang);
+---
+<Base lang={lang} title={localize(item.title, lang).text} alternate={false}>
+  <div class="container"><p class="preview-bar"><strong>Preview.</strong> {item.status === 'draft' ? 'This draft is not on the public website.' : 'This is how it looks on the website.'} <a href={`/admin/announcements/${item.id}/`}>Back to editing</a></p></div>
+  <PageSpread lang={lang} title={localize(item.title, lang).text} section={{ label: s.news.back, path: ['parish-life', 'news'] }}>
+    <p class="item__meta">{item.kind === 'schedule_change' && <span class="badge badge--warn">{s.news.scheduleChange}</span>}{s.news.posted} {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}</p>
+    <div class="narrow"><Text lang={lang} value={item.body} rich /></div>
+  </PageSpread>
+</Base>
+<style>.preview-bar { background: var(--color-warning-bg); padding: var(--space-3) var(--space-4); border-radius: var(--radius); margin: var(--space-5) 0 0; } .narrow { max-width: 44rem; }</style>

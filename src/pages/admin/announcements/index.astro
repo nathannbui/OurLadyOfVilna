@@ -1,0 +1,25 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { listAnnouncements, announcementDate } from '../../../lib/db';
+import { shownStatus, adminDate } from '../../../lib/admin';
+const items = await listAnnouncements();
+---
+<Admin title="Announcements">
+  <p><a class="button" href="/admin/announcements/new/">New announcement</a></p>
+  {items.length ? (
+    <table class="table">
+      <thead><tr><th>Title</th><th>Status</th><th>Date</th><th>Homepage</th></tr></thead>
+      <tbody>
+        {items.map((a) => (
+          <tr>
+            <td><a href={`/admin/announcements/${a.id}/`}>{a.title.en ?? a.title.vi}</a>{a.title.en && a.title.vi && <><br /><span class="muted" lang="vi">{a.title.vi}</span></>}{a.kind === 'schedule_change' && <><br /><span class="badge badge--warn">Schedule change</span></>}</td>
+            <td><StatusBadge status={shownStatus(a)} /></td>
+            <td>{adminDate(announcementDate(a))}{a.expiresAt && <><br /><span class="muted">until {adminDate(a.expiresAt)}</span></>}</td>
+            <td>{a.pinnedAt ? 'Pinned' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : <p>No announcements yet.</p>}
+</Admin>

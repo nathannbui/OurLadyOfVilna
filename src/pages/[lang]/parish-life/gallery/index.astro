@@ -1,0 +1,38 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PageSpread from '../../../../components/PageSpread.astro';
+import Text from '../../../../components/Text.astro';
+import { langParam, notFound } from '../../../../lib/page';
+import { t, href, formatDate, type Lang } from '../../../../lib/i18n';
+import { listAlbums } from '../../../../lib/db';
+import { localize } from '../../../../lib/domain/content';
+const maybe = langParam(Astro.params);
+if (!maybe) return notFound();
+const lang: Lang = maybe;
+const s = t(lang);
+const albums = await listAlbums(true);
+---
+<Base lang={lang} title={s.gallery.title}>
+  <PageSpread lang={lang} title={s.gallery.title} section={{ label: s.nav.parishLife, path: ['parish-life'] }}>
+    {albums.length ? (
+      <ul class="albums">
+        {albums.map((a) => (
+          <li>
+            <a href={href(lang, 'parish-life', 'gallery', a.slug)}>
+              {a.cover && <img src={`/media/${a.cover.thumbKey}`} alt={localize(a.cover.alt, lang).text} width={a.cover.width} height={a.cover.height} loading="lazy" />}
+              <Text lang={lang} value={a.title} as="h2" class="albums__title" />
+            </a>
+            <p class="label">{formatDate(new Date(`${a.albumDate}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })} · {a.count} {s.gallery.photos}</p>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="muted">{s.gallery.none}</p>}
+  </PageSpread>
+</Base>
+<style>
+  .albums { list-style: none; padding: 0; display: grid; gap: 40px 32px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .albums a { display: block; text-decoration: none; }
+  .albums img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; margin-bottom: 14px; }
+  .albums :global(.albums__title) { font-size: 1.6rem; margin-bottom: 4px; }
+  .albums a:hover :global(.albums__title) { text-decoration: underline; text-decoration-thickness: 1px; }
+</style>

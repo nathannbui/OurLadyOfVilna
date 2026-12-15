@@ -1,0 +1,19 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import AlbumForm from '../../../components/admin/AlbumForm.astro';
+import { readAlbum } from '../../../lib/admin-albums';
+import { createAlbum, audit, type AlbumInput } from '../../../lib/db';
+import { redirect } from '../../../lib/admin';
+let errors: string[] = [];
+let item: AlbumInput | null = null;
+if (Astro.request.method === 'POST') {
+  const r = readAlbum(await Astro.request.formData());
+  errors = r.errors; item = r.input;
+  if (!errors.length) {
+    const id = await createAlbum(r.input);
+    await audit(Astro.locals.staff!.id, 'create', 'album', id);
+    return redirect(`/admin/albums/${id}/`, 'created');
+  }
+}
+---
+<Admin title="New album" errors={errors}><AlbumForm item={item} submit="Create album, then add photos" /></Admin>

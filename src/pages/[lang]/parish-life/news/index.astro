@@ -1,0 +1,35 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PageSpread from '../../../../components/PageSpread.astro';
+import AnnouncementCard from '../../../../components/AnnouncementCard.astro';
+import EventCard from '../../../../components/EventCard.astro';
+import Icon from '../../../../components/Icon.astro';
+import { langParam, notFound } from '../../../../lib/page';
+import { t, href, type Lang } from '../../../../lib/i18n';
+import { publicAnnouncements, publicEvents } from '../../../../lib/db';
+const maybe = langParam(Astro.params);
+if (!maybe) return notFound();
+const lang: Lang = maybe;
+const s = t(lang);
+const [items, events] = await Promise.all([publicAnnouncements(), publicEvents()]);
+---
+<Base lang={lang} title={s.news.title}>
+  <PageSpread lang={lang} title={s.news.title} section={{ label: s.nav.parishLife, path: ['parish-life'] }}>
+    <div class="news">
+      <section aria-labelledby="ann-h">
+        <h2 id="ann-h">{s.news.announcements}</h2>
+        {items.length ? <ul class="items">{items.map((a) => <li><AnnouncementCard lang={lang} item={a} /></li>)}</ul> : <p class="muted">{s.news.none}</p>}
+      </section>
+      <section aria-labelledby="ev-h">
+        <h2 id="ev-h">{s.news.upcoming}</h2>
+        {events.upcoming.length ? <ul class="items">{events.upcoming.map((e) => <li><EventCard lang={lang} event={e} /></li>)}</ul> : <p class="muted">{s.news.noEvents}</p>}
+        <p><a class="arrow-link" href={href(lang, 'parish-life', 'events')}>{s.news.past}<Icon name="arrow" /></a></p>
+        <p><a class="arrow-link" href={href(lang, 'parish-life', 'bulletin')}>{s.sub.bulletin}<Icon name="arrow" /></a></p>
+      </section>
+    </div>
+  </PageSpread>
+</Base>
+<style>
+  .news { display: grid; gap: 48px; }
+  @media (min-width: 900px) { .news { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 72px; } }
+</style>

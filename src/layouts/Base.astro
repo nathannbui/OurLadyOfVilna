@@ -1,0 +1,300 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { t, href, switchPath, otherLang, type Lang } from '../lib/i18n';
+import { contact, visible, mapsUrl, links, photoCredits } from '../content/parish';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string | undefined;
+  alternate?: boolean;
+}
+const { lang, title, description, alternate = true } = Astro.props;
+const s = t(lang);
+const other = otherLang(lang);
+const path = Astro.url.pathname;
+const site = Astro.site ?? new URL(Astro.url.origin);
+const fullTitle = title === s.parishName ? `${s.parishName} · ${s.parishNameAlt}` : `${title} · ${s.parishName}`;
+const showContact = visible(contact);
+
+// Design IA (Figma "Parish home • Menus"). News, events and photos are R1 features added under Parish life.
+const ourParish = [
+  { href: href(lang, 'our-parish', 'history'), label: s.sub.history },
+  { href: href(lang, 'our-parish', 'mission'), label: s.sub.mission },
+];
+const parishLife = [
+  { href: href(lang, 'parish-life', 'bulletin'), label: s.sub.bulletin },
+  { href: href(lang, 'parish-life', 'faith-formation'), label: s.sub.faithFormation },
+  { href: href(lang, 'parish-life', 'parish-groups'), label: s.sub.parishGroups },
+  { href: href(lang, 'parish-life', 'news'), label: s.sub.newsEvents },
+  { href: href(lang, 'parish-life', 'gallery'), label: s.sub.gallery },
+];
+const inSection = (seg: string) => path.startsWith(href(lang, seg));
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fcf9f1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={new URL(path, site).href} />
+    {alternate && <link rel="alternate" hreflang={lang} href={new URL(path, site).href} />}
+    {alternate && <link rel="alternate" hreflang={other} href={new URL(switchPath(path, other), site).href} />}
+    {alternate && <link rel="alternate" hreflang="x-default" href={new URL(switchPath(path, 'vi'), site).href} />}
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:image" content={new URL('/images/hero-etching.webp', site).href} />
+    <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">{s.skip}</a>
+
+    <header class="masthead">
+      <div class="container masthead__bar">
+        <a class="identity" href={href(lang)}>
+          <Icon name="facade" size={44} class="identity__mark" />
+          <span class="identity__text">
+            <span class="identity__name">{s.brandName}</span>
+            <span class="identity__sub">{s.brandSub}</span>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label={s.menu}>
+          <ul>
+            <li>
+              <details class="menu" data-menu>
+                <summary aria-current={inSection('our-parish') ? 'true' : undefined}>{s.nav.ourParish}<Icon name="down" size={14} /></summary>
+                <div class="menu__panel">
+                  <p class="menu__title"><a href={href(lang, 'our-parish')}>{s.nav.ourParish}</a></p>
+                  <ul>{ourParish.map((l) => <li><a href={l.href}>{l.label}<Icon name="arrow" size={18} /></a></li>)}</ul>
+                </div>
+              </details>
+            </li>
+            <li><a href={href(lang, 'mass-times')} aria-current={inSection('mass-times') ? 'page' : undefined}>{s.nav.massTimes}</a></li>
+            <li>
+              <details class="menu" data-menu>
+                <summary aria-current={inSection('parish-life') ? 'true' : undefined}>{s.nav.parishLife}<Icon name="down" size={14} /></summary>
+                <div class="menu__panel">
+                  <p class="menu__title"><a href={href(lang, 'parish-life')}>{s.nav.parishLife}</a></p>
+                  <ul>{parishLife.map((l) => <li><a href={l.href}>{l.label}<Icon name="arrow" size={18} /></a></li>)}</ul>
+                </div>
+              </details>
+            </li>
+            <li><a href={href(lang, 'prayer-cards')} aria-current={inSection('prayer-cards') ? 'page' : undefined}>{s.nav.prayerCards}</a></li>
+            <li><a href={href(lang, 'contact')} aria-current={inSection('contact') ? 'page' : undefined}>{s.nav.contact}</a></li>
+          </ul>
+        </nav>
+
+        <div class="masthead__tools">
+          <a class="lang-switch" href={switchPath(path, other)} hreflang={other} lang={other} data-lang-switch={other}>
+            <Icon name="globe" size={20} />
+            <span>{s.switchTo}</span>
+            <span class="visually-hidden" lang={lang}> ({s.switchLabel})</span>
+          </a>
+          <details class="mobile-menu" data-menu>
+            <summary aria-label={s.menu}><Icon name="menu" size={26} /></summary>
+            <div class="mobile-menu__panel">
+              <p class="menu__title">{s.menu}</p>
+              <ul>
+                <li><a href={href(lang, 'our-parish')}>{s.nav.ourParish}<Icon name="arrow" size={18} /></a></li>
+                <li><a href={href(lang, 'mass-times')}>{s.nav.massTimes}<Icon name="arrow" size={18} /></a></li>
+                <li><a href={href(lang, 'parish-life')}>{s.nav.parishLife}<Icon name="arrow" size={18} /></a></li>
+                <li><a href={href(lang, 'prayer-cards')}>{s.nav.prayerCards}<Icon name="arrow" size={18} /></a></li>
+                <li><a href={href(lang, 'contact')}>{s.nav.contact}<Icon name="arrow" size={18} /></a></li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__grid">
+          <div class="site-footer__brand">
+            <a class="identity identity--on-dark" href={href(lang)}>
+              <Icon name="facade" size={44} class="identity__mark" />
+              <span class="identity__text">
+                <span class="identity__name">{s.brandName}</span>
+                <span class="identity__sub">{s.brandSub}</span>
+              </span>
+            </a>
+            <p><a href={links.diocese} rel="noopener noreferrer">{s.footer.diocese}</a></p>
+          </div>
+          {showContact && (
+            <div>
+              <p class="label label--on-dark">{s.footer.visit}</p>
+              <address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
+              <a class="arrow-link" href={mapsUrl()} rel="noopener noreferrer">{s.welcome.directions}<Icon name="arrow" /></a>
+            </div>
+          )}
+          <div>
+            <p class="label label--on-dark">{s.footer.contact}</p>
+            <ul class="site-footer__links">
+              <li><a class="arrow-link" href={links.parishDirectory} rel="noopener noreferrer">{s.footer.directory}<Icon name="arrow" /></a></li>
+              <li><a href={href(lang, 'mass-times')}>{s.nav.massTimes}</a></li>
+              <li><a href={href(lang, 'our-parish', 'mission')}>{s.sub.mission}</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__credits">
+          <p>© Our Lady of Vilna Parish</p>
+          <button type="button" class="link-button" popovertarget="photo-credits">{s.footer.credits}</button>
+          <a class="arrow-link site-footer__top" href="#top">{s.footer.top}<Icon name="up" size={17} /></a>
+          <p class="site-footer__privacy">{s.footer.privacy}</p>
+        </div>
+      </div>
+    </footer>
+
+    <div id="photo-credits" class="dialog" popover role="dialog" aria-labelledby="photo-credits-title">
+      <div class="dialog__head">
+        <h2 id="photo-credits-title">{s.credits.title}</h2>
+        <button type="button" class="dialog__close" popovertarget="photo-credits" popovertargetaction="hide" aria-label={s.closeMenu}><Icon name="close" size={22} /></button>
+      </div>
+      <p class="dialog__by">{s.credits.author}</p>
+      <p>{s.credits.text}</p>
+      <ul class="dialog__links">
+        <li><a href={photoCredits.licenseUrl} rel="noopener noreferrer license">{s.credits.license} <Icon name="external" size={14} /></a></li>
+        <li><a href={photoCredits.street} rel="noopener noreferrer">{s.credits.street} <Icon name="external" size={14} /></a></li>
+        <li><a href={photoCredits.entrance} rel="noopener noreferrer">{s.credits.entrance} <Icon name="external" size={14} /></a></li>
+        <li><a href={photoCredits.garden} rel="noopener noreferrer">{s.credits.garden} <Icon name="external" size={14} /></a></li>
+        <li><a href={photoCredits.fan} rel="noopener noreferrer">{s.credits.fan} <Icon name="external" size={14} /></a></li>
+      </ul>
+    </div>
+
+    <script>
+      // FR-03: remember the chosen language on this device (a functional cookie, no tracking).
+      const lang = document.documentElement.lang;
+      if (lang === 'en' || lang === 'vi') document.cookie = `lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`;
+
+      // Menus are <details>: they work without JavaScript. This adds one-open-at-a-time, Escape and outside click.
+      const menus = [...document.querySelectorAll<HTMLDetailsElement>('details[data-menu]')];
+      menus.forEach((m) => m.addEventListener('toggle', () => { if (m.open) menus.forEach((o) => { if (o !== m) o.open = false; }); }));
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const open = menus.find((m) => m.open);
+        if (open) { open.open = false; open.querySelector('summary')?.focus(); }
+      });
+      document.addEventListener('click', (e) => {
+        menus.forEach((m) => { if (m.open && !m.contains(e.target as Node)) m.open = false; });
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .masthead { background: var(--page); border-bottom: 1px solid var(--masthead-rule); position: relative; z-index: 10; }
+  .masthead__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); min-height: 70px; }
+  @media (min-width: 700px) { .masthead__bar { min-height: 78px; } }
+  @media (min-width: 1100px) { .masthead__bar { min-height: 85px; } }
+
+  .identity { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--burgundy); min-height: var(--tap); }
+  .identity:hover { color: var(--burgundy); text-decoration: none; }
+  .identity :global(.identity__mark) { width: 34px; height: auto; flex: none; }
+  .identity__text { display: flex; flex-direction: column; }
+  .identity__name { font: 500 1.25rem/1.04 var(--font-serif); letter-spacing: -0.035em; }
+  .identity__sub { font: 600 0.5625rem/1.25 var(--font-body); letter-spacing: 0.32em; text-transform: uppercase; color: var(--bronze); margin-top: 6px; }
+  @media (min-width: 700px) { .identity__name { font-size: 1.375rem; } }
+  @media (min-width: 1100px) { .identity :global(.identity__mark) { width: 44px; } .identity__name { font-size: 1.665rem; } .identity__sub { font-size: 0.625rem; } }
+  .identity--on-dark, .identity--on-dark:hover { color: var(--on-dark); }
+  .identity--on-dark .identity__sub { color: #edd396; }
+
+  .primary-nav { display: none; }
+  @media (min-width: 1100px) { .primary-nav { display: block; } }
+  .primary-nav > ul { display: flex; align-items: center; gap: 35px; list-style: none; margin: 0; padding: 0; }
+  .primary-nav > ul > li > a, .primary-nav summary {
+    display: inline-flex; align-items: center; gap: 5px; min-height: var(--tap);
+    font: 400 0.95rem/1.65 var(--font-body); color: var(--walnut); text-decoration: none; cursor: pointer;
+  }
+  .primary-nav > ul > li > a:hover, .primary-nav summary:hover { color: var(--burgundy); }
+  .primary-nav [aria-current] { color: var(--burgundy); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.45em; }
+
+  .menu { position: relative; }
+  .menu summary, .mobile-menu summary { list-style: none; }
+  .menu summary::-webkit-details-marker, .mobile-menu summary::-webkit-details-marker { display: none; }
+  .menu summary :global(svg) { transition: transform 160ms ease; }
+  .menu[open] summary :global(svg) { transform: rotate(180deg); }
+  .menu__panel, .mobile-menu__panel {
+    position: absolute; top: calc(100% + 12px); left: -24px; width: 352px; padding: 20px 24px 12px;
+    background: var(--vellum); border: 1px solid var(--rule); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  }
+  .menu__title { font: 400 1.6rem/1.2 var(--font-serif); letter-spacing: -0.035em; color: var(--burgundy); margin: 0 0 8px; }
+  .menu__title a { color: inherit; text-decoration: none; }
+  .menu__title a:hover { text-decoration: underline; }
+  .menu__panel ul, .mobile-menu__panel ul { list-style: none; margin: 0; padding: 0; }
+  .menu__panel li + li, .mobile-menu__panel li + li { border-top: 1px solid var(--rule); }
+  .menu__panel li a, .mobile-menu__panel li a {
+    display: flex; align-items: center; justify-content: space-between; min-height: 52px;
+    font: 400 1rem/1.5 var(--font-body); color: var(--walnut); text-decoration: none;
+  }
+  .menu__panel li a:hover, .mobile-menu__panel li a:hover { color: var(--burgundy); }
+  .menu__panel li a :global(svg), .mobile-menu__panel li a :global(svg) { color: var(--burgundy); transition: transform 160ms ease; }
+  .menu__panel li a:hover :global(svg), .mobile-menu__panel li a:hover :global(svg) { transform: translateX(3px); }
+
+  .masthead__tools { display: flex; align-items: center; gap: 8px; }
+  .lang-switch {
+    display: inline-flex; align-items: center; gap: 9px; min-height: var(--tap);
+    font: 500 0.95rem/1 var(--font-body); color: var(--burgundy); text-decoration: none;
+  }
+  .lang-switch:hover { text-decoration: underline; color: var(--wine); }
+  @media (min-width: 1100px) { .lang-switch { border-left: 1px solid var(--rule); padding-left: 33px; } }
+
+  .mobile-menu { position: relative; }
+  @media (min-width: 1100px) { .mobile-menu { display: none; } }
+  .mobile-menu summary { display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--burgundy); cursor: pointer; border-radius: var(--radius); }
+  .mobile-menu[open] summary { background: var(--ivory); }
+  .mobile-menu__panel { left: auto; right: 0; width: min(352px, calc(100vw - 2 * var(--gutter))); }
+
+  main { display: block; }
+  main:focus { outline: none; }
+
+  .site-footer { background: var(--footer); color: var(--on-dark); font-size: var(--text-sm); }
+  .site-footer a { color: var(--on-dark); }
+  .site-footer__grid { display: grid; gap: var(--space-6); padding-block: 62px 40px; }
+  @media (min-width: 700px) { .site-footer__grid { grid-template-columns: 1.6fr 1fr 1fr; } }
+  .site-footer__brand p { margin-top: 10px; }
+  .site-footer__brand p a { text-decoration: none; }
+  .site-footer__brand p a:hover { text-decoration: underline; }
+  .site-footer address { font-style: normal; font-size: 1rem; line-height: 1.65; margin-bottom: 4px; }
+  .site-footer .arrow-link { color: var(--on-dark); }
+  .site-footer__links { list-style: none; margin: 0; padding: 0; }
+  .site-footer__links a:not(.arrow-link) { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
+  .site-footer__links a:not(.arrow-link):hover { text-decoration: underline; }
+  .site-footer__credits {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; padding-block: 16px 24px;
+    border-top: 1px solid var(--on-dark-rule); color: var(--on-dark-muted); font-size: 0.8125rem;
+  }
+  .site-footer__credits p { margin: 0; }
+  .site-footer__privacy { flex-basis: 100%; opacity: 0.85; }
+  .site-footer__credits .site-footer__top { margin-left: auto; color: var(--on-dark-muted); font-size: 0.8125rem; font-weight: 400; }
+  .link-button {
+    background: none; border: 0; padding: 0; min-height: 40px; cursor: pointer;
+    font: inherit; color: var(--on-dark-muted); text-decoration: underline; text-underline-offset: 0.2em;
+  }
+  .link-button:hover { color: var(--on-dark); }
+
+  .dialog {
+    width: min(416px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto;
+    margin: auto; padding: 24px 28px; border: 1px solid var(--rule); border-radius: var(--radius-lg);
+    background: var(--vellum); color: var(--walnut); box-shadow: 0 24px 60px rgb(56 44 37 / 0.25); font-size: var(--text-sm);
+  }
+  .dialog::backdrop { background: rgb(56 44 37 / 0.35); }
+  .dialog__head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+  .dialog h2 { font-size: 1.8rem; margin: 0 0 8px; }
+  .dialog__close { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: -8px -12px 0 0; background: none; border: 0; color: var(--burgundy); cursor: pointer; border-radius: var(--radius); }
+  .dialog__close:hover { background: var(--ivory); }
+  .dialog__by { font-weight: 500; color: var(--bronze); }
+  .dialog__links { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+  .dialog__links li { border-bottom: 1px solid var(--rule); }
+  .dialog__links a { display: flex; align-items: center; justify-content: space-between; min-height: 46px; text-decoration: none; }
+  .dialog__links a:hover { text-decoration: underline; }
+</style>
