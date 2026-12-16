@@ -20,7 +20,6 @@ export default function HistoryPage({ lang, children, centennial }: Props) {
   const photos = [
     { src: 'church-sterling-street', alt: s.history.photoAlt },
     { src: 'parish-nave', alt: lang === 'vi' ? 'Ánh sáng qua các cửa kính màu hai bên lối đi dẫn đến bàn thờ' : 'Stained glass windows light the center aisle leading to the altar' },
-    { src: 'parish-mass', alt: lang === 'vi' ? 'Cộng đoàn tham dự Thánh lễ' : 'The congregation gathered for Mass' },
   ];
   return (
     <>
@@ -67,8 +66,8 @@ export default function HistoryPage({ lang, children, centennial }: Props) {
                   <p className={styles.years}>1925 – 2025</p>
                   <h2 id="centennial-title">{lang === 'vi' ? 'Mừng 100 năm Giáo Xứ Đức Mẹ Vilna' : 'Celebrating 100 years of Our Lady of Vilna'}</h2>
                   <p className="reading">{lang === 'vi'
-                    ? 'Tháng 10 năm 2025, giáo xứ mừng kỷ niệm 100 năm thành lập bằng Thánh lễ tạ ơn, rồi tiếp tục với ca múa trên sân khấu và múa lân bên ngoài nhà thờ.'
-                    : 'In October 2025, the parish marked its hundredth year with a Mass of thanksgiving, then celebrated with songs and dances on stage and lion dancers outside the church.'}</p>
+                    ? 'Tháng 10 năm 2025, Đức Giám mục Robert J. McManus cử hành Thánh lễ tạ ơn mừng 100 năm thành lập giáo xứ cùng cộng đoàn Việt Nam và con cháu của những người Litva sáng lập. Ngày lễ tiếp tục với ca múa trên sân khấu và múa lân bên ngoài nhà thờ.'
+                    : 'In October 2025, Bishop Robert J. McManus celebrated a Mass of thanksgiving for the parish’s hundredth year with the Vietnamese community and the descendants of its Lithuanian founders. The celebration continued with songs and dances on stage and lion dancers outside the church.'}</p>
                   {centennial}
                 </article>
               )}
