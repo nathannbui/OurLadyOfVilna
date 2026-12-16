@@ -6,7 +6,6 @@
  */
 import { Fragment, type ReactNode } from 'react';
 import Icon from '../components/ui/Icon';
-import Ornament from '../components/ui/Ornament';
 import ArchFrame from '../components/ui/ArchFrame';
 import HomeNews from './HomeNews';
 import MassBoard from '../components/ui/MassBoard';
@@ -41,7 +40,6 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
       <section className={styles.welcome}>
         <div className={cx('container', styles.welcomeGrid)}>
           <div className={styles.welcomeCopy}>
-            <Ornament />
             <h1 className={styles.welcomeName}>{lang === 'en' ? <>Our Lady of Vilna <br className={styles.mobile} />Parish</> : <>Giáo Xứ <br className={styles.mobile} />Đức Mẹ Vilna</>}</h1>
             <p className={styles.welcomeAlt} lang={otherLang(lang)}>{s.parishNameAlt}</p>
             <p className={styles.welcomeIntro}>
@@ -89,7 +87,6 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
       {visible(mission) && (
         <section className={styles.pledge} aria-labelledby="pledge-h">
           <div className={cx('container', styles.pledgeInner)}>
-            <Ornament align="center" />
             <h2 id="pledge-h" className="visually-hidden">{s.mission.title}</h2>
             <figure>
               <blockquote lang={lang}><p>{mission[lang][1]}</p></blockquote>
@@ -109,7 +106,6 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
             </figure>
           </div>
           <div>
-            <Ornament />
             <h2 id="life-h">{s.life.title}</h2>
             <div className={styles.lifeItem}>
               <h3><a href={href(lang, 'parish-life', 'faith-formation')}>{s.life.faithTitle}</a></h3>
@@ -135,7 +131,6 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
           <img className={styles.storyBg} src="/images/church-sterling-street.webp" alt="" width={1114} height={899} loading="lazy" decoding="async" />
           <div className={cx('container', styles.storyInner)}>
             <div>
-              <Ornament tone="dark" />
               <h2 id="story-h">{s.history.title.split('\n').map((line, i) => <Fragment key={line}>{i > 0 && <br />}{line}</Fragment>)}</h2>
               {!history.verified && <p className={styles.storyPreview}>{s.unverifiedBanner}</p>}
               <p className={styles.storyText}>{history.text[lang]}</p>
