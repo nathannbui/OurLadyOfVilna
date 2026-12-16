@@ -73,9 +73,8 @@ const en = {
     illustration: 'An illustration of Our Lady of Vilna on Sterling Street',
   },
   band: {
-    title: 'Mass this weekend', details: 'Weekday Mass, confession and holy days', next: 'Next Mass', changes: 'Schedule change',
+    title: 'Mass schedule', details: 'Mass & confession details', next: 'Next Mass', changes: 'Schedule change',
     saturdayVigil: 'Saturday vigil', comingSoon: 'Mass times are being confirmed with the parish.',
-    nextLine: (day: string, time: string, language: string) => `The next Mass is ${day} at ${time}, in ${language}.`,
   },
   news: {
     label: 'This week', title: 'News & events', thisWeek: 'This week at the parish',
@@ -189,9 +188,8 @@ const vi: Dict = {
     illustration: 'Tranh minh họa nhà thờ Đức Mẹ Vilna trên đường Sterling',
   },
   band: {
-    title: 'Thánh lễ cuối tuần này', details: 'Lễ ngày thường, giải tội và lễ trọng', next: 'Thánh lễ kế tiếp', changes: 'Thay đổi giờ lễ',
+    title: 'Lịch Thánh lễ', details: 'Chi tiết giờ lễ và giải tội', next: 'Thánh lễ kế tiếp', changes: 'Thay đổi giờ lễ',
     saturdayVigil: 'Lễ vọng thứ Bảy', comingSoon: 'Giờ lễ đang được giáo xứ xác nhận.',
-    nextLine: (day: string, time: string, language: string) => `Thánh lễ kế tiếp vào ${day} lúc ${time}, bằng ${language.charAt(0).toLowerCase()}${language.slice(1)}.`,
   },
   news: {
     label: 'Tuần này', title: 'Tin tức & sinh hoạt', thisWeek: 'Tuần này tại giáo xứ',

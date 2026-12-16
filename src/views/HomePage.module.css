@@ -18,19 +18,26 @@
   .welcomeArt { margin-left: -40px; width: calc(100% + 40px + var(--gutter)); max-width: none; }
 }
 
-/* The Mass board, framed like a printed card on the burgundy band. */
-.band { background: var(--band); color: var(--on-dark); padding-block: 28px; }
-.bandFrame { display: grid; gap: 24px; padding: clamp(28px, 4vw, 52px) clamp(20px, 4vw, 56px); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); outline: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); outline-offset: 5px; }
-@media (min-width: 900px) { .bandFrame { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 56px; align-items: start; } }
-.band h2 { color: var(--on-dark); margin: 0 0 14px; font-size: clamp(2.125rem, 3.4vw, 3rem); }
-.bandNext { margin: 0; color: var(--on-dark-muted); font: italic 400 1.1875rem/1.5 var(--font-serif); max-width: 22em; }
-.bandPreview { margin: 16px 0 0; font-size: 0.875rem; color: var(--on-dark-label); max-width: 30em; }
-.bandPending { margin: 0; }
+/* Homepage schedule */
+.band {
+  padding-block: clamp(44px, 5vw, 76px);
+  background: var(--grain), radial-gradient(ellipse at top, var(--burgundy), var(--wine));
+  color: var(--on-dark);
+  text-align: center;
+}
+.band h2 { color: inherit; font-size: clamp(2.6rem, 4.6vw, 4rem); letter-spacing: -.035em; margin: 0; }
+.bandNext, .bandNext span, .bandMore { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.bandNext { margin: 14px 0 0; flex-wrap: wrap; gap: 8px 18px; font-size: 1rem; color: var(--on-dark-muted); }
+.bandNext span { color: var(--on-dark-label); font-weight: 500; }
 .band a { color: var(--on-dark-link); }
-.bandChanges { list-style: none; margin: 8px 0 0; padding: 14px 0 0; border-top: 1px solid var(--on-dark-rule); }
+.bandPreview, .bandChanges { margin: 16px auto; max-width: 44rem; padding: 0; list-style: none; }
 .bandChanges span { color: var(--on-dark-label); }
-.bandMore { margin: 12px 0 0; }
-.bandMore a { display: inline-flex; min-height: var(--tap); align-items: center; }
+.bandMore { min-height: var(--tap); width: fit-content; margin-inline: auto; font-size: 1rem; text-decoration: none; }
+.bandMore:hover { text-decoration: underline; text-underline-offset: 5px; }
+@media (max-width: 600px) {
+  .band { padding-block: 34px 26px; }
+  .bandNext { flex-direction: column; font-size: clamp(.85rem, 4vw, .96rem); text-wrap: balance; }
+}
 
 /* The pledge: one line of it, set large. */
 .pledge { background: var(--sand) var(--grain); padding-block: clamp(64px, 8vw, 104px); text-align: center; }

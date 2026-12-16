@@ -1,6 +1,6 @@
 /**
  * Homepage, after the Figma frames "EN / VI • Desktop 1440 • Tablet 834 • Mobile 390":
- * Welcome, Weekend Mass, News & events, The pledge, Parish life, Prayer cards, A century on Sterling Street (D-25).
+ * Welcome, Mass schedule, News & events, The pledge, Parish life, Prayer cards, A century on Sterling Street (D-25).
  * BR-20: next Mass, latest bulletin, up to 3 announcements (pinned first) and the next 3 events.
  * The prayer fan is an island, passed in from the Astro page as `fan`.
  */
@@ -11,7 +11,7 @@ import ArchFrame from '../components/ui/ArchFrame';
 import HomeNews from './HomeNews';
 import MassBoard from '../components/ui/MassBoard';
 import Text from '../components/ui/Text';
-import { t, href, formatClock, otherLang, type Lang } from '../lib/i18n';
+import { t, href, formatClock, formatDate, otherLang, type Lang } from '../lib/i18n';
 import type { Announcement, ParishEvent, Bulletin } from '../lib/db';
 import type { nextMass } from '../lib/domain/mass';
 import { massSchedule, history, mission, contact, visible, mapsUrl, links } from '../content/parish';
@@ -33,10 +33,6 @@ interface Props {
 export default function HomePage({ lang, scheduleChanges, featured, upcoming, bulletin, hasStreams, next, fan }: Props) {
   const s = t(lang);
   const showSchedule = visible(massSchedule);
-  const weekend = massSchedule.masses.filter((m) => m.weekday === 6 || m.weekday === 0);
-  const nextMassSentence = next
-    ? s.band.nextLine(s.days[new Date(`${next.date}T12:00:00Z`).getUTCDay()]!, formatClock(next.time, lang), s.lang[next.language])
-    : null;
   const entrance = pagePhoto('entrance', lang);
 
   return (
@@ -65,25 +61,25 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
 
       <section className={styles.band} aria-labelledby="band-h">
         <div className="container">
-          <div className={styles.bandFrame}>
-            <div>
-              <Ornament tone="dark" />
-              <h2 id="band-h">{s.band.title}</h2>
-              {nextMassSentence && <p className={styles.bandNext}>{nextMassSentence}</p>}
-              {showSchedule && !massSchedule.verified && <p className={styles.bandPreview}>{s.unverifiedBanner}</p>}
-            </div>
-            <div>
-              {showSchedule
-                ? <MassBoard lang={lang} masses={weekend} tone="dark" days={[6, 0]} />
-                : <p className={styles.bandPending}>{s.band.comingSoon} <a href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}</a></p>}
-              {scheduleChanges.length > 0 && (
-                <ul className={styles.bandChanges}>
-                  {scheduleChanges.map((a) => <li key={a.id}><span>{s.band.changes}:</span> <a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></li>)}
-                </ul>
-              )}
-              <p className={styles.bandMore}><a href={href(lang, 'mass-times')}>{s.band.details}</a></p>
-            </div>
-          </div>
+          <h2 id="band-h">{s.band.title}</h2>
+          {showSchedule && next && (
+            <p className={styles.bandNext}>
+              <span><Icon name="bell" size={22} />{s.band.next}</span>
+              <time dateTime={next.start.toISOString()}>
+                {formatDate(next.start, lang, { weekday: 'short', month: 'short', day: 'numeric' })} · {formatClock(next.time, lang)} · {s.lang[next.language]}
+              </time>
+            </p>
+          )}
+          {scheduleChanges.length > 0 && (
+            <ul className={styles.bandChanges}>
+              {scheduleChanges.map((a) => <li key={a.id}><span>{s.band.changes}:</span> <a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></li>)}
+            </ul>
+          )}
+          {showSchedule && !massSchedule.verified && <p className={styles.bandPreview}>{s.unverifiedBanner}</p>}
+          {showSchedule
+            ? <MassBoard lang={lang} masses={massSchedule.masses} holyDays={massSchedule.holyDays} tone="dark" />
+            : <p>{s.band.comingSoon} <a href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}</a></p>}
+          <a className={styles.bandMore} href={href(lang, 'mass-times')}>{s.band.details}<Icon name="arrow" size={22} /></a>
         </div>
       </section>
 
