@@ -1,4 +1,4 @@
-/* Masthead, footer and the photo-credits dialog: the site chrome rendered by SiteHeader and SiteFooter. */
+/* Masthead, footer and the photo-credits dialog: the site chrome rendered by SiteHeader, SiteFooter and OurParishPage. */
 .masthead { background: var(--page); border-bottom: 1px solid var(--masthead-rule); position: relative; z-index: 10; }
 .masthead__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); min-height: 72px; }
 @media (min-width: 1100px) { .masthead__bar { min-height: 88px; } }
@@ -59,7 +59,7 @@ main:focus { outline: none; }
 
 .site-footer { background: var(--footer); color: var(--on-dark); border-top: 3px double color-mix(in srgb, var(--gold) 60%, transparent); }
 .site-footer .site-footer__mark { width: 48px; height: auto; color: var(--on-dark-label); margin-bottom: 18px; }
-.site-footer a, .site-footer .link-button { color: var(--on-dark); }
+.site-footer a { color: var(--on-dark); }
 .site-footer__grid { display: grid; gap: 28px; padding-block: 56px 36px; }
 @media (min-width: 800px) { .site-footer__grid { grid-template-columns: 1.4fr 1fr 1fr; align-items: start; } }
 .site-footer__name { font: 400 1.75rem/1.1 var(--font-serif); letter-spacing: -0.015em; margin: 0; }
@@ -68,15 +68,16 @@ main:focus { outline: none; }
 .site-footer address { font-style: normal; line-height: 1.7; }
 .site-footer address a { display: inline-flex; min-height: var(--tap); align-items: center; }
 .site-footer__links { list-style: none; margin: 0; padding: 0; }
-.site-footer__links a, .site-footer__links .link-button { display: inline-flex; align-items: center; min-height: var(--tap); }
+.site-footer__links a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .site-footer__small { padding-block: 18px 28px; border-top: 1px solid var(--on-dark-rule); color: var(--on-dark-muted); font-size: 0.875rem; }
 .site-footer__small p { margin: 0; }
 .site-footer__small { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
 .site-footer .site-footer__staff { color: var(--on-dark-muted); display: inline-flex; align-items: center; min-height: var(--tap); }
 .site-footer .site-footer__staff:hover { color: var(--on-dark); }
 .link-button {
+  display: block; margin: 0 auto 24px; min-height: var(--tap); color: var(--umber); font-size: var(--text-sm);
   background: none; border: 0; padding: 0; cursor: pointer;
-  font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  font-family: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 
 .dialog {

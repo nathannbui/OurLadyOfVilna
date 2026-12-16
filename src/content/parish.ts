@@ -312,7 +312,7 @@ export const prayerCards: PrayerCard[] = [
 // Order matters: the design fans them Hope, Mercy, Peace (middle), Faith, Love.
 export const visiblePrayerCards = () => prayerCards.filter((c) => c.approved || SHOW_UNVERIFIED);
 
-/** CC BY-SA 4.0 attribution for the photographs (shown in the footer's "Photo credits"). */
+/** CC BY-SA 4.0 attribution for the photographs (shown on Our Parish under "Photo credits"). */
 export const photoCredits = {
   licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   street: 'https://commons.wikimedia.org/wiki/File:Our_Lady_of_Vilna_-_Worcester_01.jpg',

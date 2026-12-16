@@ -1,6 +1,7 @@
 import ParishHero from './ParishHero';
 import Icon from '../components/ui/Icon';
 import { t, href, type Lang } from '../lib/i18n';
+import { photoCredits } from '../content/parish';
 import styles from './OurParishPage.module.css';
 
 export default function OurParishPage({ lang }: { lang: Lang }) {
@@ -24,6 +25,22 @@ export default function OurParishPage({ lang }: { lang: Lang }) {
             <p>{section.text}</p>
           </a>
         ))}
+      </div>
+      <button type="button" className="link-button" popoverTarget="photo-credits">{s.footer.credits}</button>
+      <div id="photo-credits" className="dialog" popover="auto" role="dialog" aria-labelledby="photo-credits-title">
+        <div className="dialog__head">
+          <h2 id="photo-credits-title">{s.credits.title}</h2>
+          <button type="button" className="dialog__close" popoverTarget="photo-credits" popoverTargetAction="hide" aria-label={s.closeMenu}><Icon name="close" size={22} /></button>
+        </div>
+        <p className="dialog__by">{s.credits.author}</p>
+        <p>{s.credits.text}</p>
+        <ul className="dialog__links">
+          <li><a href={photoCredits.street} rel="noopener noreferrer">{s.credits.street}</a></li>
+          <li><a href={photoCredits.entrance} rel="noopener noreferrer">{s.credits.entrance}</a></li>
+          <li><a href={photoCredits.garden} rel="noopener noreferrer">{s.credits.garden}</a></li>
+          <li><a href={photoCredits.licenseUrl} rel="noopener noreferrer license">{s.credits.license}</a></li>
+          <li><a href={photoCredits.fan} rel="noopener noreferrer">{s.credits.fan}</a></li>
+        </ul>
       </div>
     </>
   );
