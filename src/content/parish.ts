@@ -94,7 +94,7 @@ export const massIntentions: Verified & { text: T } = {
  * articles) and Global True Lithuania, written in our own words. Sources are not shown on the page (Nathan, 2026-12-15).
  * `text` is the short version used on the homepage and Our parish; `chapters` is the full history page.
  * Timeline entries marked `key` also appear on the homepage. The 1997 pledge date comes from the pledge itself.
- * Vietnamese: priests' names are kept as the sources spell them; a native speaker should
+ * Vietnamese: names of priests and sisters are kept as the sources spell them; a native speaker should
  * add their Vietnamese diacritics when reviewing (docs/content/translation-review.md).
  */
 export const history: Verified & {
@@ -130,8 +130,8 @@ export const history: Verified & {
       title: { en: 'A home for the Vietnamese community', vi: 'Mái nhà của cộng đoàn Việt Nam' },
       body: [
         {
-          en: 'Worcester’s Vietnamese Catholic community began in 1977 with Father Anthony Dai, who had left Vietnam in 1975, and about four families. Father Dai first celebrated Mass in a home; the community then gathered at St. John’s Parish. In 1988, when Pope John Paul II canonized the 117 Vietnamese Martyrs, Father Dai led a pilgrimage to Rome.',
-          vi: 'Cộng đoàn Công giáo Việt Nam tại Worcester bắt đầu năm 1977 với Cha Anthony Dai, người rời Việt Nam năm 1975, và khoảng bốn gia đình. Ban đầu Cha Dai dâng Thánh lễ tại một tư gia; sau đó cộng đoàn sinh hoạt tại Giáo xứ Thánh Gioan. Năm 1988, khi Đức Giáo hoàng Gioan Phaolô II tôn phong 117 Thánh Tử Đạo Việt Nam, Cha Dai đã hướng dẫn một đoàn hành hương sang Rôma.',
+          en: 'Worcester’s Vietnamese Catholic community began in 1977 with Father Anthony Dai, who had left Vietnam in 1975, Venerini Sister Theresa Khen Doan and about four families. Father Dai first celebrated Mass in a home; the community then gathered at St. John’s Parish. In 1988, when Pope John Paul II canonized the 117 Vietnamese Martyrs, Father Dai and Sister Theresa led a pilgrimage to Rome.',
+          vi: 'Cộng đoàn Công giáo Việt Nam tại Worcester bắt đầu năm 1977 với Cha Anthony Dai, người rời Việt Nam năm 1975, Sơ Theresa Khen Doan dòng Venerini và khoảng bốn gia đình. Ban đầu Cha Dai dâng Thánh lễ tại một tư gia; sau đó cộng đoàn sinh hoạt tại Giáo xứ Thánh Gioan. Năm 1988, khi Đức Giáo hoàng Gioan Phaolô II tôn phong 117 Thánh Tử Đạo Việt Nam, Cha Dai và Sơ Theresa đã hướng dẫn một đoàn hành hương sang Rôma.',
         },
         {
           en: 'After Father Dai died in 1995, Father Phuong Van Nguyen served the community. By 2001 it had outgrown St. John’s, and with Bishop Daniel P. Reilly’s permission it moved to Our Lady of Vilna that December. The Lithuanian parishioners welcomed the newcomers. Father Nguyen served both congregations and became pastor when Father Volungis retired in 2002.',
