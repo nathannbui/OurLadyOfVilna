@@ -67,7 +67,7 @@ const en = {
   comingSoon: 'This information is being confirmed with the parish. Please check the parish directory in the meantime.',
   welcome: {
     place: 'Worcester, Massachusetts',
-    intro: 'Home of the Vietnamese Martyrs Catholic Community in Worcester. Mass is celebrated every weekend in Vietnamese and English.',
+    intro: 'Home of the Vietnamese Martyrs Catholic Community in Worcester.',
     viewMassTimes: 'Mass times',
     directions: 'Get directions',
     illustration: 'An illustration of Our Lady of Vilna on Sterling Street',
@@ -183,7 +183,7 @@ const vi: Dict = {
   comingSoon: 'Thông tin này đang được giáo xứ xác nhận. Trong lúc chờ, xin xem danh bạ giáo xứ.',
   welcome: {
     place: 'Worcester, Massachusetts',
-    intro: 'Mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester. Thánh lễ được cử hành mỗi cuối tuần bằng tiếng Việt và tiếng Anh.',
+    intro: 'Mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester.',
     viewMassTimes: 'Giờ lễ',
     directions: 'Chỉ đường',
     illustration: 'Tranh minh họa nhà thờ Đức Mẹ Vilna trên đường Sterling',
