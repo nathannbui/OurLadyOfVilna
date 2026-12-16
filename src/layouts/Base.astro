@@ -31,7 +31,9 @@ const fullTitle = title === s.parishName ? `${s.parishName} | ${s.parishNameAlt}
     <meta property="og:image" content={new URL('/images/hero-etching.webp', site).href} />
     <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
     <link rel="license" href="/photo-credits/" title={s.credits.title} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <slot name="head" />
   </head>
   <body id="top">
