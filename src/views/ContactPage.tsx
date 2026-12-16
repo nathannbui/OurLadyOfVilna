@@ -3,6 +3,7 @@ import PageHead from '../components/ui/PageHead';
 import Verified from '../components/ui/Verified';
 import { t, href, type Lang } from '../lib/i18n';
 import { contact, mapsUrl, links } from '../content/parish';
+import { pagePhoto } from '../lib/photos';
 import { cx } from '../lib/cx';
 import styles from './ContactPage.module.css';
 
@@ -11,7 +12,7 @@ export default function ContactPage({ lang }: { lang: Lang }) {
   const office = contact.verified && (contact.phone || contact.email || contact.officeHours);
   return (
     <>
-      <PageHead lang={lang} title={s.contact.title} lede={s.contact.lede} />
+      <PageHead lang={lang} title={s.contact.title} lede={s.contact.lede} photo={{ ...pagePhoto('altar', lang), position: '50% 50%' }} />
       <div className="container page-body">
         <figure className={cx('photo', styles.street)}>
           <img src="/images/church-sterling-street.webp" alt={s.history.photoAlt} width={1114} height={899} loading="eager" decoding="async" />
