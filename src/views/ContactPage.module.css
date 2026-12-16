@@ -1,4 +1,4 @@
-.street img { aspect-ratio: 5 / 2; object-position: 50% 45%; }
+.street img { aspect-ratio: 5 / 2; object-position: 50% 55%; }
 @media (max-width: 699px) { .street img { aspect-ratio: 4 / 3; } }
 .facts { display: grid; gap: 40px; margin-top: 48px; }
 @media (min-width: 900px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px; } }
