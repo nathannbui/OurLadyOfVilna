@@ -1,8 +1,8 @@
-/** The parish's history: three chapters, the church from the street, the dates, and where the history comes from. */
+/** The parish's history: three chapters, the church from the street, and the dates. */
 import PageHead from '../components/ui/PageHead';
 import Verified from '../components/ui/Verified';
 import Timeline from '../components/ui/Timeline';
-import { t, formatDate, type Lang } from '../lib/i18n';
+import { t, type Lang } from '../lib/i18n';
 import { history } from '../content/parish';
 import { cx } from '../lib/cx';
 import styles from './HistoryPage.module.css';
@@ -33,18 +33,6 @@ export default function HistoryPage({ lang }: { lang: Lang }) {
           <section className={styles.dates} aria-labelledby="dates-h">
             <h2 id="dates-h">{s.history.dates}</h2>
             <Timeline lang={lang} items={history.timeline} label={s.history.dates} />
-          </section>
-          <section className={styles.sources} aria-labelledby="sources-h">
-            <h2 id="sources-h">{s.history.sources}</h2>
-            <p className="small muted">{s.history.sourcesNote}</p>
-            <ul>
-              {history.sources.map((src) => (
-                <li key={src.url}>
-                  <a href={src.url} rel="noopener noreferrer" lang="en">{src.title}</a>
-                  <span className="small muted">{', '}{src.publisher}{src.date && `, ${formatDate(new Date(`${src.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' })}`}</span>
-                </li>
-              ))}
-            </ul>
           </section>
         </Verified>
       </div>
