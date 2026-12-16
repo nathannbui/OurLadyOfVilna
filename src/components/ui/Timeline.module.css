@@ -12,11 +12,11 @@
 .rail label:hover, .rail input:checked + span { color: var(--on-dark-label); }
 .milestone { display: contents; }
 .event { order: 1; grid-column: 1 / -1; display: grid; grid-template-columns: 30% auto 1fr; align-items: center; gap: 4%; padding: 32px 0; }
-.rail:has(.all :checked) .event { border-bottom: 1px solid var(--on-dark-rule); }
 .event time { text-align: right; color: var(--on-dark-label); font: 400 3rem/1 var(--font-serif); letter-spacing: -.04em; }
 .event svg { color: var(--on-dark-label); }
 .event p { margin: 0; max-width: 28em; font: 400 1.4rem/1.4 var(--font-serif); text-wrap: pretty; }
-@supports selector(:has(*)) {
+@media (width > 850px) {
+  .rail:has(.all :checked) .event { border-bottom: 1px solid var(--on-dark-rule); }
   .rail:has(.all input:not(:checked)) .event {
     padding: 0;
     min-height: 13rem; padding-top: 18px;
@@ -26,9 +26,27 @@
   .rail:has(.all input:not(:checked)) label:not(:has(:checked)) + .event { display: none; }
 }
 @media (max-width: 850px) {
-  .rail { grid-template-columns: repeat(5, 1fr); row-gap: 12px; }
-  .rail .all input + span { font-size: .8rem; }
-  .event { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 12px; }
-  .event svg { display: none; }
-  .rail:has(.all input:not(:checked)) .event { padding-block: 34px; min-height: 18rem; align-content: center; }
+  .rail { display: block; position: relative; max-width: 32rem; margin: 28px auto; }
+  .rail label, .event svg { display: none; }
+  .rail::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 12px;
+    width: 1px;
+    background: linear-gradient(transparent, var(--gold) 4% 94%, transparent);
+  }
+  .event { position: relative; grid-template-columns: 1fr; gap: 6px; padding: 18px 0 18px 44px; }
+  .event::before {
+    content: '';
+    position: absolute;
+    top: calc(18px + 1.25rem);
+    left: 8px;
+    width: 9px;
+    height: 9px;
+    background: var(--on-dark-label);
+    box-shadow: 0 0 0 4px var(--wine), 0 0 0 5px var(--gold);
+    transform: rotate(45deg);
+  }
+  .event time { text-align: left; }
+  .event p { font-size: 1.2rem; line-height: 1.5; }
 }
