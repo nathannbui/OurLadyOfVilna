@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from 'react';
 import ParishHero from './ParishHero';
 import Verified from '../components/ui/Verified';
 import Timeline from '../components/ui/Timeline';
-import Ornament from '../components/ui/Ornament';
 import { t, href, type Lang } from '../lib/i18n';
 import { history, visible } from '../content/parish';
 import styles from './HistoryPage.module.css';
@@ -73,7 +72,6 @@ export default function HistoryPage({ lang, children, centennial }: Props) {
               )}
             </Fragment>
           ))}
-          <Ornament align="center" />
         </div>
       </Verified>
     </>

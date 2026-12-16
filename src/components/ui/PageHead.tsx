@@ -3,7 +3,6 @@
  * and, when the page has one, a photograph in the church's lancet-window frame.
  */
 import type { ReactNode } from 'react';
-import Ornament from './Ornament';
 import ArchFrame, { type FocalPoint } from './ArchFrame';
 import { href, type Lang } from '../../lib/i18n';
 import { cx } from '../../lib/cx';
@@ -25,7 +24,7 @@ export default function PageHead({ lang, title, titleLang, lede, parent, photo, 
     <header className={cx(styles.head, photo && styles.withPhoto)}>
       <div className={cx('container', styles.grid)}>
         <div className={styles.copy}>
-          {parent ? <p className={styles.parent}><a href={href(lang, ...parent.path)}>{parent.label}</a></p> : <Ornament />}
+          {parent && <p className={styles.parent}><a href={href(lang, ...parent.path)}>{parent.label}</a></p>}
           <h1 lang={titleLang}>{title}</h1>
           {lede && <p className="lede">{lede}</p>}
           {children}

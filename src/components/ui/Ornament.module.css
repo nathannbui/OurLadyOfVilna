@@ -1,6 +1,0 @@
-.ornament { display: flex; align-items: center; gap: 14px; color: var(--gold); margin-bottom: 22px; }
-.dark { color: var(--on-dark-label); }
-.rule { height: 1px; width: 44px; background: currentColor; opacity: 0.7; }
-.start .rule:first-child { display: none; }
-.center { justify-content: center; }
-.center .rule { width: 72px; }
