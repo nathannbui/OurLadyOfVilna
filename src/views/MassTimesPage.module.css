@@ -1,0 +1,6 @@
+.change { margin-bottom: 40px; padding: 18px 22px; background: var(--color-warning-bg); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); }
+.change h2 { font-size: 1.5rem; margin-bottom: 8px; }
+.change h2 a { text-decoration: none; }
+.weekdayHead { font-size: 1.75rem; margin: 40px 0 0; }
+.plain { list-style: none; padding: 0; }
+.notListed { font-size: 1.125rem; }

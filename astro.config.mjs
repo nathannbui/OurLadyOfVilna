@@ -1,12 +1,15 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+import react from '@astrojs/react';
 
 export default defineConfig({
   site: 'https://ourladyofvilna.org', // placeholder until D-19 (domain) is decided
   output: 'server',
   trailingSlash: 'ignore',
   session: false,
+  // Components and page bodies are React (.tsx), rendered on the server; interactive parts hydrate as islands.
+  integrations: [react()],
   adapter: cloudflare({
     // Photos are resized in the browser before upload (FR-71), so no paid image transforms are needed.
     imageService: 'passthrough',

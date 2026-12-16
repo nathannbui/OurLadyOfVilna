@@ -1,6 +1,6 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
-import BilingualFields from '../../../components/admin/BilingualFields.astro';
+import BilingualFields from '../../../components/admin/BilingualFields';
 import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit } from '../../../lib/db';
 import { bilingual, checked, httpsUrl, intParam, str } from '../../../lib/forms';
 import { redirect } from '../../../lib/admin';

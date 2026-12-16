@@ -1,0 +1,14 @@
+.head { background: var(--sand) var(--grain); border-bottom: 1px solid var(--rule); margin-bottom: clamp(32px, 4vw, 56px); }
+.grid { display: grid; gap: 40px; align-items: end; padding-block: clamp(44px, 6vw, 88px) clamp(40px, 5vw, 72px); }
+.parent { margin: 0 0 12px; font-size: var(--text-sm); }
+.parent a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--umber); }
+.head h1 { margin-bottom: 22px; max-width: 15ch; font-size: clamp(2.75rem, 6vw, 4.75rem); }
+.head :global(.lede) { margin-bottom: 0; }
+.photo { width: min(70%, 260px); margin-bottom: -40px; }
+@media (min-width: 900px) {
+  .withPhoto .grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 80px; padding-bottom: 0; }
+  .withPhoto .copy { padding-bottom: clamp(40px, 5vw, 72px); }
+  .photo { width: 100%; margin-bottom: -72px; }
+  .withPhoto { margin-bottom: 120px; }
+}
+@media (max-width: 899px) { .photo { display: none; } }

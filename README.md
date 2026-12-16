@@ -66,7 +66,9 @@ Deployment, Cloudflare Access, backups and publishing verified content: [operati
 | `src/lib/db.ts`, `storage.ts`, `auth.ts` | D1, R2 and Cloudflare Access, the only platform-specific code |
 | `src/lib/i18n.ts` | Language routing and every interface string in English and Vietnamese |
 | `src/lib/translate.ts`, `src/lib/domain/translation.ts` | Live translation of staff-written content (ADR-004) |
-| `src/pages/[lang]/` | Public pages, `/en/…` and `/vi/…` |
+| `src/pages/[lang]/` | Public pages. Visitors see plain addresses (`/mass-times/`); the middleware renders them in their language (D-26) |
+| `src/views/` | Public page bodies as React components (`HomePage.tsx`, `MassTimesPage.tsx`, …) |
+| `src/components/ui/`, `site/`, `islands/`, `admin/` | React components: shared pieces, header and footer, the interactive islands, dashboard forms |
 | `src/pages/admin/` | Staff dashboard (English only) |
 | `src/styles/tokens.css` | Design tokens: colors, type, spacing |
 | `migrations/` | D1 schema. No table or column for children's data, enforced by `test/privacy.test.ts` |

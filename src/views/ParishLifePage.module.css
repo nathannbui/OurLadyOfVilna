@@ -1,0 +1,10 @@
+.sectionHead { font-size: clamp(1.75rem, 2.6vw, 2.25rem); }
+.sectionHead a, .side h2 a { text-decoration: none; }
+.sectionHead a:hover, .side h2 a:hover { text-decoration: underline; }
+.side section + section { padding-top: 28px; border-top: 1px solid var(--rule); }
+.photos { margin-top: clamp(56px, 7vw, 88px); }
+.albums { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.albums a { display: block; text-decoration: none; }
+.albums img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; margin-bottom: 12px; }
+.albums h3 { margin: 0; }
+.albums a:hover h3 { text-decoration: underline; }

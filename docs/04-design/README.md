@@ -11,12 +11,12 @@ Applied to the code on 2026-12-15.
 | --- | --- |
 | Palette, surfaces, spacing, radii | `src/styles/tokens.css` (names follow the file's "01 • Palette" and "03 • Layout" collections) |
 | Type: Newsreader (headings), Be Vietnam Pro (text), Lora italic (card titles) | Self-hosted with `@fontsource`, Vietnamese subsets included |
-| Symbols (façade, bell, globe, arrows, …) | `src/components/Icon.astro`, exported from the file's components |
-| Masthead, menus, footer, photo credits dialog | `src/layouts/Base.astro` (menus are `<details>`, credits use the native popover: both work without JavaScript) |
-| Home: Welcome, Weekend Mass, Parish life, Prayer cards, Parish history | `src/pages/[lang]/index.astro` |
-| Inner page template ("page-body": trail, title, copy, photo) | `src/components/PageSpread.astro` |
-| Weekend Mass timetable (band and page) | `src/components/MassTimetable.astro` |
-| Prayer cards fan | `src/components/PrayerFan.astro`: Construct Design's fan-cards (`paper="sand"`), ported from React to Astro |
+| Symbols (façade, bell, globe, arrows, …) | `src/components/ui/Icon.tsx`, exported from the file's components |
+| Masthead, menus, footer, photo credits dialog | `src/components/site/SiteHeader.tsx` and `SiteFooter.tsx` (menus are `<details>`, credits use the native popover: both work without JavaScript). The footer has the staff sign-in link to `/admin/`. |
+| Home: Welcome, Weekend Mass, Parish life, Prayer cards, Parish history | `src/views/HomePage.tsx` |
+| Inner page opening (sand header, title, lede, lancet photo) | `src/components/ui/PageHead.tsx` |
+| Weekend Mass timetable (band and page) | `src/components/ui/MassBoard.tsx` |
+| Prayer cards fan | `src/components/islands/PrayerFan.tsx`: Construct Design's fan-cards (`paper="sand"`), a React island again |
 | Photographs and etching | `public/images/` (WebP, exported from the file at 2×) |
 
 ## Deliberate differences from the file
@@ -28,14 +28,14 @@ Applied to the code on 2026-12-15.
 - **Body text is 18 px on phones** (the file uses 15–16 px) to meet NFR-02.
 - **Next Mass** (FR-11) is a line under "Weekend Mass" in the band.
 - **The fan is Construct Design's fan-cards, ported, not rebuilt.** Its CSS, motion curves, timings and demo table are
-  the original's. Two changes were forced by the site: it is plain Astro (no React), and the per-card values the
-  original sets as inline styles are classes, because the Content Security Policy blocks inline styles. Colours are
+  the original's. One change was forced by the site: the per-card values the original sets as inline styles are
+  classes, and the spread is set through the DOM, because the Content Security Policy blocks inline styles. Colours are
   the sand paper in the parish palette; card titles use Lora italic as in the Figma card.
 - **Sound is off until the visitor turns it on.** The original ticks after the first click anywhere on the page; here
   the Sound button must be pressed first. Pause remains (WCAG 2.2.2), and with reduced motion the fan is shown open
   and still.
-- **Prayer cards:** the file has one prayer (Peace). The other four are drafts in `src/content/parish.ts` and stay
-  hidden on the live site until approved.
+- **Prayer cards:** the file has one prayer (Peace). The other four were written to match their cards and were
+  approved on 2026-12-15, so all five are live. A new card stays hidden until `approved: true`.
 - The file's prototype dialogs for Mission, Mass times, Faith formation and Parish groups are real pages instead.
 
 ## Photo credits (CC BY-SA 4.0)

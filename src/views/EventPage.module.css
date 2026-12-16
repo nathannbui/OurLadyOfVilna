@@ -1,0 +1,8 @@
+.event { display: grid; gap: 40px; }
+@media (min-width: 900px) { .event { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 72px; } }
+.img { margin-bottom: 24px; padding: 8px; background: var(--vellum); box-shadow: 0 18px 36px -22px rgb(56 44 37 / 0.45); }
+.facts { margin: 0; display: grid; gap: 24px; align-content: start; padding-top: 4px; }
+.facts dt { margin-bottom: 4px; }
+.facts dd { margin: 0; font: 400 1.25rem/1.5 var(--font-serif); color: var(--walnut); }
+.side { padding: 26px 28px; background: var(--vellum); border: 1px solid var(--rule); border-radius: var(--radius-lg); align-self: start; }
+.cal { margin-top: 24px; }

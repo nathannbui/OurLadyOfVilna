@@ -1,0 +1,3 @@
+.narrow > * { max-width: 48rem; }
+.past { margin-top: 56px; }
+.past > h2 { font-size: 1.75rem; }

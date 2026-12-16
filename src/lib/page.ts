@@ -1,9 +1,9 @@
-import { LANGS, isLang, type Lang } from './i18n';
+import { isLang, type Lang } from './i18n';
 
-/** For on-demand pages: the validated language from the URL, or null (the page then returns 404). */
+/**
+ * The language of the internal /[lang]/ route the middleware rewrote to (D-26), or null (the page then returns 404).
+ * Visitors never see these routes: /en/… and /vi/… in the address bar only switch the language.
+ */
 export const langParam = (params: Record<string, string | undefined>): Lang | null => (isLang(params['lang']) ? params['lang'] : null);
-
-/** For prerendered pages. */
-export const langPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 
 export const notFound = () => new Response(null, { status: 404 });

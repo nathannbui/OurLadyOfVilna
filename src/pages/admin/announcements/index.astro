@@ -1,6 +1,6 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
-import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import StatusBadge from '../../../components/admin/StatusBadge';
 import { listAnnouncements, announcementDate } from '../../../lib/db';
 import { shownStatus, adminDate } from '../../../lib/admin';
 const items = await listAnnouncements();
