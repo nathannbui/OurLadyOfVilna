@@ -90,23 +90,85 @@ export const massIntentions: Verified & { text: T } = {
 };
 
 /**
- * History as written in the design (Our history page and home section). The dates come from that text,
- * the 1997 pledge (mission, below) and the centennial article; they are confirmed with the rest of the block.
+ * Parish history, researched 2026-12-15 from the sources listed in `sources` (written in our own words).
+ * `text` is the short version used on the homepage and Our parish; `chapters` is the full history page.
+ * Timeline entries marked `key` also appear on the homepage. The 1997 pledge date comes from the pledge itself.
+ * Vietnamese: names of priests and sisters are kept as the sources spell them; a native speaker should
+ * add their Vietnamese diacritics when reviewing (docs/content/translation-review.md).
  */
-export const history: Verified & { text: T; timeline: { year: string; text: T }[] } = {
+export const history: Verified & {
+  text: T;
+  chapters: { title: T; body: T[] }[];
+  timeline: { year: string; text: T; key?: boolean }[];
+  sources: { title: string; publisher: string; date: string; url: string }[];
+} = {
   verified: true,
   lastVerified: '2026-12-15',
-  timeline: [
-    { year: '1925', text: { en: 'Lithuanian families found the parish of Our Lady of Vilna.', vi: 'Các gia đình người Litva thành lập Giáo xứ Đức Mẹ Vilna.' } },
-    { year: '1926', text: { en: 'The first Mass is celebrated in the church on Sterling Street.', vi: 'Thánh lễ đầu tiên được cử hành trong ngôi nhà thờ trên đường Sterling.' } },
-    { year: '1997', text: { en: 'The Vietnamese Martyrs Catholic Community in Worcester writes its pledge.', vi: 'Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester viết bản tôn chỉ.' } },
-    { year: '2001', text: { en: 'The parish welcomes the Vietnamese Martyrs Catholic Community.', vi: 'Giáo xứ chào đón Cộng đoàn Các Thánh Tử Đạo Việt Nam.' } },
-    { year: '2025', text: { en: 'Our Lady of Vilna marks one hundred years.', vi: 'Giáo xứ Đức Mẹ Vilna mừng kỷ niệm 100 năm.' } },
-  ],
   text: {
-    en: 'Lithuanian families founded Our Lady of Vilna in 1925. They celebrated the first Mass in this church a year later. In 2001, the parish welcomed Worcester’s Vietnamese Martyrs Catholic Community.',
-    vi: 'Các gia đình người Litva thành lập Giáo Xứ Đức Mẹ Vilna năm 1925 và cử hành Thánh lễ đầu tiên trong ngôi nhà thờ này một năm sau đó. Năm 2001, giáo xứ chào đón Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester.',
+    en: 'Lithuanian families founded Our Lady of Vilna in 1925 and celebrated the first Mass in their new church on Sterling Street in October 1926. Since 2001 the parish has also been home to Worcester’s Vietnamese Martyrs Catholic Community.',
+    vi: 'Các gia đình người Litva thành lập Giáo Xứ Đức Mẹ Vilna năm 1925 và cử hành Thánh lễ đầu tiên trong ngôi thánh đường mới trên đường Sterling vào tháng 10 năm 1926. Từ năm 2001, giáo xứ cũng là mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester.',
   },
+  chapters: [
+    {
+      title: { en: 'A parish of their own', vi: 'Một giáo xứ của riêng mình' },
+      body: [
+        {
+          en: 'In 1912, Lithuanian families in south Worcester found the walk to St. Casimir’s, the city’s Lithuanian church, too long, and asked for a parish closer to home. They formed a committee, bought land around 1915 and saved for years. When the bishop worried about the cost, they wrote to Pope Pius XI, who approved the new parish.',
+          vi: 'Năm 1912, các gia đình người Litva ở phía nam Worcester thấy đường đến nhà thờ Thánh Casimir, nhà thờ của người Litva trong thành phố, quá xa, nên xin lập một giáo xứ gần nhà hơn. Họ lập một ủy ban, mua đất vào khoảng năm 1915 và dành dụm trong nhiều năm. Khi Đức Giám mục lo ngại về chi phí, họ viết thư lên Đức Giáo hoàng Piô XI, và ngài đã chấp thuận cho lập giáo xứ mới.',
+        },
+        {
+          en: 'On May 16, 1925, Bishop Thomas M. O’Leary established Our Lady of Vilna and named Father Julius Caplikas its first pastor. The first Mass was celebrated a week later, in a hall rented from Sacred Heart Parish. The bishop blessed the cornerstone of the new church on July 4, 1926, and the parish celebrated its first Mass inside on October 24 of that year.',
+          vi: 'Ngày 16 tháng 5 năm 1925, Đức Giám mục Thomas M. O’Leary thành lập Giáo Xứ Đức Mẹ Vilna và bổ nhiệm Cha Julius Caplikas làm cha sở tiên khởi. Thánh lễ đầu tiên được cử hành một tuần sau đó, tại hội trường thuê của Giáo xứ Thánh Tâm. Đức Giám mục làm phép viên đá góc của ngôi thánh đường mới ngày 4 tháng 7 năm 1926, và giáo xứ cử hành Thánh lễ đầu tiên bên trong vào ngày 24 tháng 10 cùng năm.',
+        },
+        {
+          en: 'Father C. A. Vasys led the parish from 1929 to 1968. He was followed by Father Michael F. Tamulevicius and then by Father Alphonse Volungis, who had grown up in the parish. The Gothic Revival church still carries its founders’ language: Lithuanian inscriptions, and the Lithuanian names of the saints pictured behind the altar.',
+          vi: 'Cha C. A. Vasys coi sóc giáo xứ từ năm 1929 đến năm 1968. Kế nhiệm ngài là Cha Michael F. Tamulevicius, rồi đến Cha Alphonse Volungis, người lớn lên trong chính giáo xứ. Ngôi thánh đường theo lối kiến trúc Gothic Phục hưng vẫn còn giữ ngôn ngữ của những người sáng lập: những dòng chữ tiếng Litva, và tên tiếng Litva của các thánh được vẽ phía sau bàn thờ.',
+        },
+      ],
+    },
+    {
+      title: { en: 'A home for the Vietnamese community', vi: 'Mái nhà của cộng đoàn Việt Nam' },
+      body: [
+        {
+          en: 'Worcester’s Vietnamese Catholic community began in 1977 with Father Anthony Dai, who had left Vietnam in 1975, Venerini Sister Theresa Khen Doan and about four families. Father Dai first celebrated Mass in a home; the community then gathered at St. John’s Parish. In 1988, when Pope John Paul II canonized the 117 Vietnamese Martyrs, Father Dai and Sister Theresa led a pilgrimage to Rome.',
+          vi: 'Cộng đoàn Công giáo Việt Nam tại Worcester bắt đầu năm 1977 với Cha Anthony Dai, người rời Việt Nam năm 1975, Sơ Theresa Khen Doan dòng Venerini và khoảng bốn gia đình. Ban đầu Cha Dai dâng Thánh lễ tại một tư gia; sau đó cộng đoàn sinh hoạt tại Giáo xứ Thánh Gioan. Năm 1988, khi Đức Giáo hoàng Gioan Phaolô II tôn phong 117 Thánh Tử Đạo Việt Nam, Cha Dai và Sơ Theresa đã hướng dẫn một đoàn hành hương sang Rôma.',
+        },
+        {
+          en: 'After Father Dai died in 1995, Father Phuong Van Nguyen served the community. By 2001 it had outgrown St. John’s, and with Bishop Daniel P. Reilly’s permission it moved to Our Lady of Vilna that December. The Lithuanian parishioners welcomed the newcomers. Father Nguyen served both congregations and became pastor when Father Volungis retired in 2002.',
+          vi: 'Sau khi Cha Dai qua đời năm 1995, Cha Phuong Van Nguyen tiếp tục phục vụ cộng đoàn. Đến năm 2001, nhà thờ Thánh Gioan đã trở nên chật chội, và với sự cho phép của Đức Giám mục Daniel P. Reilly, cộng đoàn dời về Giáo Xứ Đức Mẹ Vilna vào tháng 12 năm ấy. Các giáo dân người Litva đã đón tiếp cộng đoàn mới. Cha Nguyen phục vụ cả hai cộng đoàn và trở thành cha sở khi Cha Volungis nghỉ hưu năm 2002.',
+        },
+        {
+          en: 'Father Nguyen died unexpectedly in 2004, and Father Peter Tam M. Bui became pastor. The parish has kept renovating the church and kept growing: by the community’s 40th anniversary in 2017, about a thousand people came to Mass each weekend.',
+          vi: 'Cha Nguyen đột ngột qua đời năm 2004, và Cha Peter Tam M. Bui trở thành cha sở. Giáo xứ tiếp tục tu sửa thánh đường và ngày càng lớn mạnh: đến dịp kỷ niệm 40 năm của cộng đoàn vào năm 2017, mỗi cuối tuần có khoảng một nghìn người tham dự Thánh lễ.',
+        },
+      ],
+    },
+    {
+      title: { en: 'One hundred years', vi: 'Một trăm năm' },
+      body: [
+        {
+          en: 'In October 2025, Bishop Robert J. McManus celebrated the parish’s 100th anniversary with the Vietnamese community and the descendants of its Lithuanian founders. Two communities of immigrants, a century apart, share one church on Sterling Street.',
+          vi: 'Tháng 10 năm 2025, Đức Giám mục Robert J. McManus cử hành Thánh lễ mừng 100 năm thành lập giáo xứ cùng cộng đoàn Việt Nam và con cháu của những người Litva sáng lập. Hai cộng đoàn di dân, cách nhau một thế kỷ, cùng chung một ngôi thánh đường trên đường Sterling.',
+        },
+      ],
+    },
+  ],
+  timeline: [
+    { year: '1912', text: { en: 'Lithuanian families in south Worcester ask for a parish of their own.', vi: 'Các gia đình người Litva ở phía nam Worcester xin lập giáo xứ riêng.' } },
+    { year: '1925', key: true, text: { en: 'Bishop Thomas M. O’Leary establishes Our Lady of Vilna on May 16.', vi: 'Ngày 16 tháng 5, Đức Giám mục Thomas M. O’Leary thành lập Giáo Xứ Đức Mẹ Vilna.' } },
+    { year: '1926', key: true, text: { en: 'The first Mass in the new church on Sterling Street, October 24.', vi: 'Thánh lễ đầu tiên trong ngôi thánh đường mới trên đường Sterling, ngày 24 tháng 10.' } },
+    { year: '1977', key: true, text: { en: 'The Vietnamese Catholic community begins at St. John’s Parish.', vi: 'Cộng đoàn Công giáo Việt Nam bắt đầu tại Giáo xứ Thánh Gioan.' } },
+    { year: '1988', text: { en: 'The 117 Vietnamese Martyrs are canonized in Rome.', vi: '117 Thánh Tử Đạo Việt Nam được tôn phong hiển thánh tại Rôma.' } },
+    { year: '1997', text: { en: 'The Vietnamese Martyrs Catholic Community in Worcester writes its pledge.', vi: 'Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester viết bản tôn chỉ.' } },
+    { year: '2001', key: true, text: { en: 'The Vietnamese community moves to Our Lady of Vilna in December.', vi: 'Tháng 12, cộng đoàn Việt Nam dời về Giáo Xứ Đức Mẹ Vilna.' } },
+    { year: '2017', text: { en: 'The Vietnamese community marks 40 years in Worcester.', vi: 'Cộng đoàn Việt Nam mừng 40 năm tại Worcester.' } },
+    { year: '2025', key: true, text: { en: 'Our Lady of Vilna marks one hundred years.', vi: 'Giáo Xứ Đức Mẹ Vilna mừng kỷ niệm 100 năm.' } },
+  ],
+  sources: [
+    { title: 'Our Lady of Vilna Parish celebrates 100-year anniversary', publisher: 'The Catholic Free Press', date: '2025-10-09', url: 'https://catholicfreepress.org/news/our-lady-of-vilna-parish-celebrates-100-year-anniversary' },
+    { title: 'Vietnamese express gratitude: Catholic community put down roots in Worcester 40 years ago', publisher: 'The Catholic Free Press', date: '2017-11-28', url: 'https://catholicfreepress.org/news/vietnamese-express-gratitude-catholic-community-put-down-roots-in-worcester-40-years-ago' },
+    { title: 'Worcester, Massachusetts', publisher: 'Global True Lithuania', date: '', url: 'https://global.truelithuania.com/worcester-massachusetts-314/' },
+  ],
 };
 
 /**

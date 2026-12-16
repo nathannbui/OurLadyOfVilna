@@ -182,7 +182,7 @@ export default function HomePage({ lang, scheduleChanges, pinned, upcoming, bull
               <p><a className="more" href={links.centennialStory} rel="noopener noreferrer">{s.history.readStory}</a></p>
             </div>
             <ol className={styles.storyDates} aria-label={s.history.dates}>
-              {history.timeline.map((d) => <li key={d.year}><span className={styles.storyYear}>{d.year}</span><span>{d.text[lang]}</span></li>)}
+              {history.timeline.filter((d) => d.key).map((d) => <li key={d.year}><span className={styles.storyYear}>{d.year}</span><span>{d.text[lang]}</span></li>)}
             </ol>
           </div>
         </section>
