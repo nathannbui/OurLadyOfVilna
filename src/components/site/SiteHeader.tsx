@@ -88,6 +88,7 @@ export default function SiteHeader({ lang, path }: Props) {
                 <li><a href={href(lang, 'mass-times')}>{s.nav.massTimes}</a></li>
                 <li><a href={href(lang, 'parish-life')}>{s.nav.parishLife}</a></li>
                 <li><a href={href(lang, 'our-parish')}>{s.nav.ourParish}</a></li>
+                <li><a href={href(lang, "our-parish", "history")}>{s.sub.history}</a></li>
                 <li><a href={href(lang, 'prayer-cards')}>{s.nav.prayerCards}</a></li>
                 <li><a href={href(lang, 'contact')}>{s.nav.contact}</a></li>
               </ul>

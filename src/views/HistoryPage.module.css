@@ -1,10 +1,17 @@
 .layout { display: grid; gap: 48px; }
-@media (min-width: 900px) { .layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 88px; align-items: start; } }
+@media (min-width: 900px) { .layout { grid-template-columns: minmax(240px, 1fr) minmax(0, 2.5fr); gap: 88px; align-items: start; } }
 .chapter + .chapter { margin-top: clamp(40px, 5vw, 64px); }
 .chapter h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); margin-bottom: 16px; }
 .chapter :global(.reading) { margin-bottom: 18px; }
 .first::first-letter { float: left; font-size: 4.2em; line-height: 0.82; padding: 0.06em 0.06em 0 0; color: var(--burgundy); }
-.aside { display: grid; gap: 40px; }
+.aside { display: grid; gap: 0; }
 @media (min-width: 900px) { .aside { position: sticky; top: 24px; } }
 .dates { margin-top: clamp(56px, 7vw, 88px); }
 .dates h2 { font-size: 1.75rem; margin-bottom: 20px; }
+.layout { padding-block: 28px 56px; }
+.layout h2 { scroll-margin-top: 32px; }
+.aside h2 { font-size: 1.9rem; }
+.aside a { display: flex; gap: 14px; padding: 15px 0; border-top: 1px solid var(--rule); font-size: 1rem; line-height: 1.5; text-decoration: none; }
+.aside a:hover { text-decoration: underline; }
+.aside span { color: var(--bronze); }
+.intro { font: 400 clamp(1.5rem, 2.3vw, 2rem)/1.4 var(--font-serif); max-width: 26em; color: var(--display); margin: 0 0 44px; padding-bottom: 36px; border-bottom: 1px solid var(--rule); }

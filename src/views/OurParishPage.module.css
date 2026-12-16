@@ -1,9 +1,8 @@
-.two { display: grid; gap: 48px; }
-@media (min-width: 900px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 96px; } }
-.two > div > :global(.block) { margin-top: 0; }
-.two h2 a { text-decoration: none; }
-.two h2 a:hover { text-decoration: underline; }
-.quote { margin: 0 0 8px; }
-.quote blockquote { margin: 0; }
-.quote blockquote p { font: italic 400 clamp(1.5rem, 2.2vw, 1.875rem)/1.35 var(--font-serif); color: var(--burgundy); margin: 0 0 8px; max-width: 22em; }
-.quote figcaption { font-size: var(--text-sm); color: var(--umber); }
+.grid { display: grid; gap: clamp(32px, 4vw, 64px); padding-block: clamp(40px, 5vw, 80px) 88px; }
+@media (min-width: 740px) { .grid { grid-template-columns: 1fr 1fr; } }
+.grid a { text-decoration: none; }
+.grid img { width: 100%; aspect-ratio: 2.15; object-fit: cover; object-position: center 44%; background: var(--sand); }
+.grid h2 { display: flex; justify-content: space-between; align-items: center; margin: 26px 0 8px; font-size: clamp(2rem, 3vw, 2.75rem); }
+.grid svg { color: var(--bronze); }
+.grid a:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.grid p { color: var(--copy); margin: 0; font: 400 1.3rem/1.45 var(--font-serif); }

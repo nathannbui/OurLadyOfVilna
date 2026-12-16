@@ -1,10 +1,26 @@
 .sectionHead { font-size: clamp(1.75rem, 2.6vw, 2.25rem); }
-.sectionHead a, .side h2 a { text-decoration: none; }
-.sectionHead a:hover, .side h2 a:hover { text-decoration: underline; }
-.side section + section { padding-top: 28px; border-top: 1px solid var(--rule); }
+.sectionHead a { text-decoration: none; }
+.sectionHead a:hover { text-decoration: underline; }
 .photos { margin-top: clamp(56px, 7vw, 88px); }
 .albums { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
 .albums a { display: block; text-decoration: none; }
 .albums img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; margin-bottom: 12px; }
 .albums h3 { margin: 0; }
 .albums a:hover h3 { text-decoration: underline; }
+.directory { display: grid; margin-bottom: 48px; padding-block: 16px 48px; border-bottom: 1px solid var(--rule); }
+.directory section { position: relative; padding: 18px 0; }
+.directory svg { color: var(--bronze); }
+.directory h2 { font-size: clamp(1.8rem, 2.4vw, 2.25rem); margin: 18px 0 10px; }
+.directory h2 a { display: flex; justify-content: space-between; gap: 12px; text-decoration: none; }
+.directory h2 a::before { content: ''; position: absolute; inset: 0; }
+.directory h2 a::after { content: '→'; font-size: 1.5rem; }
+.directory section:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.directory p { margin: 0; font-size: 1rem; color: var(--copy); }
+.directory :global(.more) { position: relative; font-size: 1rem; }
+@media (min-width: 850px) {
+  .directory { grid-template-columns: repeat(3, 1fr); }
+  .directory section { padding-inline: 3vw; }
+  .directory section + section { border-left: 1px solid var(--rule); }
+  .directory section:first-child { padding-left: 0; }
+  .directory section:last-child { padding-right: 0; }
+}
