@@ -42,7 +42,7 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
         <div className={cx('container', styles.welcomeGrid)}>
           <div className={styles.welcomeCopy}>
             <Ornament />
-            <h1 className={styles.welcomeName}>{lang === 'en' ? <>Our Lady of <br className={styles.mobile} />Vilna Parish</> : <>Giáo Xứ <br className={styles.mobile} />Đức Mẹ Vilna</>}</h1>
+            <h1 className={styles.welcomeName}>{lang === 'en' ? <>Our Lady of Vilna <br className={styles.mobile} />Parish</> : <>Giáo Xứ <br className={styles.mobile} />Đức Mẹ Vilna</>}</h1>
             <p className={styles.welcomeAlt} lang={otherLang(lang)}>{s.parishNameAlt}</p>
             <p className={styles.welcomeIntro}>
               <span className={styles.desktop}>{s.welcome.intro}</span>
@@ -51,9 +51,9 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
             <p className={styles.welcomeActions}>
               <a className="button" href={href(lang, 'mass-times')}>
                 <span className={styles.desktop}>{s.welcome.viewMassTimes}</span>
-                <span className={styles.mobile}><Icon name="calendar" size={17} />{lang === 'en' ? 'View Mass times' : 'Xem giờ lễ'}</span>
+                <span className={styles.mobile}><Icon name="calendar" size={20} />{lang === 'en' ? 'View Mass times' : 'Xem giờ lễ'}</span>
               </a>
-              {visible(contact) && <a href={mapsUrl()} rel="noopener noreferrer"><Icon className={styles.mobile} name="pin" size={17} />{s.welcome.directions}</a>}
+              {visible(contact) && <a href={mapsUrl()} rel="noopener noreferrer"><Icon className={styles.mobile} name="pin" size={20} />{s.welcome.directions}</a>}
             </p>
           </div>
           <img className={styles.welcomeArt} src="/images/hero-etching.webp" alt={s.welcome.illustration} width={1460} height={974} fetchPriority="high" decoding="async" />

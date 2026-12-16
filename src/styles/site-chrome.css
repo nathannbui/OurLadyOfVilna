@@ -98,16 +98,13 @@ main:focus { outline: none; }
   .lang-switch { font-size: .875rem; }
 }
 
-.identity__sub { display: none; }
 @media (max-width: 699px) {
   .masthead[data-home] { border-bottom: 0; }
-  .masthead[data-home] .masthead__bar { min-height: 70px; gap: 4px; }
-  .masthead[data-home] .identity { gap: 7px; }
-  .masthead[data-home] .identity__mark { display: block; width: min(8.2vw, 32px); }
-  .masthead[data-home] .identity__name { font-size: min(5vw, 1.25rem); letter-spacing: -.04em; }
-  .masthead[data-home] .identity__alt { display: none; }
-  .identity__sub { display: block; margin: 5px 0 0 2px; font: 600 .52rem/1 var(--font-body); letter-spacing: .3em; color: var(--bronze); text-transform: uppercase; }
-  .masthead[data-home] .lang-switch { font-size: min(3.55vw, .94rem); gap: 6px; }
-  .masthead[data-home] .lang-switch svg { display: block; width: 17px; }
-  .masthead[data-home] .masthead__tools { margin-right: -8px; }
+  .masthead[data-home] .masthead__bar { min-height: 72px; }
+  .masthead[data-home] .identity { min-width: var(--tap); }
+  .masthead[data-home] .identity__mark { display: block; width: 35px; }
+  .masthead[data-home] .identity__text { display: none; }
+  .masthead[data-home] .lang-switch { font-size: .95rem; gap: 7px; }
+  .masthead[data-home] .lang-switch svg { display: block; width: 19px; }
+  .masthead[data-home] .masthead__tools { gap: 14px; margin-right: -8px; }
 }
