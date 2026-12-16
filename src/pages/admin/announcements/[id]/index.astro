@@ -2,6 +2,7 @@
 import Admin from '../../../../layouts/Admin.astro';
 import AnnouncementForm from '../../../../components/admin/AnnouncementForm';
 import StatusBadge from '../../../../components/admin/StatusBadge';
+import Icon from '../../../../components/ui/Icon';
 import { readAnnouncement } from '../../../../lib/admin-announcements';
 import {
   getAnnouncement, updateAnnouncement, setAnnouncementStatus, deleteAnnouncement, setPinned, pinnedAnnouncementIds, audit,
@@ -59,19 +60,19 @@ if (Astro.request.method === 'POST') {
 const confirmDelete = Astro.url.searchParams.get('confirm') === 'delete';
 const status = shownStatus(item);
 ---
-<Admin title={item.title.en ?? item.title.vi ?? 'Announcement'} errors={errors}>
-  <p><StatusBadge status={status} /> <span class="muted">Last edited {adminDate(item.updatedAt)}</span></p>
+<Admin title={item.title.en ?? item.title.vi ?? 'Announcement'} errors={errors} back={{ href: '/admin/announcements/', label: 'Announcements' }}>
+  <Fragment slot="meta"><StatusBadge status={status} />{item.pinnedAt && <span class="tag">Pinned to homepage</span>}{item.kind === 'schedule_change' && <span class="tag tag--warn">Schedule change</span>}</Fragment>
 
   {conflict && (
     <div class="confirm" role="alertdialog" aria-labelledby="pin-h">
       <h2 id="pin-h">Three announcements are already pinned</h2>
-      <p>Choose one to unpin. This one will take its place on the homepage.</p>
+      <p>The homepage shows three pinned announcements. Choose one to unpin, and this one takes its place.</p>
       <div class="actions">
         {conflict.map((c) => (
           <form method="post"><input type="hidden" name="intent" value="pin" /><input type="hidden" name="replace" value={c.id} />
             <button class="button button--secondary" type="submit">Unpin “{c.title}”</button></form>
         ))}
-        <a href={self}>Cancel</a>
+        <a class="button button--secondary" href={self}>Cancel</a>
       </div>
     </div>
   )}
@@ -83,23 +84,33 @@ const status = shownStatus(item);
       <div class="actions">
         <form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="confirm" value="yes" />
           <button class="button button--danger" type="submit">Yes, delete it</button></form>
-        <a href={self}>No, keep it</a>
+        <a class="button button--secondary" href={self}>No, keep it</a>
       </div>
     </div>
   )}
 
-  <div class="actions toolbar">
-    {item.status === 'draft'
-      ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit">Publish</button></form>
-      : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
-    {item.pinnedAt
-      ? <form method="post"><input type="hidden" name="intent" value="unpin" /><button class="button button--secondary" type="submit">Unpin from homepage</button></form>
-      : <form method="post"><input type="hidden" name="intent" value="pin" /><button class="button button--secondary" type="submit">Pin to homepage</button></form>}
-    <a class="button button--secondary" href={`${self}preview/?lang=en`}>Preview (English)</a>
-    <a class="button button--secondary" href={`${self}preview/?lang=vi`}>Preview (Vietnamese)</a>
-    <a class="button button--danger button--small" href={`${self}?confirm=delete`}>Delete…</a>
-  </div>
-
   <AnnouncementForm item={item} submit="Save changes" />
+
+  <div slot="aside" class="panel">
+    <div class="panel__head"><h2>On the website</h2></div>
+    <div class="panel__body">
+      <dl class="side-facts">
+        <div><dt>Status</dt><dd><StatusBadge status={status} /></dd></div>
+        <div><dt>Homepage</dt><dd>{item.pinnedAt ? 'Pinned' : 'Not pinned'}</dd></div>
+        <div><dt>Last edited</dt><dd>{adminDate(item.updatedAt)}</dd></div>
+      </dl>
+      <div class="side-actions">
+        {item.status === 'draft'
+          ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit"><Icon name="check" size={18} />Publish</button></form>
+          : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
+        {item.pinnedAt
+          ? <form method="post"><input type="hidden" name="intent" value="unpin" /><button class="button button--secondary" type="submit">Unpin from homepage</button></form>
+          : <form method="post"><input type="hidden" name="intent" value="pin" /><button class="button button--secondary" type="submit"><Icon name="pin" size={18} />Pin to homepage</button></form>}
+        <a class="button button--secondary" href={`${self}preview/?lang=en`}><Icon name="eye" size={18} />Preview in English</a>
+        <a class="button button--secondary" href={`${self}preview/?lang=vi`}><Icon name="eye" size={18} />Preview in Vietnamese</a>
+        <hr />
+        <a class="button button--ghost-danger" href={`${self}?confirm=delete`}><Icon name="trash" size={18} />Delete announcement</a>
+      </div>
+    </div>
+  </div>
 </Admin>
-<style>.toolbar { margin-bottom: var(--space-6); }</style>

@@ -20,6 +20,6 @@ if (Astro.request.method === 'POST') {
   draft = { ...input, id: 0, slug: '', status: 'draft', pinnedAt: null, createdAt: new Date(), updatedAt: new Date() };
 }
 ---
-<Admin title="New announcement" errors={errors}>
+<Admin title="New announcement" description="It starts as a draft. Publish it when it is ready." errors={errors} back={{ href: '/admin/announcements/', label: 'Announcements' }}>
   <AnnouncementForm item={draft} submit="Save draft" />
 </Admin>

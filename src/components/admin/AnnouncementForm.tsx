@@ -19,7 +19,7 @@ export default function AnnouncementForm({ item, submit }: { item?: Announcement
     <form method="post" className="form">
       <input type="hidden" name="intent" value="save" />
       <fieldset>
-        <legend>Title and text</legend>
+        <legend>What it says</legend>
         <BilingualFields name="title" label="Title" value={item?.title} required />
         <BilingualFields name="body" label="Text" value={item?.body} multiline hint="Blank line = new paragraph. **bold**, [link text](https://…), and lines starting with - for a list." />
       </fieldset>
@@ -40,12 +40,12 @@ export default function AnnouncementForm({ item, submit }: { item?: Announcement
       </fieldset>
       <fieldset>
         <legend>Type</legend>
-        <div className="field">
-          <label className="check"><input type="radio" name="kind" value="general" defaultChecked={kind === 'general'} /> General announcement</label>
-          <label className="check"><input type="radio" name="kind" value="schedule_change" defaultChecked={kind === 'schedule_change'} /> Schedule change (holiday Mass, cancellation). Shown beside the Mass schedule and on the homepage.</label>
+        <div className="choices">
+          <label className="choice"><input type="radio" name="kind" value="general" defaultChecked={kind === 'general'} /><div><strong>General announcement</strong><span>News and notices, on the homepage and the News page.</span></div></label>
+          <label className="choice"><input type="radio" name="kind" value="schedule_change" defaultChecked={kind === 'schedule_change'} /><div><strong>Schedule change</strong><span>A holiday Mass or a cancellation. Also shown beside the Mass times and in the homepage Mass band.</span></div></label>
         </div>
         <details open={cancels.size > 0}>
-          <summary>Cancelled Masses (schedule changes only)</summary>
+          <summary>Which regular Masses does this cancel? (schedule changes only)</summary>
           <p className="hint">Tick any regular Mass this change cancels, so the homepage “Next Mass” skips it.</p>
           <div className={styles.cancelGrid}>
             {occurrences.map((o) => {
@@ -55,7 +55,7 @@ export default function AnnouncementForm({ item, submit }: { item?: Announcement
           </div>
         </details>
       </fieldset>
-      <div className="actions"><button className="button" type="submit">{submit}</button><a href="/admin/announcements/">Cancel</a></div>
+      <div className="form-bar"><button className="button" type="submit">{submit}</button><a className="button button--secondary" href="/admin/announcements/">Cancel</a><span className="hint">Write in English or Vietnamese; the other is translated when you save.</span></div>
     </form>
   );
 }

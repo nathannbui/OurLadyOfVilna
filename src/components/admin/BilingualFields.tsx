@@ -4,12 +4,11 @@
  */
 import type { Bilingual } from '../../lib/domain/content';
 
-interface Props { name: string; label: string; value?: Bilingual | undefined; multiline?: boolean; hint?: string; required?: boolean }
+interface Props { name: string; label: string; value?: Bilingual | undefined; multiline?: boolean; hint?: string; /** Kept for callers; the "write one language" note now sits in the save bar. */ required?: boolean }
 
-export default function BilingualFields({ name, label, value, multiline = false, hint, required = false }: Props) {
+export default function BilingualFields({ name, label, value, multiline = false, hint }: Props) {
   return (
     <>
-      {required && <p className="hint">{label}: write it in English or Vietnamese. The other language is translated automatically when you save.</p>}
       <div className="two-col">
         {(['en', 'vi'] as const).map((l) => {
           const id = `${name}_${l}`;
@@ -19,7 +18,7 @@ export default function BilingualFields({ name, label, value, multiline = false,
               {multiline
                 ? <textarea id={id} name={id} lang={l} maxLength={20000} defaultValue={value?.[l] ?? ''} />
                 : <input id={id} name={id} type="text" lang={l} defaultValue={value?.[l] ?? ''} maxLength={300} />}
-              {value?.auto === l && <span className="hint hint--auto">Translated automatically. Edit it to use your own wording; your edit is kept.</span>}
+              {value?.auto === l && <span className="hint hint--auto">Translated automatically. Edit it to use your own wording.</span>}
               {hint && l === 'en' && <span className="hint">{hint}</span>}
             </div>
           );

@@ -1,33 +1,115 @@
 ---
+/** Dashboard home: the four everyday jobs, what needs attention, what is on the website, and recent activity. */
 import Admin from '../../layouts/Admin.astro';
-import { listAnnouncements, listEvents, listAlbums, listLivestreams, listBulletins, listAudit } from '../../lib/db';
-import { shownStatus, adminDate } from '../../lib/admin';
-const [ann, ev, albums, ls, bul, log] = await Promise.all([listAnnouncements(), listEvents(), listAlbums(), listLivestreams(), listBulletins(), listAudit(5)]);
+import Icon from '../../components/ui/Icon';
+import { listAnnouncements, listEvents, listAlbums, listLivestreams, listBulletins, listAudit, listStaff, albumPhotos } from '../../lib/db';
+import { shownStatus, partOfDay, ago, describeActivity, groupActivity, ACTIVITY_LINK } from '../../lib/admin';
+import { parishDateKey } from '../../lib/domain/time';
+
+const staff = Astro.locals.staff!;
 const now = new Date();
-const live = ann.filter((a) => shownStatus(a, now) === 'published').length;
-const upcoming = ev.filter((e) => e.status === 'published' && (e.endsAt ?? e.startsAt) > now).length;
-const modules = [
-  { href: '/admin/announcements/', title: 'Announcements', text: `${live} on the website · ${ann.filter((a) => a.status === 'draft').length} drafts`, cta: '/admin/announcements/new/', ctaText: 'New announcement' },
-  { href: '/admin/events/', title: 'Events', text: `${upcoming} upcoming · ${ev.filter((e) => e.status === 'draft').length} drafts`, cta: '/admin/events/new/', ctaText: 'New event' },
-  { href: '/admin/bulletins/', title: 'Bulletins', text: bul[0] ? `Latest: ${bul[0].date}` : 'None yet', cta: '/admin/bulletins/', ctaText: 'Upload this week’s bulletin' },
-  { href: '/admin/albums/', title: 'Photo albums', text: `${albums.filter((a) => a.status === 'published').length} published · ${albums.filter((a) => a.status === 'draft').length} drafts`, cta: '/admin/albums/new/', ctaText: 'New album' },
-  { href: '/admin/livestream/', title: 'Livestream', text: ls.filter((l) => l.active).length ? `${ls.filter((l) => l.active).length} link(s) shown` : 'No link set', cta: '/admin/livestream/', ctaText: 'Edit links' },
-];
+const [ann, ev, albums, ls, bul, log, people] = await Promise.all([
+  listAnnouncements(), listEvents(), listAlbums(), listLivestreams(), listBulletins(), listAudit(30), listStaff(),
+]);
+const live = ann.filter((a) => shownStatus(a, now) === 'published');
+const upcoming = ev.filter((e) => e.status === 'published' && (e.endsAt ?? e.startsAt) > now);
+const activeStreams = ls.filter((l) => l.active);
+
+// This coming Sunday (or today, on a Sunday), the usual bulletin date.
+const todayKey = parishDateKey(now);
+const dow = new Date(`${todayKey}T12:00:00Z`).getUTCDay();
+const sundayKey = parishDateKey(new Date(now.getTime() + ((7 - dow) % 7) * 86400000));
+const sundayLabel = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${sundayKey}T12:00:00Z`));
+
+// Needs attention: things a volunteer would want to know before Sunday.
+const todo: { href: string; title: string; text: string }[] = [];
+if (!bul.some((b) => b.date === sundayKey)) todo.push({ href: '/admin/bulletins/', title: `Upload the bulletin for Sunday, ${sundayLabel}`, text: 'The homepage still shows the last one.' });
+const annDrafts = ann.filter((a) => a.status === 'draft');
+if (annDrafts.length) todo.push({ href: '/admin/announcements/', title: `${annDrafts.length} announcement draft${annDrafts.length === 1 ? '' : 's'}`, text: 'Not on the website until published.' });
+const evDrafts = ev.filter((e) => e.status === 'draft' && (e.endsAt ?? e.startsAt) > now);
+if (evDrafts.length) todo.push({ href: '/admin/events/', title: `${evDrafts.length} event draft${evDrafts.length === 1 ? '' : 's'}`, text: 'Not on the website until published.' });
+for (const a of albums.filter((x) => x.status === 'draft')) {
+  const missing = (await albumPhotos(a.id)).filter((p) => !p.alt.en && !p.alt.vi).length;
+  const name = a.title.en ?? a.title.vi ?? 'Untitled album';
+  if (!a.count) todo.push({ href: `/admin/albums/${a.id}/`, title: `Add photos to “${name}”`, text: 'The album is empty.' });
+  else if (missing) todo.push({ href: `/admin/albums/${a.id}/`, title: `Describe ${missing} photo${missing === 1 ? '' : 's'} in “${name}”`, text: 'Every photo needs a description before the album can be published.' });
+  else todo.push({ href: `/admin/albums/${a.id}/`, title: `Publish “${name}”`, text: 'The album is ready.' });
+}
+if (!activeStreams.length) todo.push({ href: '/admin/livestream/', title: 'Add a livestream link', text: 'The Livestream page has nothing to show.' });
+if (staff.role === 'owner' && people.filter((p) => p.role === 'owner').length < 2) todo.push({ href: '/admin/staff/', title: 'Add a second owner', text: 'Two owners make sure someone can always manage staff.' });
+
+const titles: Record<string, Map<number, string>> = {
+  announcement: new Map(ann.map((a) => [a.id, a.title.en ?? a.title.vi ?? ''])),
+  event: new Map(ev.map((e) => [e.id, e.title.en ?? e.title.vi ?? ''])),
+  album: new Map(albums.map((a) => [a.id, a.title.en ?? a.title.vi ?? ''])),
+};
+const firstName = staff.name.split(' ')[0];
+const tiles = [
+  { href: '/admin/announcements/new/', icon: 'bell', title: 'Post an announcement', text: 'News, notices and schedule changes.' },
+  { href: '/admin/events/new/', icon: 'calendar', title: 'Add an event', text: 'With a date, place and picture.' },
+  { href: '/admin/bulletins/', icon: 'upload', title: 'Upload the bulletin', text: `For Sunday, ${sundayLabel}.` },
+  { href: '/admin/albums/new/', icon: 'image', title: 'Start a photo album', text: 'Share photos from parish life.' },
+] as const;
 ---
-<Admin title="Dashboard">
-  <div class="module-grid">
-    {modules.map((m) => (
-      <section class="card">
-        <h2><a href={m.href}>{m.title}</a></h2>
-        <p class="muted">{m.text}</p>
-        <p><a class="button button--small" href={m.cta}>{m.ctaText}</a></p>
-      </section>
+<Admin title={`Good ${partOfDay(now)}, ${firstName}`} description="Here is what is on the parish website and what needs doing.">
+  <div class="tiles">
+    {tiles.map((t) => (
+      <a class="tile" href={t.href}>
+        <span class="tile__icon"><Icon name={t.icon} size={22} /></span>
+        <span class="tile__title">{t.title}</span>
+        <span class="tile__text">{t.text}</span>
+      </a>
     ))}
   </div>
-  <section class="recent">
-    <h2>Recent activity</h2>
-    {log.length ? <ul>{log.map((l) => <li>{adminDate(new Date(l.at))}: {l.actorName} · {l.action.replace('_', ' ')} {l.itemType} {l.itemId ? `#${l.itemId}` : ''}</li>)}</ul> : <p class="muted">Nothing yet.</p>}
-    <p><a href="/admin/activity/">Full activity log</a></p>
-  </section>
+
+  <div class="home-grid">
+    <div>
+      <section class="panel" aria-labelledby="todo-h">
+        <div class="panel__head"><h2 id="todo-h">Needs attention</h2></div>
+        <div class="panel__body">
+          {todo.length ? (
+            <ul class="todo">{todo.map((t) => <li><Icon name="alert" size={20} /><div><a href={t.href}>{t.title}</a><span>{t.text}</span></div></li>)}</ul>
+          ) : (
+            <ul class="todo"><li class="todo--ok"><Icon name="check" size={20} /><div><strong>Everything is up to date.</strong><span>Nothing is waiting for you.</span></div></li></ul>
+          )}
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="feed-h">
+        <div class="panel__head"><h2 id="feed-h">Recent activity</h2><p><a href="/admin/activity/">See all</a></p></div>
+        <div class="panel__body">
+          {log.length ? (
+            <ul class="feed">
+              {groupActivity(log).slice(0, 8).map((l) => {
+                const title = l.itemId ? titles[l.itemType]?.get(l.itemId) : null;
+                const link = l.itemId && title && ACTIVITY_LINK[l.itemType] ? `/admin/${ACTIVITY_LINK[l.itemType]}/${l.itemId}/` : null;
+                return (
+                  <li>
+                    <span class="feed__dot" aria-hidden="true">{l.actorName.slice(0, 1).toUpperCase()}</span>
+                    <div>
+                      <p><strong>{l.actorName}</strong> {link ? <a href={link}>{describeActivity(l.action, l.itemType, title, l.count)}</a> : describeActivity(l.action, l.itemType, title, l.count)}</p>
+                      <time datetime={new Date(l.at).toISOString()}>{ago(new Date(l.at), now)}</time>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p class="muted">Nothing has happened yet. Changes you and other staff make will show here.</p>}
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="live-h">
+      <div class="panel__head"><h2 id="live-h">On the website now</h2><p><a href="/">View the website</a></p></div>
+      <div class="panel__body">
+        <ul class="stats">
+          <li><a href="/admin/announcements/">Announcements</a><strong>{live.length}</strong></li>
+          <li><a href="/admin/events/">Upcoming events</a><strong>{upcoming.length}</strong></li>
+          <li><a href="/admin/bulletins/">Latest bulletin</a><strong>{bul[0] ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${bul[0].date}T12:00:00Z`)) : 'None yet'}</strong></li>
+          <li><a href="/admin/albums/">Photo albums</a><strong>{albums.filter((a) => a.status === 'published').length}</strong></li>
+          <li><a href="/admin/livestream/">Livestream links</a><strong>{activeStreams.length}</strong></li>
+          <li><a href="/admin/staff/">Staff with access</a><strong>{people.length}</strong></li>
+        </ul>
+      </div>
+    </section>
+  </div>
 </Admin>
-<style>.recent { margin-top: var(--space-7); } .card > :last-child { margin-bottom: 0; }</style>

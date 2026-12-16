@@ -1,5 +1,6 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
+import Icon from '../../../components/ui/Icon';
 import { listStaff, addStaff, removeStaff, setStaffRole, audit } from '../../../lib/db';
 import { canRemoveOrDemote, type Role } from '../../../lib/domain/rules';
 import { intParam, str } from '../../../lib/forms';
@@ -41,43 +42,62 @@ const owners = staff.filter((s) => s.role === 'owner').length;
 const confirmId = intParam(Astro.url.searchParams.get('remove'));
 const confirmTarget = staff.find((s) => s.id === confirmId);
 ---
-<Admin title="Staff" errors={errors}>
-  <p>People on this list can sign in to the dashboard with their own church email address. Owners can add and remove staff. Removing someone takes effect on their next click.</p>
-  {owners < 2 && <p class="flash flash--error">There should be at least two owners (D-21). Make a second person an owner.</p>}
+<Admin title="Staff" description="People who can sign in to this dashboard with their church email address. Owners can also add and remove staff." errors={errors}>
+  {owners < 2 && <div class="flash flash--warn"><Icon name="alert" size={20} /><p>Add a second owner, so someone can always manage staff if one owner is away.</p></div>}
   {confirmTarget && isOwner && (
     <div class="confirm" role="alertdialog" aria-labelledby="rm-h">
-      <h2 id="rm-h">Remove {confirmTarget.name}?</h2><p>They will lose access to the dashboard immediately.</p>
-      <div class="actions"><form method="post"><input type="hidden" name="intent" value="remove" /><input type="hidden" name="id" value={confirmTarget.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, remove access</button></form><a href="/admin/staff/">Cancel</a></div>
+      <h2 id="rm-h">Remove {confirmTarget.name}?</h2><p>They lose access to the dashboard straight away.</p>
+      <div class="actions"><form method="post"><input type="hidden" name="intent" value="remove" /><input type="hidden" name="id" value={confirmTarget.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, remove access</button></form><a class="button button--secondary" href="/admin/staff/">Cancel</a></div>
     </div>
   )}
-  <table class="table">
-    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
-    <tbody>{staff.map((s) => (
-      <tr>
-        <td>{s.name}{s.id === me.id && <span class="muted"> (you)</span>}</td>
-        <td>{s.email}</td>
-        <td>{isOwner ? (
-          <form method="post" class="actions"><input type="hidden" name="intent" value="role" /><input type="hidden" name="id" value={s.id} />
-            <label class="visually-hidden" for={`role${s.id}`}>Role for {s.name}</label>
-            <select id={`role${s.id}`} name="role"><option value="editor" selected={s.role === 'editor'}>Editor</option><option value="owner" selected={s.role === 'owner'}>Owner</option></select>
-            <button class="button button--secondary button--small" type="submit">Change</button></form>
-        ) : s.role}</td>
-        <td>{isOwner && s.id !== me.id && <a class="button button--danger button--small" href={`/admin/staff/?remove=${s.id}`}>Remove…</a>}</td>
-      </tr>
-    ))}</tbody>
-  </table>
+  <section class="panel" aria-labelledby="people-h">
+    <div class="panel__head"><h2 id="people-h">People with access</h2><p>{staff.length}</p></div>
+    <ul class="list">{staff.map((s) => (
+      <li class="list-row staff-row">
+        <div class="list-row__main staff-who">
+          <span class="feed__dot" aria-hidden="true">{s.name.slice(0, 1).toUpperCase()}</span>
+          <div><strong>{s.name}</strong>{s.id === me.id && <span class="muted"> (you)</span>}<span class="list-row__sub">{s.email}</span></div>
+        </div>
+        <div class="staff-actions">
+          {isOwner ? (
+            <form method="post" class="actions"><input type="hidden" name="intent" value="role" /><input type="hidden" name="id" value={s.id} />
+              <label class="visually-hidden" for={`role${s.id}`}>Role for {s.name}</label>
+              <select id={`role${s.id}`} name="role"><option value="editor" selected={s.role === 'editor'}>Editor</option><option value="owner" selected={s.role === 'owner'}>Owner</option></select>
+              <button class="button button--secondary button--small" type="submit">Change role</button></form>
+          ) : <span class="tag">{s.role === 'owner' ? 'Owner' : 'Editor'}</span>}
+          {isOwner && s.id !== me.id && <a class="button button--ghost-danger button--small" href={`/admin/staff/?remove=${s.id}`}>Remove</a>}
+        </div>
+      </li>
+    ))}</ul>
+  </section>
   {isOwner && (
-    <form method="post" class="form card add">
-      <h2>Add a staff member</h2>
+    <form method="post" class="panel">
       <input type="hidden" name="intent" value="add" />
-      <div class="two-col">
-        <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" required maxlength="100" /></div>
-        <div class="field"><label for="email">Church email address</label><input id="email" name="email" type="email" required /></div>
+      <div class="panel__head"><h2>Add a staff member</h2><p>They also need to be allowed in Cloudflare Access (see the operations guide).</p></div>
+      <div class="panel__body">
+        <div class="two-col">
+          <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" required maxlength="100" /></div>
+          <div class="field"><label for="email">Church email address</label><input id="email" name="email" type="email" required /></div>
+        </div>
+        <fieldset class="role-choice">
+          <legend class="visually-hidden">Role</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="role" value="editor" checked /><div><strong>Editor</strong><span>Posts announcements, events, bulletins and photos.</span></div></label>
+            <label class="choice"><input type="radio" name="role" value="owner" /><div><strong>Owner</strong><span>Everything an editor does, and manages staff.</span></div></label>
+          </div>
+        </fieldset>
       </div>
-      <div class="field"><label for="role">Role</label><select id="role" name="role"><option value="editor">Editor (posts content)</option><option value="owner">Owner (also manages staff)</option></select></div>
-      <p class="hint">They must also be allowed by the Cloudflare Access policy for the dashboard (see the operations guide).</p>
-      <div class="actions"><button class="button" type="submit">Add</button></div>
+      <div class="panel__foot"><button class="button" type="submit"><Icon name="plus" size={18} />Add staff member</button></div>
     </form>
   )}
 </Admin>
-<style>.add { margin-top: var(--space-6); } select { font: inherit; min-height: 36px; }</style>
+<style>
+  .staff-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .staff-row:hover { background: none; }
+  .staff-who { display: flex; gap: 12px; align-items: center; }
+  .staff-who strong { color: var(--adm-ink); }
+  .staff-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+  .staff-actions select { min-height: 36px; padding: 4px 10px; font-size: 0.9375rem; }
+  .role-choice { border: 0; padding: 0; margin: 0; min-width: 0; }
+  @media (max-width: 40rem) { .staff-row { grid-template-columns: minmax(0, 1fr); } .staff-actions { justify-content: flex-start; } }
+</style>

@@ -26,7 +26,7 @@ if (Astro.request.method === 'POST') {
   }
 }
 ---
-<Admin title="New event" errors={errors}><EventForm item={partial} submit="Save draft" /></Admin>
+<Admin title="New event" description="It starts as a draft. Publish it when it is ready." errors={errors} back={{ href: '/admin/events/', label: 'Events' }}><EventForm item={partial} submit="Save draft" /></Admin>
 
 <script>
   import { enhanceSingleImageInputs } from '../../../scripts/resize';

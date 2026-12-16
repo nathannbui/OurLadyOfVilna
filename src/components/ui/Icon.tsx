@@ -4,7 +4,9 @@
  */
 export type IconName =
   | 'facade' | 'bell' | 'globe' | 'down' | 'up' | 'calendar' | 'pin' | 'arrow' | 'prev' | 'plus' | 'close'
-  | 'pause' | 'play' | 'menu' | 'external' | 'cross' | 'muted' | 'sound';
+  | 'pause' | 'play' | 'menu' | 'external' | 'cross' | 'muted' | 'sound'
+  // Dashboard icons (same 48-unit grid and stroke).
+  | 'home' | 'image' | 'file' | 'users' | 'clock' | 'eye' | 'trash' | 'edit' | 'upload' | 'check' | 'chevron' | 'logout' | 'alert';
 
 interface Props { name: IconName; size?: number; className?: string | undefined; label?: string }
 
@@ -34,6 +36,19 @@ const PATHS: Record<IconName, { vb: string; body: string }> = {
   sound: { vb: '0 0 48 48', body: `<path d="M4.8 16.8h9.6l12-9.6v33.6l-12-9.6H4.8z" stroke-width="3.84"/><path d="M33 17a10 10 0 0 1 0 14m5.5-19.5a18 18 0 0 1 0 25" stroke-width="3.84"/>` },
   external: { vb: '0 0 48 48', body: `<path d="M14 34 34 14M18 14h16v16"/>` },
   cross: { vb: '0 0 14 17', body: `<path d="M7 1v15M2 6h10" stroke-width="1.2" stroke="#aa9148"/>` },
+  home: { vb: '0 0 48 48', body: `<path d="M6 21 24 6l18 15v19a2 2 0 0 1-2 2H30V30H18v12H8a2 2 0 0 1-2-2Z"/>` },
+  image: { vb: '0 0 48 48', body: `<rect x="6" y="8" width="36" height="32" rx="4"/><circle cx="17" cy="19" r="4"/><path d="m42 32-10-10-22 18"/>` },
+  file: { vb: '0 0 48 48', body: `<path d="M28 4H12a4 4 0 0 0-4 4v32a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4V16Z"/><path d="M28 4v12h12M16 26h16M16 34h10"/>` },
+  users: { vb: '0 0 48 48', body: `<circle cx="18" cy="15" r="7"/><path d="M4 42v-3a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10v3M32 8a7 7 0 0 1 0 14m12 20v-3a10 10 0 0 0-7-9.5"/>` },
+  clock: { vb: '0 0 48 48', body: `<circle cx="24" cy="24" r="19"/><path d="M24 13v11l7 5"/>` },
+  eye: { vb: '0 0 48 48', body: `<path d="M3 24S10 10 24 10s21 14 21 14-7 14-21 14S3 24 3 24Z"/><circle cx="24" cy="24" r="6"/>` },
+  trash: { vb: '0 0 48 48', body: `<path d="M6 12h36M18 12V7h12v5M10 12l2 28a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3l2-28M20 21v14m8-14v14"/>` },
+  edit: { vb: '0 0 48 48', body: `<path d="M33 6l9 9L17 40H8v-9Z"/><path d="m28 11 9 9"/>` },
+  upload: { vb: '0 0 48 48', body: `<path d="M24 32V8M14 18 24 8l10 10M8 32v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6"/>` },
+  check: { vb: '0 0 48 48', body: `<path d="m9 25 10 10L39 14"/>` },
+  chevron: { vb: '0 0 48 48', body: `<path d="m18 12 12 12-12 12"/>` },
+  logout: { vb: '0 0 48 48', body: `<path d="M18 42H10a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4h8M32 34l10-10-10-10M42 24H18"/>` },
+  alert: { vb: '0 0 48 48', body: `<circle cx="24" cy="24" r="19"/><path d="M24 14v12m0 8h.02"/>` },
 };
 
 export default function Icon({ name, size = 20, className, label }: Props) {

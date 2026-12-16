@@ -2,6 +2,7 @@
 import Admin from '../../../../layouts/Admin.astro';
 import EventForm from '../../../../components/admin/EventForm';
 import StatusBadge from '../../../../components/admin/StatusBadge';
+import Icon from '../../../../components/ui/Icon';
 import { readEvent } from '../../../../lib/admin-events';
 import { getEvent, updateEvent, setEventImage, setEventStatus, deleteEvent, audit } from '../../../../lib/db';
 import { storeUpload, deleteObject } from '../../../../lib/storage';
@@ -53,28 +54,37 @@ if (Astro.request.method === 'POST') {
 }
 const confirmDelete = Astro.url.searchParams.get('confirm') === 'delete';
 ---
-<Admin title={ev.title.en ?? ev.title.vi ?? 'Event'} errors={errors}>
-  <p><StatusBadge status={ev.status === 'published' ? 'published' : 'draft'} /> <span class="muted">Last edited {adminDate(ev.updatedAt)}</span></p>
+<Admin title={ev.title.en ?? ev.title.vi ?? 'Event'} errors={errors} back={{ href: '/admin/events/', label: 'Events' }}>
+  <Fragment slot="meta"><StatusBadge status={ev.status === 'published' ? 'published' : 'draft'} /><span>{adminDate(ev.startsAt)}</span></Fragment>
   {confirmDelete && (
     <div class="confirm" role="alertdialog" aria-labelledby="del-h">
       <h2 id="del-h">Delete this event?</h2><p>It will be removed from the website and cannot be recovered.</p>
       <div class="actions">
         <form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form>
-        <a href={self}>No, keep it</a>
+        <a class="button button--secondary" href={self}>No, keep it</a>
       </div>
     </div>
   )}
-  <div class="actions toolbar">
-    {ev.status === 'draft'
-      ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit">Publish</button></form>
-      : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
-    <a class="button button--secondary" href={`${self}preview/?lang=en`}>Preview (English)</a>
-    <a class="button button--secondary" href={`${self}preview/?lang=vi`}>Preview (Vietnamese)</a>
-    <a class="button button--danger button--small" href={`${self}?confirm=delete`}>Delete…</a>
-  </div>
   <EventForm item={item} submit="Save changes" />
+  <div slot="aside" class="panel">
+    <div class="panel__head"><h2>On the website</h2></div>
+    <div class="panel__body">
+      <dl class="side-facts">
+        <div><dt>Status</dt><dd><StatusBadge status={ev.status === 'published' ? 'published' : 'draft'} /></dd></div>
+        <div><dt>Last edited</dt><dd>{adminDate(ev.updatedAt)}</dd></div>
+      </dl>
+      <div class="side-actions">
+        {ev.status === 'draft'
+          ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit"><Icon name="check" size={18} />Publish</button></form>
+          : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
+        <a class="button button--secondary" href={`${self}preview/?lang=en`}><Icon name="eye" size={18} />Preview in English</a>
+        <a class="button button--secondary" href={`${self}preview/?lang=vi`}><Icon name="eye" size={18} />Preview in Vietnamese</a>
+        <hr />
+        <a class="button button--ghost-danger" href={`${self}?confirm=delete`}><Icon name="trash" size={18} />Delete event</a>
+      </div>
+    </div>
+  </div>
 </Admin>
-<style>.toolbar { margin-bottom: var(--space-6); }</style>
 
 <script>
   import { enhanceSingleImageInputs } from '../../../../scripts/resize';

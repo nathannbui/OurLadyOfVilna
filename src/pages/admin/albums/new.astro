@@ -18,4 +18,4 @@ if (Astro.request.method === 'POST') {
   }
 }
 ---
-<Admin title="New album" errors={errors}><AlbumForm item={item} submit="Create album, then add photos" /></Admin>
+<Admin title="New album" description="Name the album first; you add the photos on the next page." errors={errors} back={{ href: '/admin/albums/', label: 'Photo albums' }}><AlbumForm item={item} submit="Create album, then add photos" /></Admin>
