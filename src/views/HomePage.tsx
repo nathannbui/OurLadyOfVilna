@@ -1,7 +1,7 @@
 /**
  * Homepage, after the Figma frames "EN / VI • Desktop 1440 • Tablet 834 • Mobile 390":
  * Welcome, Weekend Mass, This week, The pledge, Parish life, Prayer cards, A century on Sterling Street (D-25).
- * BR-20: next Mass, latest bulletin, up to 3 pinned announcements and the next 3 events.
+ * BR-20: next Mass, latest bulletin, up to 3 announcements (featured first) and the next 3 events.
  * The prayer fan is an island, passed in from the Astro page as `fan`.
  */
 import { Fragment, type ReactNode } from 'react';
@@ -24,7 +24,7 @@ import styles from './HomePage.module.css';
 interface Props {
   lang: Lang;
   scheduleChanges: Announcement[];
-  pinned: Announcement[];
+  featured: Announcement[];
   upcoming: ParishEvent[];
   bulletin: Bulletin | null;
   hasStreams: boolean;
@@ -32,11 +32,11 @@ interface Props {
   fan?: ReactNode;
 }
 
-export default function HomePage({ lang, scheduleChanges, pinned, upcoming, bulletin, hasStreams, next, fan }: Props) {
+export default function HomePage({ lang, scheduleChanges, featured, upcoming, bulletin, hasStreams, next, fan }: Props) {
   const s = t(lang);
   const showSchedule = visible(massSchedule);
   const weekend = massSchedule.masses.filter((m) => m.weekday === 6 || m.weekday === 0);
-  const hasNews = pinned.length > 0 || upcoming.length > 0 || !!bulletin || hasStreams;
+  const hasAside = !!bulletin || hasStreams;
   const nextMassSentence = next
     ? s.band.nextLine(s.days[new Date(`${next.date}T12:00:00Z`).getUTCDay()]!, formatClock(next.time, lang), s.lang[next.language])
     : null;
@@ -91,46 +91,44 @@ export default function HomePage({ lang, scheduleChanges, pinned, upcoming, bull
         </div>
       </section>
 
-      {hasNews && (
-        <section className={cx(styles.section, styles.week)} aria-labelledby="week-h">
-          <div className={cx('container', styles.weekGrid)}>
-            <div>
-              <Ornament />
-              <h2 id="week-h">{s.news.thisWeek}</h2>
-              {(pinned.length > 0 || upcoming.length > 0)
-                ? (
-                  <ul className="entries">
-                    {pinned.map((a) => <li key={`a${a.id}`}><AnnouncementCard lang={lang} item={a} /></li>)}
-                    {upcoming.map((e) => <li key={`e${e.id}`}><EventCard lang={lang} event={e} /></li>)}
-                  </ul>
-                )
-                : <p className="muted">{s.news.nothingYet}</p>}
-              <p><a className="more" href={href(lang, 'parish-life', 'news')}>{s.news.allNews}</a></p>
-            </div>
-            <aside className={styles.weekAside}>
-              {bulletin && bulletinDate && (
-                <div className={styles.weekBulletin}>
-                  <BulletinCover lang={lang} href={`/media/${bulletin.fileKey}`} date={bulletinDate} className={styles.cover} />
-                  <div>
-                    <h3>{s.news.bulletinOf(bulletinDate)}</h3>
-                    <p className="small muted">{s.life.bulletinText.split('. ')[0]}.</p>
-                    <p><a className="more" href={href(lang, 'parish-life', 'bulletin')}>{s.news.earlier}</a></p>
-                  </div>
-                </div>
-              )}
-              {hasStreams && (
-                <div className={styles.weekOnline}>
-                  <Icon name="play" size={22} />
-                  <div>
-                    <h3>{s.massTimes.online}</h3>
-                    <a className="more" href={href(lang, 'mass-times', 'livestream')}>{s.news.watchOnline}</a>
-                  </div>
-                </div>
-              )}
-            </aside>
+      <section className={cx(styles.section, styles.week)} aria-labelledby="week-h">
+        <div className={cx('container', hasAside && styles.weekGrid)}>
+          <div>
+            <Ornament />
+            <h2 id="week-h">{s.news.title}</h2>
+            {(featured.length > 0 || upcoming.length > 0)
+              ? (
+                <ul className="entries">
+                  {featured.map((a) => <li key={`a${a.id}`}><AnnouncementCard lang={lang} item={a} /></li>)}
+                  {upcoming.map((e) => <li key={`e${e.id}`}><EventCard lang={lang} event={e} /></li>)}
+                </ul>
+              )
+              : <p className="muted">{s.news.none}</p>}
+            <p><a className="more" href={href(lang, 'parish-life', 'news')}>{s.news.allNews}</a></p>
           </div>
-        </section>
-      )}
+          {hasAside && <aside className={styles.weekAside}>
+            {bulletin && bulletinDate && (
+              <div className={styles.weekBulletin}>
+                <BulletinCover lang={lang} href={`/media/${bulletin.fileKey}`} date={bulletinDate} className={styles.cover} />
+                <div>
+                  <h3>{s.news.bulletinOf(bulletinDate)}</h3>
+                  <p className="small muted">{s.life.bulletinText.split('. ')[0]}.</p>
+                  <p><a className="more" href={href(lang, 'parish-life', 'bulletin')}>{s.news.earlier}</a></p>
+                </div>
+              </div>
+            )}
+            {hasStreams && (
+              <div className={styles.weekOnline}>
+                <Icon name="play" size={22} />
+                <div>
+                  <h3>{s.massTimes.online}</h3>
+                  <a className="more" href={href(lang, 'mass-times', 'livestream')}>{s.news.watchOnline}</a>
+                </div>
+              </div>
+            )}
+          </aside>}
+        </div>
+      </section>
 
       {visible(mission) && (
         <section className={styles.pledge} aria-labelledby="pledge-h">

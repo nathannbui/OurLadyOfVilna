@@ -103,3 +103,14 @@
   .welcomeActions a:global(.button) { min-height: 48px; padding: 0 min(3vw, 15px); border-radius: 8px; }
   .welcomeActions span.mobile { display: inline-flex; align-items: center; gap: 7px; }
 }
+
+.week:not(:has(aside, ul)) { padding-block: clamp(40px, 5vw, 64px); }
+.week:not(:has(aside, ul)) p { margin-bottom: 0; }
+@media (min-width: 700px) {
+  .week:not(:has(aside, ul)) > div > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .week:not(:has(aside, ul)) p:last-child { grid-area: 2 / 2 / 4; }
+}
