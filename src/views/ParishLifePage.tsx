@@ -1,4 +1,5 @@
 /** Parish life: this week's events and news, the bulletin and the ways to take part, then recent photos. */
+import { pagePhoto } from '../lib/photos';
 import ParishHero from './ParishHero';
 import Icon from '../components/ui/Icon';
 import EventCard from '../components/ui/EventCard';
@@ -18,9 +19,12 @@ export default function ParishLifePage({ lang, recent, upcoming, bulletin, album
   const bulletinDate = bulletin ? formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' }) : null;
   return (
     <>
-      <ParishHero label={s.life.label} title={s.nav.parishLife} intro={s.life.intro} image={{ src: '/images/parish-mass.webp', alt: lang === 'vi'
-          ? 'Cộng đoàn tham dự Thánh lễ tại nhà thờ Đức Mẹ Vilna'
-          : 'The congregation gathered for Mass at Our Lady of Vilna' }}
+      <ParishHero label={s.life.label} title={s.nav.parishLife} intro={s.life.intro} frame="windows"
+        image={[
+          { src: '/images/parish-wedding.webp', alt: lang === 'vi' ? 'Đôi tân hôn trong nhà thờ' : 'Newlyweds in the church aisle' },
+          { src: '/images/parish-mass.webp', alt: lang === 'vi' ? 'Cộng đoàn tham dự Thánh lễ' : 'The congregation gathered for Mass' },
+          pagePhoto('garden', lang),
+        ]}
         action={{ label: s.sub.newsEvents, href: href(lang, 'parish-life', 'news') }} />
       <div className="container page-body">
         <div className={styles.directory}>

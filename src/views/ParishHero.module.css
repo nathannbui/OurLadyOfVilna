@@ -9,7 +9,27 @@
   align-items: center;
   padding-block: clamp(40px, 4vw, 72px);
 }
-.windows { width: 100%; color: var(--gold); }
+.windows {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 156fr 220fr 156fr;
+  gap: 4%;
+  align-items: end;
+  padding: 4% 2% 2%;
+}
+.windows img {
+  width: 100%;
+  aspect-ratio: 156 / 320;
+  object-fit: cover;
+  border-radius: 50% 50% 0 0 / 24.375% 24.375% 0 0;
+  outline: 1px solid var(--gold);
+  outline-offset: clamp(3px, .4vw, 6px);
+}
+.windows img:nth-child(2) {
+  aspect-ratio: 220 / 426;
+  border-radius: 50% 50% 0 0 / 25.82% 25.82% 0 0;
+  object-position: 62% center;
+}
 .etching { width: 100%; mix-blend-mode: multiply; }
 .label, .label a, .action {
   display: flex;
