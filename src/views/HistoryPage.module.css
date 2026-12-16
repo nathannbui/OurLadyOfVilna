@@ -1,5 +1,11 @@
-.dates { padding-block: clamp(40px, 5vw, 72px); border-bottom: 1px solid var(--rule); }
-.dates h2 { color: var(--display); font-size: clamp(1.8rem, 3.2vw, 3rem); text-align: center; }
+.dates {
+  background: var(--grain), radial-gradient(ellipse at top, var(--burgundy), var(--currant));
+  color: var(--on-dark);
+  padding: clamp(32px, 4vw, 56px) 0 12px;
+  border-block: 3px double var(--gold);
+}
+.dates h2 { display: flex; align-items: center; justify-content: center; gap: 22px; color: inherit; font-size: clamp(1.8rem, 3.2vw, 3rem); text-align: center; }
+.dates h2::before, .dates h2::after { content: ''; height: 1px; background: var(--gold); width: 7%; }
 .story nav { display: flex; justify-content: space-between; gap: 16px; padding: 32px 0; border-bottom: 1px solid var(--rule); }
 .story nav a { display: flex; align-items: center; gap: 16px; text-decoration: none; font: 400 1.32rem/1.35 var(--font-serif); min-height: 44px; }
 .story nav a:hover { text-decoration: underline; }
