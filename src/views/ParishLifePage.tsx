@@ -6,6 +6,7 @@ import AnnouncementCard from '../components/ui/AnnouncementCard';
 import Text from '../components/ui/Text';
 import { t, href, formatDate, type Lang } from '../lib/i18n';
 import type { Announcement, ParishEvent, Bulletin, listAlbums } from '../lib/db';
+import { anniversaryPhotos } from '../content/anniversary';
 import { localize } from '../lib/domain/content';
 
 import styles from './ParishLifePage.module.css';
@@ -15,15 +16,15 @@ interface Props { lang: Lang; recent: Announcement[]; upcoming: ParishEvent[]; b
 
 export default function ParishLifePage({ lang, recent, upcoming, bulletin, albums }: Props) {
   const s = t(lang);
+  const communityPhoto = (id: number) => {
+    const photo = anniversaryPhotos.find(item => item.id === id)!;
+    return { src: photo.src, alt: photo.alt[lang] };
+  };
   const bulletinDate = bulletin ? formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' }) : null;
   return (
     <>
       <ParishHero label={s.life.label} title={s.nav.parishLife} intro={s.life.intro} frame="windows"
-        image={[
-          { src: '/images/parish-wedding.webp', alt: lang === 'vi' ? 'Đôi tân hôn trong nhà thờ' : 'Newlyweds in the church aisle' },
-          { src: '/images/parish-mass.webp', alt: lang === 'vi' ? 'Cộng đoàn tham dự Thánh lễ' : 'The congregation gathered for Mass' },
-          { src: '/images/parish-ceremony.webp', alt: lang === 'vi' ? 'Cô dâu và chú rể trao lời thề hứa trước bàn thờ' : 'A bride and groom exchange vows at the altar' },
-        ]}
+        image={[communityPhoto(3690), communityPhoto(3713), communityPhoto(3773)]}
         action={{ label: s.sub.newsEvents, href: href(lang, 'parish-life', 'news') }} />
       <div className="container page-body">
         <div className={styles.directory}>

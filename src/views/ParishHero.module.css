@@ -25,10 +25,12 @@
   outline: 1px solid var(--gold);
   outline-offset: clamp(3px, .4vw, 6px);
 }
+.windows img:first-child { object-position: 98% center; }
+.windows img:last-child { object-position: 60% center; }
 .windows img:nth-child(2) {
   aspect-ratio: 220 / 426;
   border-radius: 50% 50% 0 0 / 25.82% 25.82% 0 0;
-  object-position: 62% center;
+  object-position: 57% center;
 }
 .etching { width: 100%; mix-blend-mode: multiply; }
 .label, .label a, .action {
