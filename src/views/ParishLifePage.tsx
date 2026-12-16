@@ -1,5 +1,4 @@
 /** Parish life: this week's events and news, the bulletin and the ways to take part, then recent photos. */
-import { pagePhoto } from '../lib/photos';
 import ParishHero from './ParishHero';
 import Icon from '../components/ui/Icon';
 import EventCard from '../components/ui/EventCard';
@@ -23,7 +22,7 @@ export default function ParishLifePage({ lang, recent, upcoming, bulletin, album
         image={[
           { src: '/images/parish-wedding.webp', alt: lang === 'vi' ? 'Đôi tân hôn trong nhà thờ' : 'Newlyweds in the church aisle' },
           { src: '/images/parish-mass.webp', alt: lang === 'vi' ? 'Cộng đoàn tham dự Thánh lễ' : 'The congregation gathered for Mass' },
-          pagePhoto('garden', lang),
+          { src: '/images/parish-ceremony.webp', alt: lang === 'vi' ? 'Cô dâu và chú rể trao lời thề hứa trước bàn thờ' : 'A bride and groom exchange vows at the altar' },
         ]}
         action={{ label: s.sub.newsEvents, href: href(lang, 'parish-life', 'news') }} />
       <div className="container page-body">
