@@ -25,6 +25,7 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
           {showContact && (
             <address className="site-footer__address">
               {contact.street}<br />{contact.city}, {contact.region} {contact.postal}<br />
+              {contact.phone && <><a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a><br /></>}
               <a href={mapsUrl()} rel="noopener noreferrer">{s.welcome.directions}</a>
             </address>
           )}

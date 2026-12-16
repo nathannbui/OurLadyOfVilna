@@ -30,6 +30,7 @@ export default function ContactPage({ lang }: { lang: Lang }) {
             {office ? (
               <dl>
                 {contact.phone && <div><dt className="label">{s.contact.phone}</dt><dd><a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></dd></div>}
+                {contact.fax && <div><dt className="label">{s.contact.fax}</dt><dd>{contact.fax}</dd></div>}
                 {contact.email && <div><dt className="label">{s.contact.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
                 {contact.officeHours && <div><dt className="label">{s.contact.hours}</dt><dd>{contact.officeHours[lang]}</dd></div>}
                 {contact.facebookUrl && <div><dt className="label">{s.contact.facebook}</dt><dd><a href={contact.facebookUrl} rel="noopener noreferrer">Facebook</a></dd></div>}

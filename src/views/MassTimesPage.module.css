@@ -2,5 +2,9 @@
 .change h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .change h2 a { text-decoration: none; }
 .weekdayHead { font-size: 1.75rem; margin: 40px 0 0; }
-.plain { list-style: none; padding: 0; }
 .notListed { font-size: 1.125rem; }
+.holyDays { margin: 32px 0 0; font-size: 1.125rem; color: var(--copy); }
+.holyDays strong { color: var(--walnut); font-weight: 500; }
+.confession { margin: 0; display: grid; gap: 14px; }
+.confession dt { font: 500 1.1875rem/1.4 var(--font-serif); color: var(--walnut); }
+.confession dd { margin: 0; color: var(--copy); }
