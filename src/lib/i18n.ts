@@ -67,15 +67,16 @@ const en = {
   comingSoon: 'This information is being confirmed with the parish. Please check the parish directory in the meantime.',
   welcome: {
     place: 'Worcester, Massachusetts',
-    intro: 'Home of the Vietnamese Martyrs Catholic Community in Worcester. Mass is celebrated every weekend in Vietnamese and English.',
+    intro: 'Home of the Vietnamese Martyrs Catholic Community in Worcester.',
     viewMassTimes: 'Mass times',
     directions: 'Get directions',
     illustration: 'An illustration of Our Lady of Vilna on Sterling Street',
   },
   band: {
-    title: 'Mass this weekend', details: 'Weekday Mass, confession and holy days', next: 'Next Mass', changes: 'Schedule change',
+    title: 'Mass schedule', details: 'Mass & confession details', next: 'Next Mass', changes: 'Schedule change',
+    weekdays: 'Weekdays', wedFri: 'Wed – Fri', monTue: 'No Mass Mon – Tue',
+    holy: 'Holy days', obligation: 'Days of obligation',
     saturdayVigil: 'Saturday vigil', comingSoon: 'Mass times are being confirmed with the parish.',
-    nextLine: (day: string, time: string, language: string) => `The next Mass is ${day} at ${time}, in ${language}.`,
   },
   news: {
     label: 'This week', title: 'News & events', thisWeek: 'This week at the parish',
@@ -139,11 +140,12 @@ const en = {
   },
   footer: {
     diocese: 'Diocese of Worcester', visit: 'Visit us', contact: 'Contact', directory: 'Parish directory', office: 'Parish office phone and hours', staff: 'Staff sign-in',
-    credits: 'Photo credits', top: 'Back to top', privacy: 'This website uses no tracking cookies. It remembers your language choice on this device only.',
+    top: 'Back to top', privacy: 'This website uses no tracking cookies. It remembers your language choice on this device only.',
   },
   credits: {
     title: 'Photo credits', author: 'Photographs by Farragutful, via Wikimedia Commons',
     text: 'The church and garden photographs were cropped and color adjusted. The AI-assisted etching adapts the Sterling Street photograph, changing the landscaping and omitting the foreground statue and flagpole.',
+    parish: 'Photographs of the 100th anniversary and of parish life are used with permission.',
     license: 'CC BY-SA 4.0', street: 'Sterling Street', entrance: 'Church entrance', garden: 'Parish garden', fan: 'Construct Design',
   },
   lang: { vi: 'Vietnamese', en: 'English', bilingual: 'Bilingual' },
@@ -183,15 +185,16 @@ const vi: Dict = {
   comingSoon: 'Thông tin này đang được giáo xứ xác nhận. Trong lúc chờ, xin xem danh bạ giáo xứ.',
   welcome: {
     place: 'Worcester, Massachusetts',
-    intro: 'Mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester. Thánh lễ được cử hành mỗi cuối tuần bằng tiếng Việt và tiếng Anh.',
+    intro: 'Mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester.',
     viewMassTimes: 'Giờ lễ',
     directions: 'Chỉ đường',
     illustration: 'Tranh minh họa nhà thờ Đức Mẹ Vilna trên đường Sterling',
   },
   band: {
-    title: 'Thánh lễ cuối tuần này', details: 'Lễ ngày thường, giải tội và lễ trọng', next: 'Thánh lễ kế tiếp', changes: 'Thay đổi giờ lễ',
+    title: 'Lịch Thánh lễ', details: 'Chi tiết giờ lễ và giải tội', next: 'Thánh lễ kế tiếp', changes: 'Thay đổi giờ lễ',
+    weekdays: 'Ngày thường', wedFri: 'Thứ Tư – Thứ Sáu', monTue: 'Không có lễ Thứ Hai và Thứ Ba',
+    holy: 'Ngày lễ', obligation: 'Lễ buộc',
     saturdayVigil: 'Lễ vọng thứ Bảy', comingSoon: 'Giờ lễ đang được giáo xứ xác nhận.',
-    nextLine: (day: string, time: string, language: string) => `Thánh lễ kế tiếp vào ${day} lúc ${time}, bằng ${language.charAt(0).toLowerCase()}${language.slice(1)}.`,
   },
   news: {
     label: 'Tuần này', title: 'Tin tức & sinh hoạt', thisWeek: 'Tuần này tại giáo xứ',
@@ -255,11 +258,12 @@ const vi: Dict = {
   },
   footer: {
     diocese: 'Giáo phận Worcester', visit: 'Địa chỉ', contact: 'Liên hệ', directory: 'Danh bạ giáo xứ', office: 'Điện thoại và giờ văn phòng giáo xứ', staff: 'Đăng nhập cho nhân viên',
-    credits: 'Nguồn hình ảnh', top: 'Về đầu trang', privacy: 'Trang mạng này không dùng cookie theo dõi. Trang chỉ ghi nhớ ngôn ngữ quý vị chọn trên thiết bị này.',
+    top: 'Về đầu trang', privacy: 'Trang mạng này không dùng cookie theo dõi. Trang chỉ ghi nhớ ngôn ngữ quý vị chọn trên thiết bị này.',
   },
   credits: {
     title: 'Nguồn hình ảnh', author: 'Ảnh của Farragutful, trên Wikimedia Commons',
     text: 'Ảnh nhà thờ và khu vườn đã được cắt và chỉnh màu. Tranh minh họa được phỏng theo ảnh đường Sterling với sự hỗ trợ của AI, có thay đổi cảnh quan và lược bỏ bức tượng cùng cột cờ ở tiền cảnh.',
+    parish: 'Ảnh mừng 100 năm và ảnh sinh hoạt giáo xứ được sử dụng với sự cho phép.',
     license: 'CC BY-SA 4.0', street: 'Đường Sterling', entrance: 'Lối vào nhà thờ', garden: 'Vườn giáo xứ', fan: 'Construct Design',
   },
   lang: { vi: 'Tiếng Việt', en: 'Tiếng Anh', bilingual: 'Song ngữ' },

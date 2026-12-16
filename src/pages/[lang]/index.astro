@@ -19,11 +19,12 @@ const [announcements, events, bulletin, streams, pinnedIds] = await Promise.all(
 const scheduleChanges = announcements.filter((a) => a.kind === 'schedule_change');
 const cancelled = new Set(scheduleChanges.flatMap((a) => a.cancels));
 const pinned = pinnedIds.map((id) => announcements.find((a) => a.id === id)).filter((a) => !!a).slice(0, 3);
+const featured = [...pinned, ...announcements.filter(a => !pinnedIds.includes(a.id))].slice(0, 3);
 const next = visible(massSchedule) ? nextMass(massSchedule.masses, now, cancelled) : null;
 const cards = visiblePrayerCards();
 ---
 <Base lang={lang} title={s.parishName} description={`${s.parishName}, ${s.communityName}`}>
-  <HomePage lang={lang} scheduleChanges={scheduleChanges} pinned={pinned} upcoming={events.upcoming.slice(0, 3)} bulletin={bulletin} hasStreams={streams.length > 0} next={next}>
+  <HomePage lang={lang} scheduleChanges={scheduleChanges} featured={featured} upcoming={events.upcoming.slice(0, 3)} bulletin={bulletin} hasStreams={streams.length > 0} next={next}>
     {cards.length > 0 && <PrayerFan slot="fan" client:visible lang={lang} cards={cards} />}
   </HomePage>
 </Base>

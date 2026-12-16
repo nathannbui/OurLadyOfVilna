@@ -1,10 +1,44 @@
 .change { margin-bottom: 40px; padding: 18px 22px; background: var(--color-warning-bg); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); }
 .change h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .change h2 a { text-decoration: none; }
-.weekdayHead { font-size: 1.75rem; margin: 40px 0 0; }
-.notListed { font-size: 1.125rem; }
-.holyDays { margin: 32px 0 0; font-size: 1.125rem; color: var(--copy); }
-.holyDays strong { color: var(--walnut); font-weight: 500; }
-.confession { margin: 0; display: grid; gap: 14px; }
-.confession dt { font: 500 1.1875rem/1.4 var(--font-serif); color: var(--walnut); }
-.confession dd { margin: 0; color: var(--copy); }
+.hero { background: var(--grain), linear-gradient(var(--page), var(--ivory)); }
+.layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8%; align-items: center; padding-block: clamp(40px, 5vw, 72px); }
+.layout h1 { font-size: clamp(3.6rem, 6.8vw, 6.5rem); margin-bottom: 32px; letter-spacing: -.045em; }
+.photo {
+  width: 100%; height: auto; max-width: 430px; justify-self: center;
+  border-radius: 50% 50% 0 0 / 37.5% 37.5% 0 0;
+  outline: 1px solid var(--gold); outline-offset: 7px;
+}
+.layout :global(.muted), .details :global(.muted) { font-size: .84rem; margin: 18px 0 0; }
+.band > div, .details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10%; }
+.details { padding-block: clamp(48px, 6vw, 96px); }
+.details h2 { font-size: clamp(2rem, 3vw, 2.75rem); }
+.confession { margin: 0; }
+.confession > div { padding-block: 14px; border-block-start: 1px solid var(--rule); }
+.confession dt { font: 400 1.45rem/1.3 var(--font-serif); }
+.confession dd { margin: 6px 0 0; font-size: 1rem; color: var(--copy); }
+.confession time { font-weight: 600; margin-right: 12px; color: var(--burgundy); }
+@media (max-width: 980px) {
+  .layout { gap: 5%; grid-template-columns: 1.65fr 1fr; }
+}
+@media (max-width: 850px) {
+  .layout, .details, .band > div { grid-template-columns: 1fr; gap: 32px; }
+  .photo { width: 80%; max-width: 320px; }
+}
+.layout > div > h2 {
+  display: flex; gap: 18px; align-items: center; margin: 22px 0 0;
+  font: 600 .82rem/1.5 var(--font-body); color: var(--bronze);
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.layout > div > h2::after { content: ''; height: 1px; background: var(--rule); flex: 1; }
+.holyDays { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 1rem; }
+.holyDays strong { font-weight: 500; }
+.band { background: var(--grain), var(--wine); padding-block: 32px; }
+.band a { display: flex; align-items: center; gap: 20px; color: var(--on-dark); text-decoration: none; font: 400 1.85rem/1.15 var(--font-serif); }
+.band a:hover { color: var(--on-dark-label); }
+.band svg { flex: none; color: var(--on-dark-label); }
+.band svg:last-child { margin-left: auto; }
+.band small { display: block; color: var(--on-dark-muted); font: 400 .95rem/1.5 var(--font-body); margin-top: 6px; }
+@media (max-width: 850px) {
+  .band a + a { border-top: 1px solid var(--on-dark-rule); padding-top: 26px; }
+}

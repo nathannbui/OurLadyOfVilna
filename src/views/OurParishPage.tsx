@@ -1,40 +1,29 @@
-/** Our parish: its history and its pledge, each with a way in. */
-import PageHead from '../components/ui/PageHead';
+import ParishHero from './ParishHero';
+import Icon from '../components/ui/Icon';
 import { t, href, type Lang } from '../lib/i18n';
-import { history, mission, visible } from '../content/parish';
-import { pagePhoto } from '../lib/photos';
-import { cx } from '../lib/cx';
 import styles from './OurParishPage.module.css';
 
 export default function OurParishPage({ lang }: { lang: Lang }) {
   const s = t(lang);
+  const sections = [
+    { path: 'history', title: s.sub.history, image: 'hero-etching', text: s.history.title.replace('\n', ' ') },
+    { path: 'mission', title: s.sub.mission, image: 'contact-altar', text: s.mission.caption },
+  ];
   return (
     <>
-      <PageHead lang={lang} title={s.nav.ourParish} lede={s.ourParish.intro} photo={{ ...pagePhoto('street', lang), position: '50% 30%' }} />
-      <div className={cx('container page-body', styles.two)}>
-        <div>
-          <section className="block">
-            <h2><a href={href(lang, 'our-parish', 'history')}>{s.history.title.replace('\n', ' ')}</a></h2>
-            {visible(history) && <>
-              {!history.verified && <p className="notice">{s.unverifiedBanner}</p>}
-              <p className="reading">{history.text[lang]}</p>
-            </>}
-            <p><a className="more" href={href(lang, 'our-parish', 'history')}>{s.sub.history}</a></p>
-          </section>
-        </div>
-        <div>
-          <section className="block">
-            <h2><a href={href(lang, 'our-parish', 'mission')}>{s.mission.title}</a></h2>
-            {visible(mission) && <>
-              {!mission.verified && <p className="notice">{s.unverifiedBanner}</p>}
-              <figure className={styles.quote}>
-                <blockquote lang={lang}><p>{mission[lang][1]}</p></blockquote>
-                <figcaption>{s.mission.firstLine}</figcaption>
-              </figure>
-            </>}
-            <p><a className="more" href={href(lang, 'our-parish', 'mission')}>{s.mission.title}</a></p>
-          </section>
-        </div>
+      <ParishHero label="Worcester, Massachusetts" title={s.nav.ourParish} intro={s.ourParish.intro}
+        frame="portrait" image={{ src: '/images/parish-sanctuary.webp', alt: lang === 'vi'
+          ? 'Các linh mục cùng cộng đoàn cầu nguyện dưới Thánh giá tại cung thánh'
+          : 'Priests and parishioners in prayer beneath the sanctuary crucifix' }}
+        action={{ label: s.nav.massTimes, href: href(lang, 'mass-times') }} />
+      <div className={`container ${styles.grid}`}>
+        {sections.map(section => (
+          <a key={section.path} href={href(lang, 'our-parish', section.path)}>
+            <img src={`/images/${section.image}.webp`} alt="" />
+            <h2>{section.title}<Icon name="arrow" size={28} /></h2>
+            <p>{section.text}</p>
+          </a>
+        ))}
       </div>
     </>
   );

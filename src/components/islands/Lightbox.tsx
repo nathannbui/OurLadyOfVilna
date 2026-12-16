@@ -8,12 +8,18 @@ import { localize } from '../../lib/domain/content';
 import { t, type Lang } from '../../lib/i18n';
 import styles from './Lightbox.module.css';
 
-interface Props { lang: Lang; photos: Photo[] }
+type GalleryPhoto = Pick<Photo, 'id' | 'alt' | 'width' | 'height'> &
+  (Pick<Photo, 'fullKey' | 'thumbKey'> | { src: string });
 
-export default function Lightbox({ lang, photos }: Props) {
+interface Props { lang: Lang; photos: GalleryPhoto[]; feature?: boolean }
+
+const imageUrl = (photo: GalleryPhoto, thumbnail = false) =>
+  'src' in photo ? photo.src : `/media/${thumbnail ? photo.thumbKey : photo.fullKey}`;
+
+export default function Lightbox({ lang, photos, feature }: Props) {
   const s = t(lang).gallery;
   const dialog = useRef<HTMLDialogElement>(null);
-  const links = useRef<(HTMLAnchorElement | null)[]>([]);
+  const opener = useRef<HTMLElement | null>(null);
   const [i, setI] = useState(0);
   const touchX = useRef<number | null>(null);
   const n = photos.length;
@@ -21,7 +27,8 @@ export default function Lightbox({ lang, photos }: Props) {
   const current = photos[i];
   const alt = current ? localize(current.alt, lang) : null;
 
-  const open = (k: number) => (e: MouseEvent) => {
+  const open = (e: MouseEvent<HTMLElement>, k: number) => {
+    opener.current = e.currentTarget;
     e.preventDefault();
     setI(k);
     dialog.current?.showModal();
@@ -29,23 +36,28 @@ export default function Lightbox({ lang, photos }: Props) {
 
   return (
     <>
-      <ul className={styles.photos}>
+      <ul className={feature ? styles.feature : styles.photos}>
         {photos.map((p, k) => {
           const a = localize(p.alt, lang);
           return (
             <li key={p.id}>
-              <a ref={(el) => { links.current[k] = el; }} href={`/media/${p.fullKey}`} onClick={open(k)}>
-                <img src={`/media/${p.thumbKey}`} alt={a.text} lang={a.untranslated ? a.lang : undefined} width={p.width} height={p.height} loading="lazy" />
+              <a href={imageUrl(p)} onClick={(e) => open(e, k)}>
+                <img src={imageUrl(p, true)} alt={a.text} lang={a.untranslated ? a.lang : undefined} width={p.width} height={p.height} loading="lazy" />
               </a>
             </li>
           );
         })}
       </ul>
+      {feature && (
+        <button className={styles.viewAll} type="button" onClick={(e) => open(e, 0)} aria-haspopup="dialog">
+          {lang === 'vi' ? `Xem tất cả ${n} hình` : `View all ${n} photos`} <span aria-hidden="true">→</span>
+        </button>
+      )}
       <dialog
         ref={dialog}
         className={styles.dialog}
         aria-label={s.title}
-        onClose={() => links.current[i]?.focus()}
+        onClose={() => opener.current?.focus()}
         onKeyDown={(e) => { if (e.key === 'ArrowLeft') setI(wrap(i - 1)); if (e.key === 'ArrowRight') setI(wrap(i + 1)); }}
         onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}
         onTouchEnd={(e) => {
@@ -57,7 +69,7 @@ export default function Lightbox({ lang, photos }: Props) {
       >
         {current && alt && (
           <figure className={styles.figure}>
-            <img src={`/media/${current.fullKey}`} alt={alt.text} lang={alt.lang} />
+            <img src={imageUrl(current)} alt={alt.text} lang={alt.lang} />
             <figcaption aria-live="polite">{alt.text} ({i + 1} {s.of} {n})</figcaption>
           </figure>
         )}

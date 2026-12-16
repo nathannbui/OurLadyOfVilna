@@ -55,9 +55,9 @@ export default function SiteHeader({ lang, path }: Props) {
   const page = (seg: string) => (inSection(seg) ? 'page' : undefined);
 
   return (
-    <header className="masthead">
+    <header className="masthead" data-home={path === '/' || undefined}>
       <div className="container masthead__bar">
-        <a className="identity" href={href(lang)}>
+        <a className="identity" href={href(lang)} aria-label={path === '/' ? s.parishName : undefined}>
           <Icon name="facade" size={44} className="identity__mark" />
           <span className="identity__text">
             <span className="identity__name">{s.brandName}</span>
@@ -88,6 +88,7 @@ export default function SiteHeader({ lang, path }: Props) {
                 <li><a href={href(lang, 'mass-times')}>{s.nav.massTimes}</a></li>
                 <li><a href={href(lang, 'parish-life')}>{s.nav.parishLife}</a></li>
                 <li><a href={href(lang, 'our-parish')}>{s.nav.ourParish}</a></li>
+                <li><a href={href(lang, "our-parish", "history")}>{s.sub.history}</a></li>
                 <li><a href={href(lang, 'prayer-cards')}>{s.nav.prayerCards}</a></li>
                 <li><a href={href(lang, 'contact')}>{s.nav.contact}</a></li>
               </ul>

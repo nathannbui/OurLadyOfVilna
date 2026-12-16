@@ -1,9 +1,30 @@
-.two { display: grid; gap: 48px; }
-@media (min-width: 900px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 96px; } }
-.two > div > :global(.block) { margin-top: 0; }
-.two h2 a { text-decoration: none; }
-.two h2 a:hover { text-decoration: underline; }
-.quote { margin: 0 0 8px; }
-.quote blockquote { margin: 0; }
-.quote blockquote p { font: italic 400 clamp(1.5rem, 2.2vw, 1.875rem)/1.35 var(--font-serif); color: var(--burgundy); margin: 0 0 8px; max-width: 22em; }
-.quote figcaption { font-size: var(--text-sm); color: var(--umber); }
+.grid { display: grid; padding-block: clamp(40px, 5vw, 84px); }
+.grid a {
+  display: grid;
+  grid-template-columns: clamp(90px, 11vw, 154px) 1fr;
+  column-gap: clamp(20px, 2.5vw, 38px);
+  text-decoration: none;
+}
+.grid img {
+  grid-row: span 2;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  align-self: center;
+  border-radius: 50%;
+  outline: 1px solid var(--gold);
+  outline-offset: 4px;
+}
+.grid h2 { align-self: end; display: flex; align-items: center; gap: 16px; margin: 0 0 8px; font-size: clamp(1.8rem, 3vw, 2.75rem); }
+.grid svg { color: var(--bronze); flex: none; }
+.grid a:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.grid p { color: var(--copy); margin: 0; font: 400 1.25rem/1.45 var(--font-serif); }
+@media (min-width: 900px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .grid a:first-child { padding-right: 4vw; border-right: 1px solid var(--rule); }
+  .grid a:last-child { padding-left: 4vw; }
+}
+@media (max-width: 899px) {
+  .grid a + a { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 30px; }
+  .grid p { font-size: 1.1rem; }
+}

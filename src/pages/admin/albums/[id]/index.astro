@@ -93,7 +93,7 @@ const confirmPhoto = intParam(Astro.url.searchParams.get('photo'));
     {album.status === 'draft'
       ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit">Publish album</button></form>
       : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
-    {album.status === 'published' && <a class="button button--secondary" href={`/en/parish-life/gallery/${album.slug}/`}>View on website</a>}
+    {album.status === 'published' && <a class="button button--secondary" href={`/parish-life/gallery/${album.slug}/`}>View on website</a>}
     <a class="button button--danger button--small" href={`${self}?confirm=delete`}>Delete album…</a>
   </div>
 

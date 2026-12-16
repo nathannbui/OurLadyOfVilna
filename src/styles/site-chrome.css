@@ -1,4 +1,4 @@
-/* Masthead, footer and the photo-credits dialog: the site chrome rendered by SiteHeader and SiteFooter. */
+/* Site masthead and footer. */
 .masthead { background: var(--page); border-bottom: 1px solid var(--masthead-rule); position: relative; z-index: 10; }
 .masthead__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); min-height: 72px; }
 @media (min-width: 1100px) { .masthead__bar { min-height: 88px; } }
@@ -59,7 +59,7 @@ main:focus { outline: none; }
 
 .site-footer { background: var(--footer); color: var(--on-dark); border-top: 3px double color-mix(in srgb, var(--gold) 60%, transparent); }
 .site-footer .site-footer__mark { width: 48px; height: auto; color: var(--on-dark-label); margin-bottom: 18px; }
-.site-footer a, .site-footer .link-button { color: var(--on-dark); }
+.site-footer a { color: var(--on-dark); }
 .site-footer__grid { display: grid; gap: 28px; padding-block: 56px 36px; }
 @media (min-width: 800px) { .site-footer__grid { grid-template-columns: 1.4fr 1fr 1fr; align-items: start; } }
 .site-footer__name { font: 400 1.75rem/1.1 var(--font-serif); letter-spacing: -0.015em; margin: 0; }
@@ -68,27 +68,25 @@ main:focus { outline: none; }
 .site-footer address { font-style: normal; line-height: 1.7; }
 .site-footer address a { display: inline-flex; min-height: var(--tap); align-items: center; }
 .site-footer__links { list-style: none; margin: 0; padding: 0; }
-.site-footer__links a, .site-footer__links .link-button { display: inline-flex; align-items: center; min-height: var(--tap); }
+.site-footer__links a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .site-footer__small { padding-block: 18px 28px; border-top: 1px solid var(--on-dark-rule); color: var(--on-dark-muted); font-size: 0.875rem; }
 .site-footer__small p { margin: 0; }
 .site-footer__small { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
 .site-footer .site-footer__staff { color: var(--on-dark-muted); display: inline-flex; align-items: center; min-height: var(--tap); }
 .site-footer .site-footer__staff:hover { color: var(--on-dark); }
-.link-button {
-  background: none; border: 0; padding: 0; cursor: pointer;
-  font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+@media (max-width: 374px) {
+  .masthead__bar, .masthead__tools { gap: 4px; }
+  .identity__mark { display: none; }
+  .lang-switch { font-size: .875rem; }
 }
 
-.dialog {
-  width: min(416px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto;
-  margin: auto; padding: 24px 28px; border: 1px solid var(--rule); border-radius: var(--radius-lg);
-  background: var(--vellum); color: var(--walnut); box-shadow: 0 24px 60px rgb(56 44 37 / 0.25); font-size: var(--text-sm);
+@media (max-width: 699px) {
+  .masthead[data-home] { border-bottom: 0; }
+  .masthead[data-home] .masthead__bar { min-height: 72px; }
+  .masthead[data-home] .identity { min-width: var(--tap); }
+  .masthead[data-home] .identity__mark { display: block; width: 35px; }
+  .masthead[data-home] .identity__text { display: none; }
+  .masthead[data-home] .lang-switch { font-size: .95rem; gap: 7px; }
+  .masthead[data-home] .lang-switch svg { display: block; width: 19px; }
+  .masthead[data-home] .masthead__tools { gap: 14px; margin-right: -8px; }
 }
-.dialog::backdrop { background: rgb(56 44 37 / 0.35); }
-.dialog__head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
-.dialog h2 { font-size: 1.75rem; margin: 0 0 8px; }
-.dialog__close { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: -8px -12px 0 0; background: none; border: 0; color: var(--burgundy); cursor: pointer; border-radius: var(--radius); }
-.dialog__close:hover { background: var(--ivory); }
-.dialog__by { font-weight: 500; color: var(--bronze); }
-.dialog__links { list-style: none; padding: 0; margin: 0; }
-.dialog__links a { display: inline-flex; align-items: center; min-height: 40px; }
