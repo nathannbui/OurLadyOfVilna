@@ -97,7 +97,7 @@
   .welcomeName:lang(vi) { font-size: min(13.5vw, 4rem); line-height: 1.08; }
   .welcomeAlt { font-size: min(6.2vw, 1.8rem); margin: 0 0 8px; }
   .welcomeArt { grid-row: 3; max-width: 450px; }
-  .welcomeIntro { margin: 0; max-width: 21rem; font: 400 .96rem/1.62 var(--font-body); }
+  .welcomeIntro { margin: 16px 0 0; max-width: 21rem; font: 400 .96rem/1.62 var(--font-body); }
   .welcomeActions { justify-content: center; gap: 10px min(5vw, 22px); margin: clamp(36px, 9.5svh, 78px) 0 0; }
   .welcomeActions a { font-size: clamp(.8125rem, 3.5vw, .92rem); gap: 7px; text-decoration: none; }
   .welcomeActions a:global(.button) { min-height: 48px; padding: 0 min(3vw, 15px); border-radius: 8px; }
