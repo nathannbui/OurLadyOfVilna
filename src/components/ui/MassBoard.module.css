@@ -1,0 +1,14 @@
+.board { margin: 0; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; padding-block: 18px 20px; }
+.row + .row { border-top: 1px solid var(--board-rule); }
+.day { grid-column: 1 / -1; font: italic 400 1.1875rem/1.3 var(--font-serif); color: var(--board-day); margin-bottom: 4px; }
+.mass { margin: 0; display: flex; flex-direction: column; }
+.time { font: 400 clamp(2rem, 3vw, 2.5rem)/1.05 var(--font-serif); letter-spacing: -0.02em; color: var(--board-time); font-variant-numeric: lining-nums; }
+.time small { font: 500 0.875rem/1 var(--font-body); letter-spacing: 0.02em; }
+.language { font-size: 0.9375rem; color: var(--board-lang); margin-top: 4px; }
+@media (min-width: 700px) {
+  .row { grid-template-columns: 10.5rem repeat(2, minmax(0, 13rem)); align-items: baseline; }
+  .day { grid-column: auto; margin: 0; }
+}
+.light { --board-rule: var(--rule); --board-day: var(--bronze); --board-time: var(--burgundy); --board-lang: var(--copy); }
+.dark { --board-rule: var(--on-dark-rule); --board-day: var(--on-dark-label); --board-time: var(--on-dark); --board-lang: var(--on-dark-muted); }

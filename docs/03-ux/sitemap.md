@@ -50,17 +50,12 @@ flowchart TD
 7. Livestream link.
 8. Short "New here?" welcome with directions.
 
-## URL scheme (proposed)
+## URL scheme (decided, D-26)
 
-| Page | English | Vietnamese |
-| --- | --- | --- |
-| Home | `/en/` | `/vi/` |
-| Worship | `/en/worship/` | `/vi/worship/` |
-| Baptism | `/en/sacraments/baptism/` | `/vi/sacraments/baptism/` |
-| Announcement | `/en/news/2027-01-picnic/` | `/vi/news/2027-01-picnic/` |
-
-Same slug in both languages, only the prefix changes. It keeps the language switcher trivial (FR-02) and links
-stable. The trade-off is that Vietnamese URLs are in English; revisit if research shows it matters.
+One address per page in both languages: `/`, `/mass-times/`, `/parish-life/news/2027-01-picnic/`. The page is
+shown in the visitor's language (their choice, saved in a cookie, then their browser's language, then English).
+The language switch goes to `/vi/…` or `/en/…`, which saves the choice and returns to the same plain address.
+Trade-offs: search engines index one language, and a shared link opens in the reader's own language.
 
 ## Questions for the card sort
 

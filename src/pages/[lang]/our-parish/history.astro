@@ -1,39 +1,9 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageHead from '../../../components/PageHead.astro';
-import Verified from '../../../components/Verified.astro';
-import Timeline from '../../../components/Timeline.astro';
-import { langPaths } from '../../../lib/page';
-import { t, type Lang } from '../../../lib/i18n';
-import { history, links } from '../../../content/parish';
-export const prerender = true;
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
-const s = t(lang);
+import HistoryPage from '../../../views/HistoryPage';
+import { langParam, notFound } from '../../../lib/page';
+import { t } from '../../../lib/i18n';
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 ---
-<Base lang={lang} title={s.sub.history}>
-  <PageHead lang={lang} title={s.history.title.replace('\n', ' ')} parent={{ label: s.nav.ourParish, path: ['our-parish'] }} />
-  <div class="container page-body">
-    <Verified lang={lang} block={history} showDate>
-      <div class="split">
-        <div>
-          <p class="reading first">{history.text[lang]}</p>
-          <p><a class="more" href={links.centennialStory} rel="noopener noreferrer">{s.history.readStory}</a></p>
-        </div>
-        <figure class="photo">
-          <img src="/images/church-sterling-street.webp" alt={s.history.photoAlt} width="1114" height="899" loading="eager" decoding="async" />
-          <figcaption>{s.contact.streetCaption}</figcaption>
-        </figure>
-      </div>
-      <div class="dates">
-        <h2>{s.history.dates}</h2>
-        <Timeline lang={lang} items={history.timeline} label={s.history.dates} />
-      </div>
-    </Verified>
-  </div>
-</Base>
-<style>
-  .first::first-letter { float: left; font-size: 4.2em; line-height: 0.82; padding: 0.06em 0.1em 0 0; color: var(--burgundy); }
-  .dates { margin-top: clamp(48px, 6vw, 80px); }
-  .dates h2 { font-size: 1.75rem; margin-bottom: 20px; }
-</style>
+<Base lang={lang} title={t(lang).sub.history}><HistoryPage lang={lang} /></Base>

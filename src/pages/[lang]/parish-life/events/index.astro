@@ -1,30 +1,11 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageHead from '../../../../components/PageHead.astro';
-import EventCard from '../../../../components/EventCard.astro';
+import EventsPage from '../../../../views/EventsPage';
 import { langParam, notFound } from '../../../../lib/page';
-import { t, type Lang } from '../../../../lib/i18n';
+import { t } from '../../../../lib/i18n';
 import { publicEvents } from '../../../../lib/db';
-const maybe = langParam(Astro.params);
-if (!maybe) return notFound();
-const lang: Lang = maybe;
-const s = t(lang);
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 const { upcoming, past } = await publicEvents();
 ---
-<Base lang={lang} title={s.news.upcoming}>
-  <PageHead lang={lang} title={s.news.upcoming} parent={{ label: s.news.back, path: ['parish-life', 'news'] }} />
-  <div class="container page-body narrow">
-    {upcoming.length ? <ul class="entries">{upcoming.map((e) => <li><EventCard lang={lang} event={e} headingLevel="h2" /></li>)}</ul> : <p class="muted">{s.news.noEvents}</p>}
-    {past.length > 0 && (
-      <section aria-labelledby="past-h" class="past">
-        <h2 id="past-h">{s.news.past}</h2>
-        <ul class="entries">{past.map((e) => <li><EventCard lang={lang} event={e} /></li>)}</ul>
-      </section>
-    )}
-  </div>
-</Base>
-<style>
-  .narrow > * { max-width: 48rem; }
-  .past { margin-top: 56px; }
-  .past > h2 { font-size: 1.75rem; }
-</style>
+<Base lang={lang} title={t(lang).news.upcoming}><EventsPage lang={lang} upcoming={upcoming} past={past} /></Base>

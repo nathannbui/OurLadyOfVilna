@@ -1,47 +1,13 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageHead from '../../../components/PageHead.astro';
-import AutoNote from '../../../components/AutoNote.astro';
-import Text from '../../../components/Text.astro';
+import LivestreamPage from '../../../views/LivestreamPage';
 import { langParam, notFound } from '../../../lib/page';
-import { t, type Lang } from '../../../lib/i18n';
+import { t } from '../../../lib/i18n';
 import { listLivestreams } from '../../../lib/db';
 import { contact, visible } from '../../../content/parish';
-const maybe = langParam(Astro.params);
-if (!maybe) return notFound();
-const lang: Lang = maybe;
-const s = t(lang);
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 const streams = await listLivestreams(true);
 const fallback = visible(contact) ? contact.facebookUrl : null;
 ---
-<Base lang={lang} title={s.livestream.title}>
-  <PageHead lang={lang} title={s.livestream.title} lede={s.livestream.intro} parent={{ label: s.nav.massTimes, path: ['mass-times'] }} />
-  <div class="container page-body">
-    {/* FR-51 and US-12: always a direct link; no embedded player is needed for this to work. */}
-    {streams.length ? (
-      <ul class="streams">
-        {streams.map((ls) => (
-          <li>
-            <h2>{(ls.label.en || ls.label.vi) ? <Text lang={lang} value={ls.label} /> : s.livestream.watch}</h2>
-            {(ls.scheduleNote.en || ls.scheduleNote.vi) && <p class="streams__note"><Text lang={lang} value={ls.scheduleNote} /></p>}
-            <AutoNote lang={lang} values={[ls.label, ls.scheduleNote]} variant="tag" />
-            <a class="button" href={ls.url} rel="noopener noreferrer" target="_blank">{s.livestream.watch}<span class="visually-hidden"> ({s.livestream.opensFacebook})</span></a>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <>
-        <p class="notice">{s.livestream.none}</p>
-        {fallback && <a class="button" href={fallback} rel="noopener noreferrer" target="_blank">{s.livestream.watch}</a>}
-      </>
-    )}
-  </div>
-</Base>
-<style>
-  .streams { list-style: none; margin: 0; padding: 0; max-width: 44rem; }
-  .streams li { padding-block: 24px 28px; }
-  .streams li + li { border-top: 1px solid var(--rule); }
-  .streams h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); margin-bottom: 6px; }
-  .streams__note { color: var(--copy); font-size: 1.0625rem; margin-bottom: 6px; }
-  .streams .button { margin-top: 12px; }
-</style>
+<Base lang={lang} title={t(lang).livestream.title}><LivestreamPage lang={lang} streams={streams} fallback={fallback} /></Base>

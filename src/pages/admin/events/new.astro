@@ -1,6 +1,6 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
-import EventForm from '../../../components/admin/EventForm.astro';
+import EventForm from '../../../components/admin/EventForm';
 import { readEvent } from '../../../lib/admin-events';
 import { createEvent, setEventImage, audit } from '../../../lib/db';
 import { storeUpload } from '../../../lib/storage';
@@ -27,3 +27,8 @@ if (Astro.request.method === 'POST') {
 }
 ---
 <Admin title="New event" errors={errors}><EventForm item={partial} submit="Save draft" /></Admin>
+
+<script>
+  import { enhanceSingleImageInputs } from '../../../scripts/resize';
+  enhanceSingleImageInputs();
+</script>

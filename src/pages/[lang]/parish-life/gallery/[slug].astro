@@ -1,26 +1,18 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageHead from '../../../../components/PageHead.astro';
-import AutoNote from '../../../../components/AutoNote.astro';
-import Lightbox from '../../../../components/Lightbox.astro';
+import AlbumPage from '../../../../views/AlbumPage';
+import Lightbox from '../../../../components/islands/Lightbox';
 import { langParam, notFound } from '../../../../lib/page';
-import { t, type Lang } from '../../../../lib/i18n';
 import { getAlbumBySlug, albumPhotos } from '../../../../lib/db';
 import { localize } from '../../../../lib/domain/content';
-const maybe = langParam(Astro.params);
-if (!maybe) return notFound();
-const lang: Lang = maybe;
-const s = t(lang);
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 const album = await getAlbumBySlug(Astro.params.slug ?? '');
 if (!album || album.status !== 'published') return notFound();
 const photos = await albumPhotos(album.id);
-const title = localize(album.title, lang);
 ---
-<Base lang={lang} title={title.text}>
-  <PageHead lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} parent={{ label: s.gallery.title, path: ['parish-life', 'gallery'] }} />
-  <div class="container page-body">
-    {title.untranslated && <p class="badge badge--warn">{s.untranslated}</p>}
-    <AutoNote lang={lang} values={[album.title]} />
-    <Lightbox lang={lang} photos={photos} />
-  </div>
+<Base lang={lang} title={localize(album.title, lang).text}>
+  <AlbumPage lang={lang} album={album}>
+    <Lightbox slot="photos" client:visible lang={lang} photos={photos} />
+  </AlbumPage>
 </Base>

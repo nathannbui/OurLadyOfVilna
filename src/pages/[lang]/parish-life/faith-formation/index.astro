@@ -1,47 +1,10 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageHead from '../../../../components/PageHead.astro';
-import Verified from '../../../../components/Verified.astro';
-import OfficeNote from '../../../../components/OfficeNote.astro';
-import { langPaths } from '../../../../lib/page';
-import { t, href, type Lang } from '../../../../lib/i18n';
-import { religiousEducation as re, sacraments, visible } from '../../../../content/parish';
-import { pagePhoto } from '../../../../lib/photos';
-export const prerender = true;
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
+import FaithFormationPage from '../../../../views/FaithFormationPage';
+import { langParam, notFound } from '../../../../lib/page';
+import { t } from '../../../../lib/i18n';
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 const s = t(lang);
-const sacramentPages = sacraments.filter(visible); // FR-21
 ---
-<Base lang={lang} title={s.sub.faithFormation} description={s.life.faithText}>
-  <PageHead lang={lang} title={s.sub.faithFormation} lede={s.life.faithText} parent={{ label: s.nav.parishLife, path: ['parish-life'] }} photo={pagePhoto('entrance', lang)} />
-  <div class="container page-body split">
-    <div>
-      {visible(re) && (re.schedule || re.ages || re.fees) && (
-        <Verified lang={lang} block={re} showDate quiet>
-          {re.schedule && <section class="block"><h2>{s.re.schedule}</h2><p>{re.schedule[lang]}</p></section>}
-          {re.ages && <section class="block"><h2>{s.re.ages}</h2><p>{re.ages[lang]}</p></section>}
-          {re.fees && <section class="block"><h2>{s.re.fees}</h2><p>{re.fees[lang]}</p></section>}
-        </Verified>
-      )}
-      {/* FR-81, FR-82, BR-02: a printable PDF only. No form, upload or email-to-submit here, ever. */}
-      <section class="block">
-        <h2>{s.re.register}</h2>
-        <p class="reading">{re.register[lang]}</p>
-        <p class="small muted">{s.re.paperOnly}</p>
-        {re.formPdf && <a class="button" href={re.formPdf} download>{s.re.form}</a>}
-      </section>
-      {sacramentPages.length > 0 && (
-        <section class="block">
-          <h2>{s.sub.sacraments}</h2>
-          <ul class="links">{sacramentPages.map((x) => <li><a href={href(lang, 'parish-life', 'faith-formation', x.slug)}>{x.title[lang]}</a></li>)}</ul>
-        </section>
-      )}
-    </div>
-    <aside class="side"><OfficeNote lang={lang} /></aside>
-  </div>
-</Base>
-<style>
-  .links { list-style: none; padding: 0; }
-  .links a { display: inline-flex; min-height: var(--tap); align-items: center; font: 400 1.375rem/1.3 var(--font-serif); }
-</style>
+<Base lang={lang} title={s.sub.faithFormation} description={s.life.faithText}><FaithFormationPage lang={lang} /></Base>

@@ -1,9 +1,8 @@
 import type { APIRoute } from 'astro';
-import { LANGS } from '../lib/i18n';
 import { publicAnnouncements, publicEvents, listAlbums } from '../lib/db';
 import { sacraments, visible } from '../content/parish';
 
-/** NFR-14: both languages, with alternates. */
+/** NFR-14 and D-26: one address per page; the language follows the visitor's choice. */
 export const GET: APIRoute = async ({ site, url }) => {
   const origin = (site ?? url).origin;
   const [ann, ev, albums] = await Promise.all([publicAnnouncements(), publicEvents(), listAlbums(true)]);
@@ -16,9 +15,8 @@ export const GET: APIRoute = async ({ site, url }) => {
     ...ev.upcoming.map((e) => `parish-life/events/${e.slug}`),
     ...albums.map((a) => `parish-life/gallery/${a.slug}`),
   ];
-  const loc = (lang: string, p: string) => `${origin}/${lang}/${p ? `${p}/` : ''}`;
-  const body = paths.flatMap((p) => LANGS.map((lang) => `<url><loc>${loc(lang, p)}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${loc(l, p)}"/>`).join('')}</url>`)).join('');
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${body}</urlset>`, {
+  const body = paths.map((p) => `<url><loc>${origin}/${p ? `${p}/` : ''}</loc></url>`).join('');
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`, {
     headers: { 'content-type': 'application/xml; charset=utf-8' },
   });
 };

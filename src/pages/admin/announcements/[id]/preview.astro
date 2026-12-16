@@ -1,8 +1,8 @@
 ---
 /** US-25 / FR-104: a draft rendered in the public layout, visible only behind the dashboard. */
 import Base from '../../../../layouts/Base.astro';
-import PageHead from '../../../../components/PageHead.astro';
-import Text from '../../../../components/Text.astro';
+import PageHead from '../../../../components/ui/PageHead';
+import Text from '../../../../components/ui/Text';
 import { getAnnouncement, announcementDate } from '../../../../lib/db';
 import { intParam } from '../../../../lib/forms';
 import { localize } from '../../../../lib/domain/content';
@@ -13,7 +13,7 @@ if (!item) return new Response('Not found', { status: 404 });
 const lang = Astro.url.searchParams.get('lang') === 'vi' ? 'vi' : 'en';
 const s = t(lang);
 ---
-<Base lang={lang} title={localize(item.title, lang).text} alternate={false}>
+<Base lang={lang} title={localize(item.title, lang).text}>
   <div class="container"><p class="preview-bar"><strong>Preview.</strong> {item.status === 'draft' ? 'This draft is not on the public website.' : 'This is how it looks on the website.'} <a href={`/admin/announcements/${item.id}/`}>Back to editing</a></p></div>
   <PageHead lang={lang} title={localize(item.title, lang).text} parent={{ label: s.news.back, path: ['parish-life', 'news'] }} />
   <div class="container page-body">

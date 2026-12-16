@@ -1,0 +1,11 @@
+.frame { margin: 0; }
+.box { position: relative; aspect-ratio: 4 / 5; }
+.line { position: absolute; inset: 16px -16px -16px 16px; width: 100%; height: 100%; fill: none; stroke: var(--gold); stroke-width: 1px; z-index: 0; }
+.img {
+  position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask: var(--lancet) center / 100% 100% no-repeat; mask: var(--lancet) center / 100% 100% no-repeat;
+}
+/* Focal points as classes: inline styles are blocked by the Content Security Policy. */
+.p50x20 { object-position: 50% 20%; } .p50x30 { object-position: 50% 30%; } .p50x40 { object-position: 50% 40%; }
+.p50x50 { object-position: 50% 50%; } .p55x50 { object-position: 55% 50%; }
+.caption { margin-top: 30px; font: italic 400 0.9375rem/1.5 var(--font-serif); color: var(--umber); }

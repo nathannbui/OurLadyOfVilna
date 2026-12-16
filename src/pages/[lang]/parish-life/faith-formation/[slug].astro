@@ -1,29 +1,12 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageHead from '../../../../components/PageHead.astro';
-import Verified from '../../../../components/Verified.astro';
-import OfficeNote from '../../../../components/OfficeNote.astro';
-import { LANGS, t, type Lang } from '../../../../lib/i18n';
+import SacramentPage from '../../../../views/SacramentPage';
+import { langParam, notFound } from '../../../../lib/page';
 import { sacraments, visible } from '../../../../content/parish';
-export const prerender = true;
-// FR-21: an unverified sacrament page is not built at all on the live site.
-export function getStaticPaths() {
-  return LANGS.flatMap((lang) => sacraments.filter(visible).map((x) => ({ params: { lang, slug: x.slug }, props: { x } })));
-}
-const { x } = Astro.props as { x: (typeof sacraments)[number] };
-const lang = Astro.params.lang as Lang;
-const s = t(lang);
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
+// FR-21: an unverified sacrament page does not exist on the live site.
+const x = sacraments.find((s) => s.slug === Astro.params.slug && visible(s));
+if (!x) return notFound();
 ---
-<Base lang={lang} title={x.title[lang]} description={x.intro[lang]}>
-  <PageHead lang={lang} title={x.title[lang]} lede={x.intro[lang]} parent={{ label: s.sub.faithFormation, path: ['parish-life', 'faith-formation'] }} />
-  <div class="container page-body split">
-    <div>
-      <Verified lang={lang} block={x} showDate>
-        <section class="block"><h2>{s.sacraments.requirements}</h2><ul class="reading">{x.requirements[lang].map((r) => <li>{r}</li>)}</ul></section>
-        <section class="block"><h2>{s.sacraments.steps}</h2><ol class="reading">{x.steps[lang].map((r) => <li>{r}</li>)}</ol></section>
-        <section class="block"><h2>{s.sacraments.contact}</h2><p class="reading">{x.contact[lang]}</p></section>
-      </Verified>
-    </div>
-    <aside class="side"><OfficeNote lang={lang} /></aside>
-  </div>
-</Base>
+<Base lang={lang} title={x.title[lang]} description={x.intro[lang]}><SacramentPage lang={lang} x={x} /></Base>

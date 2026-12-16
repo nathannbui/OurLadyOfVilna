@@ -1,15 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import PrayerFan from '../../components/PrayerFan.astro';
-import { langPaths } from '../../lib/page';
-import { t, type Lang } from '../../lib/i18n';
-export const prerender = true;
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
-const s = t(lang);
+import PrayerCardsPage from '../../views/PrayerCardsPage';
+import PrayerFan from '../../components/islands/PrayerFan';
+import { langParam, notFound } from '../../lib/page';
+import { t } from '../../lib/i18n';
+import { visiblePrayerCards } from '../../content/parish';
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 ---
-<Base lang={lang} title={s.prayer.title}>
-  <PageHead lang={lang} title={s.prayer.title} />
-  <div class="container page-body"><PrayerFan lang={lang} headingLevel="h2" /></div>
+<Base lang={lang} title={t(lang).prayer.title}>
+  <PrayerCardsPage lang={lang}>
+    <PrayerFan slot="fan" client:visible lang={lang} cards={visiblePrayerCards()} headingLevel="h2" />
+  </PrayerCardsPage>
 </Base>

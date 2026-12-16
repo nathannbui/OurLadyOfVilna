@@ -12,15 +12,19 @@ export const isLang = (v: unknown): v is Lang => v === 'en' || v === 'vi';
 export const otherLang = (l: Lang): Lang => (l === 'en' ? 'vi' : 'en');
 
 /** FR-02: the same page in the other language. Paths are `/{lang}/...` with identical slugs. */
+/**
+ * D-26: every page has one address in both languages ("/mass-times/"). The language switch links to the same
+ * address under /en/ or /vi/; the middleware remembers that choice and redirects back to the plain address.
+ */
 export function switchPath(pathname: string, to: Lang): string {
   const rest = pathname.replace(/^\/(en|vi)(?=\/|$)/, '');
   return `/${to}${rest || '/'}`;
 }
 
-/** Builds a localized path: href('vi', 'worship') → "/vi/worship/". */
-export function href(lang: Lang, ...segments: string[]): string {
+/** Builds a page path: href(lang, 'mass-times') → "/mass-times/". The language is kept for call sites' clarity. */
+export function href(_lang: Lang, ...segments: string[]): string {
   const path = segments.filter(Boolean).join('/');
-  return `/${lang}/${path ? `${path}/` : ''}`;
+  return `/${path ? `${path}/` : ''}`;
 }
 
 /** FR-03 and US-01 AC3: cookie first, then the browser's languages, then English. */
@@ -133,7 +137,7 @@ const en = {
     directory: 'Parish directory', directions: 'Get directions', facebook: 'Facebook page',
   },
   footer: {
-    diocese: 'Diocese of Worcester', visit: 'Visit us', contact: 'Contact', directory: 'Parish directory', office: 'Parish office phone and hours',
+    diocese: 'Diocese of Worcester', visit: 'Visit us', contact: 'Contact', directory: 'Parish directory', office: 'Parish office phone and hours', staff: 'Staff sign-in',
     credits: 'Photo credits', top: 'Back to top', privacy: 'This website uses no tracking cookies. It remembers your language choice on this device only.',
   },
   credits: {
@@ -248,7 +252,7 @@ const vi: Dict = {
     directory: 'Danh bạ giáo xứ', directions: 'Chỉ đường', facebook: 'Trang Facebook',
   },
   footer: {
-    diocese: 'Giáo phận Worcester', visit: 'Địa chỉ', contact: 'Liên hệ', directory: 'Danh bạ giáo xứ', office: 'Điện thoại và giờ văn phòng giáo xứ',
+    diocese: 'Giáo phận Worcester', visit: 'Địa chỉ', contact: 'Liên hệ', directory: 'Danh bạ giáo xứ', office: 'Điện thoại và giờ văn phòng giáo xứ', staff: 'Đăng nhập cho nhân viên',
     credits: 'Nguồn hình ảnh', top: 'Về đầu trang', privacy: 'Trang mạng này không dùng cookie theo dõi. Trang chỉ ghi nhớ ngôn ngữ quý vị chọn trên thiết bị này.',
   },
   credits: {

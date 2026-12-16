@@ -1,29 +1,11 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageHead from '../../../../components/PageHead.astro';
-import AnnouncementCard from '../../../../components/AnnouncementCard.astro';
-import EventCard from '../../../../components/EventCard.astro';
+import NewsPage from '../../../../views/NewsPage';
 import { langParam, notFound } from '../../../../lib/page';
-import { t, href, type Lang } from '../../../../lib/i18n';
+import { t } from '../../../../lib/i18n';
 import { publicAnnouncements, publicEvents } from '../../../../lib/db';
-const maybe = langParam(Astro.params);
-if (!maybe) return notFound();
-const lang: Lang = maybe;
-const s = t(lang);
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 const [items, events] = await Promise.all([publicAnnouncements(), publicEvents()]);
 ---
-<Base lang={lang} title={s.news.title}>
-  <PageHead lang={lang} title={s.news.title} parent={{ label: s.nav.parishLife, path: ['parish-life'] }} />
-  <div class="container page-body split">
-    <section aria-labelledby="ev-h">
-      <h2 id="ev-h">{s.news.upcoming}</h2>
-      {events.upcoming.length ? <ul class="entries">{events.upcoming.map((e) => <li><EventCard lang={lang} event={e} /></li>)}</ul> : <p class="muted">{s.news.noEvents}</p>}
-      <p><a class="more" href={href(lang, 'parish-life', 'events')}>{s.news.past}</a></p>
-    </section>
-    <section aria-labelledby="ann-h">
-      <h2 id="ann-h">{s.news.announcements}</h2>
-      {items.length ? <ul class="entries">{items.map((a) => <li><AnnouncementCard lang={lang} item={a} /></li>)}</ul> : <p class="muted">{s.news.none}</p>}
-    </section>
-  </div>
-</Base>
-<style>h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); margin-bottom: 8px; }</style>
+<Base lang={lang} title={t(lang).news.title}><NewsPage lang={lang} items={items} upcoming={events.upcoming} /></Base>

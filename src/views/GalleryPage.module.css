@@ -1,0 +1,6 @@
+.albums { list-style: none; padding: 0; display: grid; gap: 40px 32px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.albums a { display: block; text-decoration: none; }
+.albums img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; margin-bottom: 16px; padding: 8px; background: var(--vellum); box-shadow: 0 1px 0 var(--rule), 0 18px 36px -22px rgb(56 44 37 / 0.45); }
+.meta { margin: 0; color: var(--umber); font-size: var(--text-sm); }
+.title { font-size: 1.6rem; margin-bottom: 4px; }
+.albums a:hover .title { text-decoration: underline; text-decoration-thickness: 1px; }

@@ -5,7 +5,7 @@ Decisions: [ADR-001](../adr/ADR-001-technology-stack.md) (stack), [ADR-002](../a
 
 ## Shape
 
-One Cloudflare Worker serves everything: prerendered static pages, on-demand public pages, `/media/*`, and the
+One Cloudflare Worker serves everything: public pages (rendered on request, in React views, ADR-005), `/media/*`, and the
 `/admin` dashboard behind Cloudflare Access. D1 holds the data; R2 holds files.
 
 ## Data model (`migrations/0001_init.sql`)

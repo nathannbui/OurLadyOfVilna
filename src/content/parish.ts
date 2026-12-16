@@ -179,9 +179,9 @@ export const ministries: Verified & { groups: { name: T; description: T; contact
 };
 
 /**
- * Prayer cards. "Peace" is the design's own prayer. The other four are drafts written to match their
- * card images: they need the parish's approval (and the reviewer's, for Vietnamese) before they appear
- * on the live site. Only `approved` cards are shown in production.
+ * Prayer cards. "Peace" is the design's own prayer; the other four were written to match their card images.
+ * All five were approved for the live site in December 2026. Only `approved` cards are shown in production,
+ * so a new card stays a draft (visible in preview builds only) until someone sets `approved: true`.
  */
 export interface PrayerCard {
   id: 'hope' | 'love' | 'mercy' | 'faith' | 'peace';
@@ -194,7 +194,7 @@ export interface PrayerCard {
 }
 export const prayerCards: PrayerCard[] = [
   {
-    id: 'hope', approved: false, image: '/images/card-hope.webp',
+    id: 'hope', approved: true, image: '/images/card-hope.webp',
     title: { en: 'Hope', vi: 'Hy vọng' }, caption: { en: 'A path of light', vi: 'Con đường ánh sáng' },
     heading: { en: 'A prayer for hope', vi: 'Xin ơn hy vọng' },
     prayer: {
@@ -203,7 +203,7 @@ export const prayerCards: PrayerCard[] = [
     },
   },
   {
-    id: 'mercy', approved: false, image: '/images/card-mercy.webp',
+    id: 'mercy', approved: true, image: '/images/card-mercy.webp',
     title: { en: 'Mercy', vi: 'Lòng thương xót' }, caption: { en: 'Eyes that see', vi: 'Đôi mắt biết nhìn' },
     heading: { en: 'A prayer for mercy', vi: 'Xin ơn thương xót' },
     prayer: {
@@ -221,7 +221,7 @@ export const prayerCards: PrayerCard[] = [
     },
   },
   {
-    id: 'faith', approved: false, image: '/images/card-faith.webp',
+    id: 'faith', approved: true, image: '/images/card-faith.webp',
     title: { en: 'Faith', vi: 'Đức tin' }, caption: { en: 'Clear as crystal', vi: 'Trong như pha lê' },
     heading: { en: 'A prayer for faith', vi: 'Xin ơn đức tin' },
     prayer: {
@@ -230,7 +230,7 @@ export const prayerCards: PrayerCard[] = [
     },
   },
   {
-    id: 'love', approved: false, image: '/images/card-love.webp',
+    id: 'love', approved: true, image: '/images/card-love.webp',
     title: { en: 'Love', vi: 'Yêu thương' }, caption: { en: 'Hands aglow', vi: 'Đôi tay rực sáng' },
     heading: { en: 'A prayer for love', vi: 'Xin ơn yêu thương' },
     prayer: {

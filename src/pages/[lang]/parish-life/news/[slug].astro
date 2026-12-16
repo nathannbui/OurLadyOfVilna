@@ -1,31 +1,13 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import PageHead from '../../../../components/PageHead.astro';
-import AutoNote from '../../../../components/AutoNote.astro';
-import Text from '../../../../components/Text.astro';
+import AnnouncementPage from '../../../../views/AnnouncementPage';
 import { langParam, notFound } from '../../../../lib/page';
-import { t, formatDate, type Lang } from '../../../../lib/i18n';
-import { getAnnouncementBySlug, announcementDate } from '../../../../lib/db';
+import { getAnnouncementBySlug } from '../../../../lib/db';
 import { isPubliclyVisible, localize } from '../../../../lib/domain/content';
 import { excerpt } from '../../../../lib/markup';
-const maybe = langParam(Astro.params);
-if (!maybe) return notFound();
-const lang: Lang = maybe;
-const s = t(lang);
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 const item = await getAnnouncementBySlug(Astro.params.slug ?? '');
 if (!item || !isPubliclyVisible(item, new Date())) return notFound();
-const title = localize(item.title, lang);
 ---
-<Base lang={lang} title={title.text} description={excerpt(localize(item.body, lang).text)}>
-  <PageHead lang={lang} title={title.text} titleLang={title.untranslated ? title.lang : undefined} parent={{ label: s.news.back, path: ['parish-life', 'news'] }}>
-    <p class="item__meta">
-      {item.kind === 'schedule_change' && <><span class="badge badge--warn">{s.news.scheduleChange}</span>{' '}</>}
-      {s.news.posted} {formatDate(announcementDate(item), lang, { dateStyle: 'long' })}
-    </p>
-  </PageHead>
-  <div class="container page-body">
-    <AutoNote lang={lang} values={[item.title, item.body]} />
-    <div class="body reading"><Text lang={lang} value={item.body} rich /></div>
-  </div>
-</Base>
-<style>.body { max-width: 36em; } .item__meta { margin: 0; color: var(--umber); }</style>
+<Base lang={lang} title={localize(item.title, lang).text} description={excerpt(localize(item.body, lang).text)}><AnnouncementPage lang={lang} item={item} /></Base>

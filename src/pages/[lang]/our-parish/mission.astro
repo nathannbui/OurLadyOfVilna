@@ -1,41 +1,9 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageHead from '../../../components/PageHead.astro';
-import Verified from '../../../components/Verified.astro';
-import { langPaths } from '../../../lib/page';
-import { t, type Lang } from '../../../lib/i18n';
-import { mission } from '../../../content/parish';
-import { pagePhoto } from '../../../lib/photos';
-export const prerender = true;
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
-const s = t(lang);
-// D-05: the Vietnamese pledge is the original. On the English page it is printed beside the translation.
-const garden = pagePhoto('garden', lang);
+import MissionPage from '../../../views/MissionPage';
+import { langParam, notFound } from '../../../lib/page';
+import { t } from '../../../lib/i18n';
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 ---
-<Base lang={lang} title={s.mission.title}>
-  <PageHead lang={lang} title={s.mission.title} lede={s.mission.caption} parent={{ label: s.nav.ourParish, path: ['our-parish'] }} photo={garden} />
-  <div class="container page-body">
-    <Verified lang={lang} block={mission} showDate>
-      {lang === 'en' ? (
-        <>
-          <div class="parallel">
-            <div><ol class="pledge" lang="en">{mission.en.map((l) => <li>{l}</li>)}</ol></div>
-            <div><h2 class="parallel__h">{s.mission.original}</h2><ol class="pledge pledge--original" lang="vi">{mission.vi.map((l) => <li>{l}</li>)}</ol></div>
-          </div>
-          <p class="small muted">{s.mission.originalNote}</p>
-        </>
-      ) : (
-        <ol class="pledge" lang="vi">{mission.vi.map((l) => <li>{l}</li>)}</ol>
-      )}
-    </Verified>
-  </div>
-</Base>
-<style>
-  .pledge { list-style: none; margin: 0 0 24px; padding: 0; counter-reset: none; }
-  .pledge li { font: 400 clamp(1.3125rem, 1.8vw, 1.5rem)/1.5 var(--font-serif); color: var(--walnut); margin-bottom: 16px; max-width: 30em; }
-  .pledge--original li { font-size: 1.1875rem; font-style: italic; color: var(--copy); }
-  .parallel { display: grid; gap: 40px; }
-  @media (min-width: 900px) { .parallel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; } .parallel__h { margin-top: -2.4rem; } }
-  .parallel__h { font: 500 0.9375rem/1.5 var(--font-body); color: var(--bronze); margin-bottom: 12px; }
-</style>
+<Base lang={lang} title={t(lang).mission.title}><MissionPage lang={lang} /></Base>

@@ -1,0 +1,66 @@
+/* Prayer cards (D-23). The fcd-* block is Construct Design's fan-cards CSS, unchanged except the parish theme. */
+.prayer { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 900px) { .prayer { grid-template-columns: minmax(0, 575px) minmax(0, 575px); justify-content: space-between; gap: 73px; } }
+.prayer__text h1, .prayer__text h2 { margin: 19px 0; }
+.prayer__text h1 { font-size: clamp(2.4375rem, 4.1vw, 3.69rem); letter-spacing: -0.049em; color: var(--burgundy); }
+.prayer__text p:not(.badge) { font: 400 clamp(1.375rem, 1.75vw, 1.575rem)/1.5 var(--font-serif); letter-spacing: -0.02em; color: var(--copy); max-width: 36ch; }
+.prayer__controls { display: flex; align-items: center; gap: 18px; margin-top: 26px; }
+.round {
+  display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%;
+  border: 1px solid var(--ring); background: transparent; color: var(--burgundy); cursor: pointer;
+}
+.round:hover { background: var(--vellum); border-color: var(--burgundy); }
+.prayer__count { margin: 0; min-width: 57px; font: 400 1rem/1 var(--font-serif); color: var(--burgundy); letter-spacing: 0.04em; }
+.prayer__slash { color: var(--bronze); margin: 0 7px; }
+.prayer__fan { display: flex; flex-direction: column; align-items: center; }
+.prayer__playback { display: flex; gap: 20px; margin-top: 4px; }
+.link-quiet { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 6px; background: none; border: 0; cursor: pointer; font: 400 0.875rem/1 var(--font-body); color: var(--burgundy); }
+.link-quiet span { display: inline-flex; align-items: center; gap: 8px; }
+.link-quiet span[hidden] { display: none; }
+.link-quiet:hover { text-decoration: underline; }
+/* ---- Construct Design · fan-cards CSS, unchanged except: theme colours, the title font, the size cap,
+   and the per-card custom properties moved from inline styles to classes (CSP). Leave the physics. ---- */
+@property --fcd-s{syntax:"<number>";inherits:true;initial-value:1}
+.fcd-root{--fcd-paper:#fff;--fcd-ink:#16171a;--fcd-ink2:#6a6d72;container-type:inline-size;position:relative;width:min(100%,560px);aspect-ratio:430/300;max-height:100%;font-family:inherit;color:var(--fcd-ink);
+  transition:--fcd-s .9s cubic-bezier(.3,1.25,.5,1);-webkit-font-smoothing:antialiased}
+.fcd-root *,.fcd-root *::before,.fcd-root *::after{box-sizing:border-box}
+.fcd-ink{--fcd-paper:#17181b;--fcd-ink:#f4f2ee;--fcd-ink2:#9c9ea4}
+/* parish sand: the card paper, walnut and umber from the Sacred Heritage palette */
+.fcd-sand{--fcd-paper:#fcf7ea;--fcd-ink:#382c25;--fcd-ink2:#625449}
+.fcd-fan{position:absolute;inset:0}
+.fcd-slot{position:absolute;left:50%;top:13cqi;width:30cqi;margin-left:-15cqi;z-index:var(--z);transform-origin:50% 60%;
+  transform:translate3d(calc((var(--k) * 19cqi - var(--k) * (var(--ak) - 1) * 2.2cqi) * var(--fcd-s)),calc((var(--ak) * var(--ak) - var(--ak)) * 2.6cqi * var(--fcd-s) + (1 - var(--fcd-s)) * 2cqi),0)
+    rotate(calc(var(--k) * (var(--fcd-a) * var(--fcd-s) + 1.8deg * (1 - var(--fcd-s)))))
+    scale(calc(1 - var(--ak) * .12 * var(--fcd-s) - (1 - var(--fcd-s)) * .06))}
+.fcd-slot.fcd-up{z-index:20}
+.fcd-card{display:block;width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:4.4cqi;
+  transition:transform .6s cubic-bezier(.2,.9,.25,1.15);-webkit-tap-highlight-color:transparent}
+.fcd-up .fcd-card{transform:translateY(-6cqi) rotate(calc(var(--k) * -.5 * var(--fcd-a))) scale(1.06)}
+.fcd-card:focus-visible{outline:2px solid #382c25;outline-offset:4px}
+.fcd-in{display:block;border-radius:4.4cqi;overflow:hidden;background:var(--fcd-paper);padding-bottom:4.4cqi;
+  box-shadow:0 0 0 1px rgba(0,0,0,.05),0 1.2cqi 3cqi rgba(0,0,0,.08),0 6cqi 10cqi -4cqi color-mix(in srgb,var(--c) 55%,rgba(0,0,0,.4));
+  animation:fcd-breathe 5.2s ease-in-out infinite alternate;will-change:transform}
+@keyframes fcd-breathe{from{transform:translateY(.8cqi)}to{transform:translateY(-1.1cqi)}}
+.fcd-ph{position:relative;display:block;height:24cqi;overflow:hidden;background:var(--c);-webkit-mask-image:linear-gradient(#000 46%,transparent 94%);mask-image:linear-gradient(#000 46%,transparent 94%)}
+.fcd-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.fcd-up .fcd-ph img{transform:scale(1.08)}
+/* title: the Figma card's Lora italic in parish burgundy */
+.fcd-in b{position:relative;display:block;margin:-2cqi 3.6cqi 0;font-family:"Lora","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-style:italic;font-weight:400;font-size:max(11px,4.1cqi);line-height:1.1;letter-spacing:-.01em;color:#702a32}
+.fcd-in small{display:block;margin:1.2cqi 3.6cqi 0;font-size:max(9px,2.5cqi);line-height:1.4;color:var(--fcd-ink2);min-height:7cqi}
+@media (prefers-reduced-motion: reduce){
+  .fcd-root,.fcd-root *{animation:none!important;transition:none!important}
+}
+
+/* The original sets these per card with inline style; here they are classes so the CSP holds. */
+.fcd-root{--fcd-a:6.5deg}
+.fcd-k-m3{--k:-3;--ak:3;--z:4} .fcd-k-m2h{--k:-2.5;--ak:2.5;--z:5} .fcd-k-m2{--k:-2;--ak:2;--z:6}
+.fcd-k-m1h{--k:-1.5;--ak:1.5;--z:7} .fcd-k-m1{--k:-1;--ak:1;--z:8} .fcd-k-m0h{--k:-.5;--ak:.5;--z:9}
+.fcd-k-0{--k:0;--ak:0;--z:10}
+.fcd-k-p0h{--k:.5;--ak:.5;--z:9} .fcd-k-p1{--k:1;--ak:1;--z:8} .fcd-k-p1h{--k:1.5;--ak:1.5;--z:7}
+.fcd-k-p2{--k:2;--ak:2;--z:6} .fcd-k-p2h{--k:2.5;--ak:2.5;--z:5} .fcd-k-p3{--k:3;--ak:3;--z:4}
+/* each card's colour (fills while its photo loads and tints its glow): the original's, matched by image */
+.fcd-c-hope{--c:#3a2412} .fcd-c-mercy{--c:#6b4a36} .fcd-c-peace{--c:#c46a2c} .fcd-c-faith{--c:#8496b8} .fcd-c-love{--c:#2a3646}
+.fcd-slot:nth-child(1) .fcd-in{animation-delay:0s} .fcd-slot:nth-child(2) .fcd-in{animation-delay:-1.1s}
+.fcd-slot:nth-child(3) .fcd-in{animation-delay:-2.2s} .fcd-slot:nth-child(4) .fcd-in{animation-delay:-3.3s}
+.fcd-slot:nth-child(5) .fcd-in{animation-delay:-4.4s} .fcd-slot:nth-child(6) .fcd-in{animation-delay:-5.5s}
+.fcd-slot:nth-child(7) .fcd-in{animation-delay:-6.6s}

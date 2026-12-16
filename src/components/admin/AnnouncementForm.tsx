@@ -1,0 +1,61 @@
+import BilingualFields from './BilingualFields';
+import type { Announcement } from '../../lib/db';
+import { inputValue } from '../../lib/admin';
+import { massSchedule } from '../../content/parish';
+import { occurrencesOn, occurrenceKey } from '../../lib/domain/mass';
+import { addDays, parishDateKey } from '../../lib/domain/time';
+import styles from './AnnouncementForm.module.css';
+
+const fmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const fmtTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+
+export default function AnnouncementForm({ item, submit }: { item?: Announcement | null | undefined; submit: string }) {
+  const today = parishDateKey(new Date());
+  // The next eight weeks of regular Masses, for "this change cancels…".
+  const occurrences = Array.from({ length: 56 }, (_, i) => addDays(today, i)).flatMap((d) => occurrencesOn(d, massSchedule.masses));
+  const cancels = new Set(item?.cancels ?? []);
+  const kind = item?.kind ?? 'general';
+  return (
+    <form method="post" className="form">
+      <input type="hidden" name="intent" value="save" />
+      <fieldset>
+        <legend>Title and text</legend>
+        <BilingualFields name="title" label="Title" value={item?.title} required />
+        <BilingualFields name="body" label="Text" value={item?.body} multiline hint="Blank line = new paragraph. **bold**, [link text](https://…), and lines starting with - for a list." />
+      </fieldset>
+      <fieldset>
+        <legend>When it shows</legend>
+        <div className="two-col">
+          <div className="field">
+            <label htmlFor="publish_at">Show from (optional)</label>
+            <input id="publish_at" name="publish_at" type="datetime-local" defaultValue={inputValue(item?.publishAt)} />
+            <span className="hint">Parish time. Leave empty to show as soon as it is published.</span>
+          </div>
+          <div className="field">
+            <label htmlFor="expires_at">Remove after (optional)</label>
+            <input id="expires_at" name="expires_at" type="datetime-local" defaultValue={inputValue(item?.expiresAt)} />
+            <span className="hint">It leaves the website automatically at this time.</span>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Type</legend>
+        <div className="field">
+          <label className="check"><input type="radio" name="kind" value="general" defaultChecked={kind === 'general'} /> General announcement</label>
+          <label className="check"><input type="radio" name="kind" value="schedule_change" defaultChecked={kind === 'schedule_change'} /> Schedule change (holiday Mass, cancellation). Shown beside the Mass schedule and on the homepage.</label>
+        </div>
+        <details open={cancels.size > 0}>
+          <summary>Cancelled Masses (schedule changes only)</summary>
+          <p className="hint">Tick any regular Mass this change cancels, so the homepage “Next Mass” skips it.</p>
+          <div className={styles.cancelGrid}>
+            {occurrences.map((o) => {
+              const key = occurrenceKey(o.date, o.time);
+              return <label className="check" key={key}><input type="checkbox" name="cancels" value={key} defaultChecked={cancels.has(key)} /> {fmt.format(new Date(`${o.date}T12:00:00Z`))}, {fmtTime.format(o.start)}</label>;
+            })}
+          </div>
+        </details>
+      </fieldset>
+      <div className="actions"><button className="button" type="submit">{submit}</button><a href="/admin/announcements/">Cancel</a></div>
+    </form>
+  );
+}

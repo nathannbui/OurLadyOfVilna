@@ -1,0 +1,87 @@
+/* Homepage sections (D-25). */
+.section { padding-block: clamp(72px, 9vw, 128px); }
+.sectionSand { background: var(--sand) var(--grain); }
+
+/* Welcome: the name, and the church drawn inside its own window shape. */
+.welcome { padding-block: 48px 72px; }
+.welcomeGrid { display: grid; gap: 48px; align-items: center; }
+.welcomeName { margin: 0 0 12px; font-size: clamp(3rem, 7vw, 5.75rem); line-height: 0.96; letter-spacing: -0.03em; max-width: 9ch; }
+.welcomeAlt { font: italic 400 clamp(1.375rem, 2.2vw, 1.875rem)/1.25 var(--font-serif); color: var(--bronze); margin: 0 0 26px; }
+.welcomeIntro { color: var(--copy); font: 400 clamp(1.1875rem, 1.6vw, 1.3125rem)/1.6 var(--font-serif); max-width: 26em; }
+.welcomeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 32px 0 0; }
+.welcomeActions a:not(:global(.button)) { display: inline-flex; min-height: var(--tap); align-items: center; font-weight: 500; }
+.welcomeArt { width: 100%; mix-blend-mode: multiply; }
+@media (min-width: 900px) {
+  .welcome { padding-block: 72px 104px; }
+  .welcomeGrid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 0; }
+  .welcomeCopy { position: relative; z-index: 1; padding-right: 56px; }
+  .welcomeArt { margin-left: -40px; width: calc(100% + 40px + var(--gutter)); max-width: none; }
+}
+
+/* The Mass board, framed like a printed card on the burgundy band. */
+.band { background: var(--band); color: var(--on-dark); padding-block: 28px; }
+.bandFrame { display: grid; gap: 24px; padding: clamp(28px, 4vw, 52px) clamp(20px, 4vw, 56px); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); outline: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); outline-offset: 5px; }
+@media (min-width: 900px) { .bandFrame { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 56px; align-items: start; } }
+.band h2 { color: var(--on-dark); margin: 0 0 14px; font-size: clamp(2.125rem, 3.4vw, 3rem); }
+.bandNext { margin: 0; color: var(--on-dark-muted); font: italic 400 1.1875rem/1.5 var(--font-serif); max-width: 22em; }
+.bandPreview { margin: 16px 0 0; font-size: 0.875rem; color: var(--on-dark-label); max-width: 30em; }
+.bandPending { margin: 0; }
+.band a { color: var(--on-dark-link); }
+.bandChanges { list-style: none; margin: 8px 0 0; padding: 14px 0 0; border-top: 1px solid var(--on-dark-rule); }
+.bandChanges span { color: var(--on-dark-label); }
+.bandMore { margin: 12px 0 0; }
+.bandMore a { display: inline-flex; min-height: var(--tap); align-items: center; }
+
+/* This week: the notices, and the bulletin as its printed cover. */
+.weekGrid { display: grid; gap: 48px; }
+@media (min-width: 900px) { .weekGrid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 88px; } }
+.week h2 { margin-bottom: 20px; }
+.weekAside { display: grid; gap: 40px; align-content: start; }
+@media (min-width: 900px) { .weekAside { padding-top: 56px; } }
+.weekBulletin { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 28px; align-items: center; }
+@media (max-width: 520px) { .weekBulletin { grid-template-columns: 1fr; justify-items: start; gap: 24px; } .weekBulletin .cover { width: 190px; } }
+.weekBulletin h3 { margin-bottom: 6px; }
+.weekBulletin p { margin-bottom: 6px; }
+.weekOnline { display: flex; gap: 16px; align-items: start; padding-top: 28px; border-top: 1px solid var(--rule); color: var(--burgundy); }
+.weekOnline :global(svg) { margin-top: 6px; flex: none; }
+.weekOnline h3 { margin-bottom: 0; }
+
+/* The pledge: one line of it, set large. */
+.pledge { background: var(--sand) var(--grain); padding-block: clamp(64px, 8vw, 104px); text-align: center; }
+.pledgeInner { max-width: 52rem; }
+.pledge figure { margin: 0 0 18px; }
+.pledge blockquote { margin: 0 0 18px; }
+.pledge blockquote p { font: italic 400 clamp(1.875rem, 4vw, 3.25rem)/1.2 var(--font-serif); letter-spacing: -0.02em; color: var(--burgundy); margin: 0; text-wrap: balance; }
+.pledge figcaption { color: var(--umber); font-size: var(--text-sm); }
+.pledgePreview { display: block; margin-top: 6px; font-size: 0.8125rem; color: var(--color-warning-text); }
+
+/* Parish life: two photographs layered, then two short invitations. */
+.lifeGrid { display: grid; gap: 56px; align-items: center; }
+@media (min-width: 900px) { .lifeGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 96px; } }
+.lifeImages { position: relative; max-width: 480px; width: 100%; margin-inline: auto; padding-bottom: 96px; }
+.lifeImages .lifeArch { width: 72%; }
+.lifeInset { position: absolute; right: 0; bottom: 0; width: 40%; z-index: 2; padding: 8px; background: var(--page); box-shadow: 0 22px 44px -22px rgb(56 44 37 / 0.5); }
+.lifeInset img { aspect-ratio: 4 / 5; }
+.life h2 { margin-bottom: 28px; }
+.lifeItem { padding-block: 20px; border-top: 1px solid var(--rule); }
+.lifeItem h3 { margin-bottom: 8px; }
+.lifeItem h3 a { text-decoration: none; }
+.lifeItem h3 a:hover { text-decoration: underline; }
+.lifeItem p { color: var(--copy); max-width: 34em; margin: 0; }
+.life :global(.button) { margin-top: 20px; }
+
+.prayerSection { padding-block: clamp(64px, 8vw, 104px); }
+
+/* A century on Sterling Street: the church at dusk behind the dates. */
+.story { position: relative; isolation: isolate; overflow: hidden; background: var(--currant); color: var(--on-dark); padding-block: clamp(80px, 10vw, 144px); }
+.storyBg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; opacity: 0.38; filter: sepia(0.35) saturate(0.8); }
+.story::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--currant) 0%, color-mix(in srgb, var(--currant) 82%, transparent) 45%, color-mix(in srgb, var(--currant) 40%, transparent) 100%); }
+.storyInner { display: grid; gap: 56px; }
+@media (min-width: 900px) { .storyInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 96px; align-items: end; } }
+.story h2 { color: var(--on-dark); }
+.storyPreview { font-size: 0.875rem; color: var(--on-dark-label); }
+.storyText { font: 400 var(--text-read)/1.65 var(--font-serif); color: var(--on-dark-muted); max-width: 30em; }
+.story a { color: var(--on-dark-link); }
+.storyDates { list-style: none; margin: 0; padding: 0; }
+.storyDates li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 18px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--on-dark-rule); color: var(--on-dark-muted); line-height: 1.5; }
+.storyYear { font: 400 2rem/1 var(--font-serif); color: var(--gold); font-variant-numeric: oldstyle-nums; }

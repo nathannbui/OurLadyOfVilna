@@ -1,29 +1,10 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageHead from '../../../components/PageHead.astro';
-import Verified from '../../../components/Verified.astro';
-import OfficeNote from '../../../components/OfficeNote.astro';
-import { langPaths } from '../../../lib/page';
-import { t, type Lang } from '../../../lib/i18n';
-import { ministries, visible } from '../../../content/parish';
-import { pagePhoto } from '../../../lib/photos';
-export const prerender = true;
-export const getStaticPaths = langPaths;
-const lang = Astro.params.lang as Lang;
+import ParishGroupsPage from '../../../views/ParishGroupsPage';
+import { langParam, notFound } from '../../../lib/page';
+import { t } from '../../../lib/i18n';
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
 const s = t(lang);
 ---
-<Base lang={lang} title={s.sub.parishGroups} description={s.life.groupsText}>
-  <PageHead lang={lang} title={s.sub.parishGroups} lede={s.life.groupsText} parent={{ label: s.nav.parishLife, path: ['parish-life'] }} photo={pagePhoto('garden', lang)} />
-  <div class="container page-body split">
-    <div>
-      {visible(ministries) && ministries.groups.length > 0 && (
-        <Verified lang={lang} block={ministries} showDate quiet>
-          {ministries.groups.map((g) => (
-            <section class="block"><h2>{g.name[lang]}</h2><p class="reading">{g.description[lang]}</p><p class="small muted">{s.groups.contactPerson}: {g.contact[lang]}</p></section>
-          ))}
-        </Verified>
-      )}
-    </div>
-    <aside class="side"><OfficeNote lang={lang} /></aside>
-  </div>
-</Base>
+<Base lang={lang} title={s.sub.parishGroups} description={s.life.groupsText}><ParishGroupsPage lang={lang} /></Base>

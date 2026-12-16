@@ -8,9 +8,9 @@ LCP ≤ 2.5 s on a mid-range phone (NFR-04), and a small staff dashboard (FR-100
 one application, one deployment (NFR-12).
 
 ## Decision
-- **Astro 7 + TypeScript (strictest)** in `output: 'server'` mode. Pages that only read repository content
-  (About, Sacraments, Religious Education, Ministries, Contact) are prerendered; pages that read the database
-  render on demand. Public pages ship almost no JavaScript.
+- **Astro 7 + TypeScript (strictest)** in `output: 'server'` mode. Pages render on demand (one address per
+  page in both languages, D-26). Public pages ship almost no JavaScript. Since D-27 the components and page
+  views are React inside Astro ([ADR-005](ADR-005-react-components.md)).
 - **One Cloudflare Worker** via `@astrojs/cloudflare` 15, configured in `cloudflare.config.ts` and deployed
   with the `cf` CLI (Wrangler is no longer used by this adapter version).
 - **D1** for announcements, events, albums, livestream links, bulletin metadata, staff and the audit log.
