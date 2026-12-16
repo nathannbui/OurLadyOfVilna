@@ -1,4 +1,4 @@
-/** Contact: the church from the street, the address, the office, and a way to Mass times. */
+/** Contact: Mass at the altar, the address, the office, and a way to Mass times. */
 import PageHead from '../components/ui/PageHead';
 import Verified from '../components/ui/Verified';
 import { t, href, type Lang } from '../lib/i18n';
@@ -14,8 +14,8 @@ export default function ContactPage({ lang }: { lang: Lang }) {
       <PageHead lang={lang} title={s.contact.title} lede={s.contact.lede} />
       <div className="container page-body">
         <figure className={cx('photo', styles.street)}>
-          <img src="/images/church-sterling-street.webp" alt={s.history.photoAlt} width={1114} height={899} loading="eager" decoding="async" />
-          <figcaption>{s.contact.streetCaption}</figcaption>
+          <img src="/images/contact-altar.webp" alt={s.contact.altarAlt} width={1600} height={1067} loading="eager" decoding="async" />
+          <figcaption>{s.contact.altarCaption}</figcaption>
         </figure>
         <div className={styles.facts}>
           <section>

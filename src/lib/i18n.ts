@@ -134,6 +134,7 @@ const en = {
     title: 'Contact', visit: 'Visit us', office: 'Parish office', phone: 'Phone', fax: 'Fax', email: 'Email', hours: 'Office hours',
     officeText: 'The parish office’s phone number and hours are kept up to date in the Diocese of Worcester’s parish directory.',
     lede: 'How to find the church and reach the parish office.', streetCaption: 'Our Lady of Vilna seen from Sterling Street.',
+    altarAlt: 'A priest celebrating Mass at the altar of Our Lady of Vilna', altarCaption: 'Mass at the altar of Our Lady of Vilna.',
     directory: 'Parish directory', directions: 'Get directions', facebook: 'Facebook page',
   },
   footer: {
@@ -249,6 +250,7 @@ const vi: Dict = {
     title: 'Liên hệ', visit: 'Địa chỉ', office: 'Văn phòng giáo xứ', phone: 'Điện thoại', fax: 'Fax', email: 'Email', hours: 'Giờ văn phòng',
     officeText: 'Số điện thoại và giờ làm việc của văn phòng giáo xứ được cập nhật trong danh bạ giáo xứ của Giáo phận Worcester.',
     lede: 'Cách tìm đến nhà thờ và liên lạc văn phòng giáo xứ.', streetCaption: 'Nhà thờ Đức Mẹ Vilna nhìn từ đường Sterling.',
+    altarAlt: 'Linh mục cử hành Thánh lễ tại bàn thờ nhà thờ Đức Mẹ Vilna', altarCaption: 'Thánh lễ tại bàn thờ nhà thờ Đức Mẹ Vilna.',
     directory: 'Danh bạ giáo xứ', directions: 'Chỉ đường', facebook: 'Trang Facebook',
   },
   footer: {
