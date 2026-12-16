@@ -85,3 +85,14 @@
   }
   .event[data-active] time span { transform: scale(1.65); color: var(--on-dark-label); }
 }
+.event .gallery {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--tap);
+  gap: 9px;
+  color: var(--on-dark-link);
+  font: 500 1rem/1.5 var(--font-body);
+  text-underline-offset: 4px;
+}
+.event .gallery svg { display: block; }

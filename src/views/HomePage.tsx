@@ -141,7 +141,9 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
               <p><a className="more" href={href(lang, 'our-parish', 'history')}>{s.sub.history}</a></p>
             </div>
             <ol className={styles.storyDates} aria-label={s.history.dates}>
-              {history.timeline.filter((d) => d.key).map((d) => <li key={d.year}><span className={styles.storyYear}>{d.year}</span><span>{d.text[lang]}</span></li>)}
+              {history.timeline.filter((d) => d.key).map((d) => <li key={d.year}><span className={styles.storyYear}>{d.year}</span><span>{d.anchor
+                ? <a href={`${href(lang, 'our-parish', 'history')}#${d.anchor}`}>{d.text[lang]}</a>
+                : d.text[lang]}</span></li>)}
             </ol>
           </div>
         </section>

@@ -100,7 +100,7 @@ export const massIntentions: Verified & { text: T } = {
 export const history: Verified & {
   text: T;
   chapters: { title: T; body: T[] }[];
-  timeline: { year: string; text: T; key?: boolean }[];
+  timeline: { year: string; text: T; key?: boolean; anchor?: string }[];
 } = {
   verified: true,
   lastVerified: '2026-12-15',
@@ -161,7 +161,7 @@ export const history: Verified & {
     { year: '1988', text: { en: 'The 117 Vietnamese Martyrs are canonized in Rome.', vi: '117 Thánh Tử Đạo Việt Nam được tôn phong hiển thánh tại Rôma.' } },
     { year: '1997', text: { en: 'The Vietnamese Martyrs Catholic Community in Worcester writes its pledge.', vi: 'Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester viết bản tôn chỉ.' } },
     { year: '2001', key: true, text: { en: 'The Vietnamese community moves to Our Lady of Vilna in December.', vi: 'Tháng 12, cộng đoàn Việt Nam dời về Giáo Xứ Đức Mẹ Vilna.' } },
-    { year: '2017', text: { en: 'The Vietnamese community marks 40 years in Worcester.', vi: 'Cộng đoàn Việt Nam mừng 40 năm tại Worcester.' } },
+    { year: '2017', key: true, anchor: 'anniversary-2017', text: { en: 'The Vietnamese community marks 40 years in Worcester.', vi: 'Cộng đoàn Việt Nam mừng 40 năm tại Worcester.' } },
     { year: '2025', key: true, text: { en: 'Our Lady of Vilna marks one hundred years.', vi: 'Giáo Xứ Đức Mẹ Vilna mừng kỷ niệm 100 năm.' } },
   ],
 };
