@@ -11,6 +11,8 @@ import styles from './MassTimesPage.module.css';
 
 export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lang; changes: Announcement[]; hasStreams: boolean }) {
   const s = t(lang);
+  const weekend = massSchedule.masses.filter((m) => m.weekday === 6 || m.weekday === 0);
+  const weekday = massSchedule.masses.filter((m) => m.weekday >= 1 && m.weekday <= 5);
   const hasConfession = visible(confessionSchedule) && confessionSchedule.slots.length > 0;
   return (
     <>
@@ -18,30 +20,47 @@ export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lan
         <div className={`container ${styles.layout}`}>
           <div>
             <h1>{s.massTimes.title}</h1>
-            {changes.map((a) => (
-              <section className={styles.change} aria-label={s.band.changes} key={a.id}>
-                <p className="entry__kind">{s.band.changes}</p>
-                <h2><a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></h2>
-                <AutoNote lang={lang} values={[a.title, a.body]} />
-                <Text lang={lang} value={a.body} rich label={false} />
-              </section>
-            ))}
+          {changes.map((a) => (
+            <section className={styles.change} aria-label={s.band.changes} key={a.id}>
+              <p className="entry__kind">{s.band.changes}</p>
+              <h2><a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></h2>
+              <AutoNote lang={lang} values={[a.title, a.body]} />
+              <Text lang={lang} value={a.body} rich label={false} />
+            </section>
+          ))}
+
             <Verified lang={lang} block={massSchedule} showDate>
-              <MassBoard lang={lang} masses={massSchedule.masses} holyDays={massSchedule.holyDays} />
+              <h2>{s.massTimes.weekend}</h2>
+              <MassBoard lang={lang} masses={weekend} days={[6, 0]} />
+              {weekday.length > 0 && <><h2>{s.massTimes.weekday}</h2><MassBoard lang={lang} masses={weekday} /></>}
+              {massSchedule.holyDays && (
+                <p className={styles.holyDays}>
+                  <strong>{s.massTimes.holyDays}</strong> <span>{formatClock(massSchedule.holyDays.time, lang)} · {s.lang[massSchedule.holyDays.language]}</span>
+                </p>
+              )}
             </Verified>
-            {!hasConfession && !massSchedule.masses.some(m => m.weekday > 0 && m.weekday < 6) && <p>{s.massTimes.notListed}</p>}
-            <div className={styles.links}>
-              {visible(contact) && <a href={mapsUrl()} rel="noopener noreferrer"><Icon name="pin" size={20} />{s.welcome.directions}</a>}
-              <a href={href(lang, 'mass-times', 'livestream')}><Icon name="play" size={20} />{hasStreams ? s.news.watchOnline : s.sub.livestream}</a>
-            </div>
+          {!hasConfession && weekday.length === 0 && <p className={"reading"}>{s.massTimes.notListed}</p>}
           </div>
-          <figure className={styles.figure}>
-            <img className={styles.photo} src="/images/mass-times.webp" width={992} height={1323}
-              alt={lang === 'vi' ? 'Linh mục dang tay cầu nguyện tại bàn thờ trong Thánh lễ' : 'A priest prays with arms raised at the altar during Mass'} />
-            {visible(contact) && <figcaption>{contact.street}, {contact.city}, {contact.region} {contact.postal}</figcaption>}
-          </figure>
+          <img className={styles.photo} src="/images/mass-times.webp" width={992} height={1323}
+            alt={lang === 'vi' ? 'Linh mục dang tay cầu nguyện tại bàn thờ trong Thánh lễ' : 'A priest prays with arms raised at the altar during Mass'} />
         </div>
       </div>
+      <aside className={styles.band}>
+        <div className="container">
+          {visible(contact) && (
+            <a href={mapsUrl()} rel="noopener noreferrer">
+              <Icon name="pin" size={32} />
+              <span>{s.welcome.directions}<small>{contact.street}, {contact.city}, {contact.region} {contact.postal}</small></span>
+              <Icon name="arrow" size={24} />
+            </a>
+          )}
+          <a href={href(lang, 'mass-times', 'livestream')}>
+            <Icon name="play" size={32} />
+            <span>{hasStreams ? s.news.watchOnline : s.sub.livestream}<small>{s.massTimes.online}</small></span>
+            <Icon name="arrow" size={24} />
+          </a>
+        </div>
+      </aside>
       <div className={`container ${styles.details}`}>
           {hasConfession && (
             <section>

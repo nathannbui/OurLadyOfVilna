@@ -4,16 +4,13 @@
 .hero { background: var(--grain), linear-gradient(var(--page), var(--ivory)); }
 .layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8%; align-items: center; padding-block: clamp(40px, 5vw, 72px); }
 .layout h1 { font-size: clamp(3.6rem, 6.8vw, 6.5rem); margin-bottom: 32px; letter-spacing: -.045em; }
-.figure { margin: 0; display: grid; gap: 26px; text-align: center; color: var(--copy); font-size: .9rem; }
 .photo {
   width: 100%; height: auto; max-width: 430px; justify-self: center;
   border-radius: 50% 50% 0 0 / 37.5% 37.5% 0 0;
   outline: 1px solid var(--gold); outline-offset: 7px;
 }
 .layout :global(.muted), .details :global(.muted) { font-size: .84rem; margin: 18px 0 0; }
-.links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 22px; }
-.links a { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1rem; font-weight: 500; }
-.details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10%; }
+.band > div, .details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10%; }
 .details { padding-block: clamp(48px, 6vw, 96px); }
 .details h2 { font-size: clamp(2rem, 3vw, 2.75rem); }
 .confession { margin: 0; }
@@ -25,6 +22,23 @@
   .layout { gap: 5%; grid-template-columns: 1.65fr 1fr; }
 }
 @media (max-width: 850px) {
-  .layout, .details { grid-template-columns: 1fr; gap: 32px; }
+  .layout, .details, .band > div { grid-template-columns: 1fr; gap: 32px; }
   .photo { width: 80%; max-width: 320px; }
+}
+.layout > div > h2 {
+  display: flex; gap: 18px; align-items: center; margin: 22px 0 0;
+  font: 600 .82rem/1.5 var(--font-body); color: var(--bronze);
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.layout > div > h2::after { content: ''; height: 1px; background: var(--rule); flex: 1; }
+.holyDays { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 1rem; }
+.holyDays strong { font-weight: 500; }
+.band { background: var(--grain), var(--wine); padding-block: 32px; }
+.band a { display: flex; align-items: center; gap: 20px; color: var(--on-dark); text-decoration: none; font: 400 1.85rem/1.15 var(--font-serif); }
+.band a:hover { color: var(--on-dark-label); }
+.band svg { flex: none; color: var(--on-dark-label); }
+.band svg:last-child { margin-left: auto; }
+.band small { display: block; color: var(--on-dark-muted); font: 400 .95rem/1.5 var(--font-body); margin-top: 6px; }
+@media (max-width: 850px) {
+  .band a + a { border-top: 1px solid var(--on-dark-rule); padding-top: 26px; }
 }

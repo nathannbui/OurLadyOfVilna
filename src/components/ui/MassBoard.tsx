@@ -7,11 +7,11 @@ import type { RecurringMass } from '../../lib/domain/mass';
 import { cx } from '../../lib/cx';
 import styles from './MassBoard.module.css';
 
-interface Props { lang: Lang; masses: RecurringMass[]; tone?: 'dark' | 'light'; days?: number[]; holyDays?: Pick<RecurringMass, 'time' | 'language'> | null }
+interface Props { lang: Lang; masses: RecurringMass[]; tone?: 'dark' | 'light'; days?: number[] }
 
 const ORDER = [6, 0, 1, 2, 3, 4, 5];
 
-export default function MassBoard({ lang, masses, tone = 'light', days = ORDER, holyDays }: Props) {
+export default function MassBoard({ lang, masses, tone = 'light', days = ORDER }: Props) {
   const s = t(lang);
   const perDay = ORDER.filter((d) => days.includes(d))
     .map((d) => ({ day: d, masses: masses.filter((m) => m.weekday === d).sort((a, b) => a.time.localeCompare(b.time)) }))
@@ -27,15 +27,11 @@ export default function MassBoard({ lang, masses, tone = 'light', days = ORDER, 
   // "Saturday vigil" when every Saturday Mass is in the afternoon or evening.
   const dayLabel = (d: number, last: number, ms: RecurringMass[]) =>
     d !== last ? `${s.days[d]} ${s.massTimes.to} ${s.days[last]}` : d === 6 && ms.every((m) => m.time >= '15:00') ? s.band.saturdayVigil : s.days[d];
-  const rows: { label: string; masses: Pick<RecurringMass, 'time' | 'language'>[] }[] = groups.map(g => ({
-    label: dayLabel(g.day, g.last, g.masses) ?? String(g.day), masses: g.masses,
-  }));
-  if (holyDays) rows.push({ label: s.massTimes.holyDays, masses: [holyDays] });
   return (
     <dl className={cx(styles.board, styles[tone])}>
-      {rows.map((g) => (
-        <div className={styles.row} key={g.label}>
-          <dt className={styles.day}>{g.label}</dt>
+      {groups.map((g) => (
+        <div className={styles.row} key={g.day}>
+          <dt className={styles.day}>{dayLabel(g.day, g.last, g.masses)}</dt>
           {g.masses.map((m) => {
             const c = clockParts(m.time, lang);
             return (
