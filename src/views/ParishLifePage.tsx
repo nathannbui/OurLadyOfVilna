@@ -7,7 +7,6 @@ import Text from '../components/ui/Text';
 import { t, href, formatDate, type Lang } from '../lib/i18n';
 import type { Announcement, ParishEvent, Bulletin, listAlbums } from '../lib/db';
 import { localize } from '../lib/domain/content';
-import { pagePhoto } from '../lib/photos';
 
 import styles from './ParishLifePage.module.css';
 
@@ -19,7 +18,9 @@ export default function ParishLifePage({ lang, recent, upcoming, bulletin, album
   const bulletinDate = bulletin ? formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' }) : null;
   return (
     <>
-      <ParishHero label={s.life.label} title={s.nav.parishLife} intro={s.life.intro} image={pagePhoto('garden', lang)}
+      <ParishHero label={s.life.label} title={s.nav.parishLife} intro={s.life.intro} image={{ src: '/images/parish-mass.webp', alt: lang === 'vi'
+          ? 'Cộng đoàn tham dự Thánh lễ tại nhà thờ Đức Mẹ Vilna'
+          : 'The congregation gathered for Mass at Our Lady of Vilna' }}
         action={{ label: s.sub.newsEvents, href: href(lang, 'parish-life', 'news') }} />
       <div className="container page-body">
         <div className={styles.directory}>
@@ -50,6 +51,17 @@ export default function ParishLifePage({ lang, recent, upcoming, bulletin, album
               </ul>
             : <p className="muted">{s.news.nothingYet}</p>}
           <p><a className="more" href={href(lang, 'parish-life', 'news')}>{s.news.allNews}</a></p>
+        </section>
+        <section className={styles.wedding}>
+          <img src="/images/parish-wedding.webp" width={800} height={1200} loading="lazy"
+            alt={lang === 'vi' ? 'Cô dâu và chú rể ôm nhau trước bàn thờ' : 'Newlyweds embrace in the aisle before the altar'} />
+          <div>
+            <h2>{lang === 'vi' ? 'Bí tích Hôn Phối' : 'Marriage at Our Lady of Vilna'}</h2>
+            <p className="lede">{lang === 'vi'
+              ? 'Nếu quý vị dự định cử hành lễ cưới tại giáo xứ, xin liên hệ văn phòng để tìm hiểu về việc chuẩn bị hôn nhân.'
+              : 'Planning a wedding here? Our parish office can help you take the first steps toward marriage in the Church.'}</p>
+            <a className="more" href={href(lang, 'contact')}>{s.life.contactParish}</a>
+          </div>
         </section>
         {albums.length > 0 && (
           <section className={styles.photos} aria-labelledby="photos-h">

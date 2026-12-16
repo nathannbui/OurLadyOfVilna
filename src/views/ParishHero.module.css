@@ -52,3 +52,10 @@
   .hero h1 { font-size: clamp(3.6rem, 14vw, 5rem); }
   .hero h1:has(em) { font-size: clamp(2.6rem, 11vw, 4rem); }
 }
+.portrait {
+  width: min(85%, 398px);
+  justify-self: center;
+  border-radius: 50% 50% 0 0 / 37.5% 37.5% 0 0;
+  outline: 1px solid var(--gold);
+  outline-offset: 6px;
+}

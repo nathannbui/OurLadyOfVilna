@@ -12,7 +12,10 @@ export default function OurParishPage({ lang }: { lang: Lang }) {
   return (
     <>
       <ParishHero label="Worcester, Massachusetts" title={s.nav.ourParish} intro={s.ourParish.intro}
-        image={{ src: '/images/church-sterling-street.webp', alt: s.history.photoAlt }} action={{ label: s.nav.massTimes, href: href(lang, 'mass-times') }} />
+        frame="portrait" image={{ src: '/images/parish-sanctuary.webp', alt: lang === 'vi'
+          ? 'Các linh mục cùng cộng đoàn cầu nguyện dưới Thánh giá tại cung thánh'
+          : 'Priests and parishioners in prayer beneath the sanctuary crucifix' }}
+        action={{ label: s.nav.massTimes, href: href(lang, 'mass-times') }} />
       <div className={`container ${styles.grid}`}>
         {sections.map(section => (
           <a key={section.path} href={href(lang, 'our-parish', section.path)}>

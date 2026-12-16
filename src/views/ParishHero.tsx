@@ -7,11 +7,11 @@ interface Props {
   image: { src: string; alt: string };
   intro?: string;
   parent?: string;
-  illustration?: boolean;
+  frame?: 'etching' | 'portrait' | 'windows';
   action?: { label: string; href: string };
 }
 
-export default function ParishHero({ label, title, image, intro, parent, illustration, action }: Props) {
+export default function ParishHero({ label, title, image, intro, parent, frame = 'windows', action }: Props) {
   return (
     <header className={styles.hero}>
       <div className={`container ${styles.layout}`}>
@@ -23,7 +23,7 @@ export default function ParishHero({ label, title, image, intro, parent, illustr
           {intro && <p>{intro}</p>}
           {action && <a className={styles.action} href={action.href}>{action.label}<Icon name="arrow" size={20} /></a>}
         </div>
-        {illustration ? <img {...image} className={styles.etching} fetchPriority="high" /> : (
+        {frame !== 'windows' ? <img {...image} className={styles[frame]} fetchPriority="high" /> : (
           <svg className={styles.windows} viewBox="0 0 600 460" role="img" aria-label={image.alt}>
             <defs>
               <path id="windows" d="M10 450V208a78 78 0 0 1 156 0v242Z M190 450V134a110 110 0 0 1 220 0v316Z M434 450V208a78 78 0 0 1 156 0v242Z" />

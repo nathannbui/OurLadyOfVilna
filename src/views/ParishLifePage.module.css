@@ -24,3 +24,10 @@
   .directory section:first-child { padding-left: 0; }
   .directory section:last-child { padding-right: 0; }
 }
+.wedding { display: grid; grid-template-columns: 2fr 3fr; align-items: center; background: var(--sand); margin-top: 56px; }
+.wedding img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: center 36%; }
+.wedding div { padding: clamp(24px, 4vw, 64px); }
+@media (max-width: 740px) {
+  .wedding { grid-template-columns: 1fr; }
+  .wedding img { aspect-ratio: 4 / 5; }
+}

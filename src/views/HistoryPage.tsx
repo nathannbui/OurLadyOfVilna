@@ -12,7 +12,7 @@ export default function HistoryPage({ lang }: { lang: Lang }) {
   return (
     <>
       <ParishHero label={s.nav.ourParish} parent={href(lang, 'our-parish')} title={s.history.title}
-        illustration image={{ src: '/images/hero-etching.webp', alt: s.history.photoAlt }}
+        frame="etching" image={{ src: '/images/hero-etching.webp', alt: s.history.photoAlt }}
         action={{ label: lang === 'vi' ? 'Các cột mốc' : 'View timeline', href: '#dates-h' }} />
       <div className="container page-body">
         <Verified lang={lang} block={history} showDate>
@@ -29,6 +29,11 @@ export default function HistoryPage({ lang }: { lang: Lang }) {
               {history.chapters.map((c, ci) => (
                 <section className={styles.chapter} key={c.title.en} aria-labelledby={`chapter-${ci}`}>
                   <h2 id={`chapter-${ci}`}>{c.title[lang]}</h2>
+                  {ci === 0 && <figure className="photo">
+                    <img src="/images/parish-nave.webp" width={1360} height={907} loading="lazy"
+                      alt={lang === 'vi' ? 'Ánh sáng qua các cửa kính màu hai bên lối đi dẫn đến bàn thờ' : 'Stained glass windows light the center aisle leading to the altar'} />
+                    <figcaption>{lang === 'vi' ? 'Bên trong nhà thờ Đức Mẹ Vilna' : 'Inside Our Lady of Vilna'}</figcaption>
+                  </figure>}
                   {ci === 1 && <figure className="photo">
                     <img src="/images/church-sterling-street.webp" alt={s.history.photoAlt} width={1114} height={899} loading="lazy" />
                     <figcaption>{s.contact.streetCaption}</figcaption>
