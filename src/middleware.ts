@@ -12,7 +12,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 /** Paths that are not language pages: the dashboard, files, feeds and the platform's own. */
-const NOT_A_PAGE = /^\/(admin|media|calendar|_astro|_image|images|cdn-cgi)(\/|$)|^\/(sitemap\.xml|robots\.txt|favicon\.svg)$/;
+const NOT_A_PAGE = /^\/(admin|media|calendar|_astro|_image|images|cdn-cgi)(\/|$)|^\/(sitemap\.xml|robots\.txt|favicon\.(svg|ico)|apple-touch-icon\.png)$/;
 
 const DENIED_HTML = (title: string, text: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title></head>
