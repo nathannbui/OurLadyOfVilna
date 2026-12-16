@@ -15,3 +15,8 @@
 .aside a:hover { text-decoration: underline; }
 .aside span { color: var(--bronze); }
 .intro { font: 400 clamp(1.5rem, 2.3vw, 2rem)/1.4 var(--font-serif); max-width: 26em; color: var(--display); margin: 0 0 44px; padding-bottom: 36px; border-bottom: 1px solid var(--rule); }
+.chapter figure { margin: 24px 0 36px; }
+.chapter img { width: 100%; aspect-ratio: 1.9; object-fit: cover; object-position: center 30%; }
+.dates ol { grid-template-columns: 1fr; gap: 0; }
+.dates ol li { grid-template-columns: 5rem 1fr; padding-block: 20px; }
+.dates li span:first-child { font-size: 2rem; }

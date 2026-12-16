@@ -1,7 +1,6 @@
 import ParishHero from './ParishHero';
 import Icon from '../components/ui/Icon';
 import { t, href, type Lang } from '../lib/i18n';
-import { pagePhoto } from '../lib/photos';
 import styles from './OurParishPage.module.css';
 
 export default function OurParishPage({ lang }: { lang: Lang }) {
@@ -13,7 +12,7 @@ export default function OurParishPage({ lang }: { lang: Lang }) {
   return (
     <>
       <ParishHero label="Worcester, Massachusetts" title={s.nav.ourParish} intro={s.ourParish.intro}
-        image={pagePhoto('entrance', lang)} action={{ label: s.nav.massTimes, href: href(lang, 'mass-times') }} />
+        image={{ src: '/images/church-sterling-street.webp', alt: s.history.photoAlt }} action={{ label: s.nav.massTimes, href: href(lang, 'mass-times') }} />
       <div className={`container ${styles.grid}`}>
         {sections.map(section => (
           <a key={section.path} href={href(lang, 'our-parish', section.path)}>
