@@ -56,17 +56,6 @@ export default function ParishLifePage({ lang, recent, upcoming, bulletin, album
             : <p className="muted">{s.news.nothingYet}</p>}
           <p><a className="more" href={href(lang, 'parish-life', 'news')}>{s.news.allNews}</a></p>
         </section>
-        <section className={styles.wedding}>
-          <img src="/images/parish-wedding.webp" width={800} height={1200} loading="lazy"
-            alt={lang === 'vi' ? 'Cô dâu và chú rể ôm nhau trước bàn thờ' : 'Newlyweds embrace in the aisle before the altar'} />
-          <div>
-            <h2>{lang === 'vi' ? 'Bí tích Hôn Phối' : 'Marriage at Our Lady of Vilna'}</h2>
-            <p className="lede">{lang === 'vi'
-              ? 'Nếu quý vị dự định cử hành lễ cưới tại giáo xứ, xin liên hệ văn phòng để tìm hiểu về việc chuẩn bị hôn nhân.'
-              : 'Planning a wedding here? Our parish office can help you take the first steps toward marriage in the Church.'}</p>
-            <a className="more" href={href(lang, 'contact')}>{s.life.contactParish}</a>
-          </div>
-        </section>
         {albums.length > 0 && (
           <section className={styles.photos} aria-labelledby="photos-h">
             <h2 id="photos-h" className={styles.sectionHead}><a href={href(lang, 'parish-life', 'gallery')}>{s.gallery.title}</a></h2>
