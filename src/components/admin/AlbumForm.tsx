@@ -11,12 +11,12 @@ export default function AlbumForm({ item, submit }: { item?: Partial<AlbumInput>
         <div className="field"><label htmlFor="album_date">Date</label><input id="album_date" name="album_date" type="date" required defaultValue={item?.albumDate ?? ''} /></div>
       </fieldset>
       <fieldset>
-        <legend>Photo consent (BR-30)</legend>
+        <legend>Photo consent</legend>
         <label className="check"><input type="checkbox" name="shows_minors" defaultChecked={!!item?.showsMinors} /> Some photos show children or teenagers</label>
         <label className="check"><input type="checkbox" name="consent_confirmed" defaultChecked={!!item?.consentConfirmed} /> I confirm the parish photo consent policy is met for everyone under 18 in these photos</label>
         <p className="hint">Captions and picture descriptions must never name children.</p>
       </fieldset>
-      <div className="actions"><button className="button" type="submit">{submit}</button><a href="/admin/albums/">Cancel</a></div>
+      <div className="form-bar"><button className="button" type="submit">{submit}</button><a className="button button--secondary" href="/admin/albums/">Cancel</a></div>
     </form>
   );
 }

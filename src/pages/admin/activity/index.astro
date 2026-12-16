@@ -1,23 +1,29 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
 import { listAudit } from '../../../lib/db';
-import { adminDate } from '../../../lib/admin';
+import { adminDate, describeActivity, ACTIVITY_LINK } from '../../../lib/admin';
+import Icon from '../../../components/ui/Icon';
 import { intParam } from '../../../lib/forms';
 // FR-105 and BR-42: who, what, when. Never contents or personal details.
 const before = intParam(Astro.url.searchParams.get('before')) ?? undefined;
 const rows = await listAudit(100, before);
 const last = rows.at(-1);
-const LINK: Record<string, string> = { announcement: 'announcements', event: 'events', album: 'albums' };
 ---
-<Admin title="Activity log">
-  {rows.length ? (
-    <table class="table">
-      <thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th></tr></thead>
-      <tbody>{rows.map((r) => (
-        <tr><td>{adminDate(new Date(r.at))}</td><td>{r.actorName}</td><td>{r.action.replace('_', ' ')}</td>
-          <td>{r.itemType}{r.itemId && LINK[r.itemType] ? <> <a href={`/admin/${LINK[r.itemType]}/${r.itemId}/`}>#{r.itemId}</a></> : r.itemId ? ` #${r.itemId}` : ''}</td></tr>
-      ))}</tbody>
-    </table>
-  ) : <p>No activity yet.</p>}
-  {rows.length === 100 && last && <p><a href={`/admin/activity/?before=${last.id}`}>Older entries</a></p>}
+<Admin title="Activity" description="Who changed what, and when. It never records what was written, only the change.">
+  <section class="panel" aria-label="Activity log">
+    {rows.length ? (
+      <div class="panel__body">
+        <ul class="feed">{rows.map((r) => (
+          <li>
+            <span class="feed__dot" aria-hidden="true">{r.actorName.slice(0, 1).toUpperCase()}</span>
+            <div>
+              <p><strong>{r.actorName}</strong> {describeActivity(r.action, r.itemType)}{r.itemId && ACTIVITY_LINK[r.itemType] ? <> (<a href={`/admin/${ACTIVITY_LINK[r.itemType]}/${r.itemId}/`}>open</a>)</> : ''}</p>
+              <time datetime={new Date(r.at).toISOString()}>{adminDate(new Date(r.at))}</time>
+            </div>
+          </li>
+        ))}</ul>
+      </div>
+    ) : <div class="empty"><Icon name="clock" size={32} /><p>Nothing has happened yet.</p></div>}
+    {rows.length === 100 && last && <div class="panel__foot"><a class="button button--secondary" href={`/admin/activity/?before=${last.id}`}>Show older entries</a></div>}
+  </section>
 </Admin>

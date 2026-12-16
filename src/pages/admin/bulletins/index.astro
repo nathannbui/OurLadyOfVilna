@@ -1,5 +1,6 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
+import Icon from '../../../components/ui/Icon';
 import { listBulletins, getBulletinByDate, getBulletin, upsertBulletin, deleteBulletin, audit } from '../../../lib/db';
 import { bulletinUpload } from '../../../lib/domain/rules';
 import { storeUpload, deleteObject } from '../../../lib/storage';
@@ -44,34 +45,41 @@ const confirmId = intParam(Astro.url.searchParams.get('delete'));
 const confirmItem = items.find((b) => b.id === confirmId);
 // Default to the coming Sunday, the usual bulletin date.
 const today = new Date();
+const fmt = (d: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 const sunday = new Date(today.getTime() + ((7 - new Date(`${parishDateKey(today)}T12:00:00Z`).getUTCDay()) % 7) * 86400000);
 ---
-<Admin title="Bulletins" errors={errors}>
+<Admin title="Bulletins" description="The weekly bulletin as a PDF. The newest date becomes “This week’s bulletin” on the homepage." errors={errors}>
   {confirmItem && (
     <div class="confirm" role="alertdialog" aria-labelledby="del-h">
-      <h2 id="del-h">Delete the bulletin for {confirmItem.date}?</h2><p>It will be removed from the website and cannot be recovered.</p>
-      <div class="actions"><form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={confirmItem.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form><a href="/admin/bulletins/">No, keep it</a></div>
+      <h2 id="del-h">Delete the bulletin for {fmt(confirmItem.date)}?</h2><p>It will be removed from the website and cannot be recovered.</p>
+      <div class="actions"><form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={confirmItem.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form><a class="button button--secondary" href="/admin/bulletins/">No, keep it</a></div>
     </div>
   )}
-  <form method="post" enctype="multipart/form-data" class="form card">
-    <h2>Upload a bulletin</h2>
+  <form method="post" enctype="multipart/form-data" class="panel">
     <input type="hidden" name="intent" value="upload" />
-    <div class="two-col">
-      <div class="field"><label for="date">Bulletin date</label><input id="date" name="date" type="date" required value={needsReplace ?? parishDateKey(sunday)} /></div>
-      <div class="field"><label for="pdf">PDF file</label><input id="pdf" name="pdf" type="file" accept="application/pdf" required /><span class="hint">PDF only, up to 20 MB. It becomes the homepage’s “This week’s bulletin” if it is the newest date.</span></div>
+    <div class="panel__head"><h2>Upload a bulletin</h2><p>PDF only, up to 20 MB.</p></div>
+    <div class="panel__body">
+      <div class="two-col">
+        <div class="field"><label for="date">Bulletin date</label><input id="date" name="date" type="date" required value={needsReplace ?? parishDateKey(sunday)} /><span class="hint">Usually the Sunday it is for.</span></div>
+        <div class="field"><label for="pdf">PDF file</label><input id="pdf" name="pdf" type="file" accept="application/pdf" required /></div>
+      </div>
+      {needsReplace && <label class="check"><input type="checkbox" name="replace" /> Replace the existing bulletin for {fmt(needsReplace)}</label>}
     </div>
-    {needsReplace && <label class="check"><input type="checkbox" name="replace" /> Replace the existing bulletin for {needsReplace}</label>}
-    <div class="actions"><button class="button" type="submit">Upload</button></div>
+    <div class="panel__foot"><button class="button" type="submit"><Icon name="upload" size={18} />Upload bulletin</button></div>
   </form>
-  <h2>All bulletins</h2>
-  {items.length ? (
-    <table class="table">
-      <thead><tr><th>Date</th><th>Size</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
-      <tbody>{items.map((b, i) => (
-        <tr><td><a href={`/admin/media/${b.fileKey}`}>{b.date}</a>{i === 0 && <span class="badge"> Latest</span>}</td><td>{(b.sizeBytes / 1024 / 1024).toFixed(1)} MB</td>
-          <td><a class="button button--danger button--small" href={`/admin/bulletins/?delete=${b.id}`}>Delete…</a></td></tr>
-      ))}</tbody>
-    </table>
-  ) : <p>No bulletins yet.</p>}
+  <section class="panel" aria-labelledby="all-h">
+    <div class="panel__head"><h2 id="all-h">All bulletins</h2><p>{items.length}</p></div>
+    {items.length ? (
+      <ul class="list">{items.map((b, i) => (
+        <li class="list-row">
+          <div class="list-row__main">
+            <a class="list-row__title" href={`/admin/media/${b.fileKey}`}>{fmt(b.date)}</a>{i === 0 && <span class="tags"><span class="tag">On the homepage</span></span>}
+            <span class="list-row__sub">PDF, {(b.sizeBytes / 1024 / 1024).toFixed(1)} MB</span>
+          </div>
+          <div class="list-row__side bulletin-actions"><a class="button button--ghost-danger button--small" href={`/admin/bulletins/?delete=${b.id}`}><Icon name="trash" size={16} />Delete</a></div>
+        </li>
+      ))}</ul>
+    ) : <div class="empty"><Icon name="file" size={32} /><p>No bulletins yet. Upload this week’s above.</p></div>}
+  </section>
 </Admin>
-<style>.card { margin-bottom: var(--space-6); }</style>
+<style>.bulletin-actions { position: relative; z-index: 1; }</style>

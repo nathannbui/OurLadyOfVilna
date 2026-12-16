@@ -8,7 +8,7 @@ export default function EventForm({ item, submit }: { item?: Partial<ParishEvent
     <form method="post" className="form" encType="multipart/form-data">
       <input type="hidden" name="intent" value="save" />
       <fieldset>
-        <legend>Event</legend>
+        <legend>What it is</legend>
         <BilingualFields name="title" label="Title" value={item?.title} required />
         <BilingualFields name="description" label="Description" value={item?.description} multiline hint="Same simple formatting as announcements." />
       </fieldset>
@@ -30,7 +30,7 @@ export default function EventForm({ item, submit }: { item?: Partial<ParishEvent
         {item?.imageKey && <p><img src={`/admin/media/${item.imageKey}`} alt="" width={240} /> <label className="check"><input type="checkbox" name="remove_image" /> Remove this picture</label></p>}
         <BilingualFields name="image_alt" label="Picture description for screen readers" value={item?.imageAlt} hint="Describe what the picture shows. Never name children." />
       </fieldset>
-      <div className="actions"><button className="button" type="submit">{submit}</button><a href="/admin/events/">Cancel</a></div>
+      <div className="form-bar"><button className="button" type="submit">{submit}</button><a className="button button--secondary" href="/admin/events/">Cancel</a><span className="hint">Write in English or Vietnamese; the other is translated when you save.</span></div>
     </form>
   );
 }

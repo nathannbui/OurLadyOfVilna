@@ -13,6 +13,7 @@ Applied to the code on 2026-12-15.
 | Type: Newsreader (headings), Be Vietnam Pro (text), Lora italic (card titles) | Self-hosted with `@fontsource`, Vietnamese subsets included |
 | Symbols (façade, bell, globe, arrows, …) | `src/components/ui/Icon.tsx`, exported from the file's components |
 | Masthead, menus, footer, photo credits dialog | `src/components/site/SiteHeader.tsx` and `SiteFooter.tsx` (menus are `<details>`, credits use the native popover: both work without JavaScript). The footer has the staff sign-in link to `/admin/`. |
+| Staff dashboard (D-28) | `src/layouts/Admin.astro` (header, messages, side panel slot), `src/components/admin/AdminNav.tsx` (sidebar and phone menu) and `src/styles/admin.css`. Home is `src/pages/admin/index.astro`. |
 | Home: Welcome, Weekend Mass, Parish life, Prayer cards, Parish history | `src/views/HomePage.tsx` |
 | Inner page opening (sand header, title, lede, lancet photo) | `src/components/ui/PageHead.tsx` |
 | Weekend Mass timetable (band and page) | `src/components/ui/MassBoard.tsx` |

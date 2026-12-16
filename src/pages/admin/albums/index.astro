@@ -1,17 +1,29 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
+import Icon from '../../../components/ui/Icon';
 import StatusBadge from '../../../components/admin/StatusBadge';
 import { listAlbums } from '../../../lib/db';
 const albums = await listAlbums();
+const fmt = (d: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
 ---
-<Admin title="Photo albums">
-  <p><a class="button" href="/admin/albums/new/">New album</a></p>
-  {albums.length ? (
-    <table class="table">
-      <thead><tr><th>Album</th><th>Status</th><th>Date</th><th>Photos</th></tr></thead>
-      <tbody>{albums.map((a) => (
-        <tr><td><a href={`/admin/albums/${a.id}/`}>{a.title.en ?? a.title.vi}</a></td><td><StatusBadge status={a.status} /></td><td>{a.albumDate}</td><td>{a.count}</td></tr>
-      ))}</tbody>
-    </table>
-  ) : <p>No albums yet.</p>}
+<Admin title="Photo albums" description="Photos from parish life, shown under Parish life › Photos once published.">
+  <a slot="actions" class="button" href="/admin/albums/new/"><Icon name="plus" size={18} />New album</a>
+  <section class="panel" aria-label="All albums">
+    {albums.length ? (
+      <ul class="list">
+        {albums.map((a) => (
+          <li class="list-row list-row--media">
+            {a.cover ? <img class="list-row__thumb" src={`/admin/media/${a.cover.thumbKey}`} alt="" width="56" height="42" /> : <span class="list-row__thumb tile__icon"><Icon name="image" size={20} /></span>}
+            <div class="list-row__main">
+              <a class="list-row__title" href={`/admin/albums/${a.id}/`}>{a.title.en ?? a.title.vi}</a>
+              <span class="list-row__sub meta"><span>{fmt(a.albumDate)}</span><span>{a.count} photo{a.count === 1 ? '' : 's'}</span></span>
+            </div>
+            <div class="list-row__side"><StatusBadge status={a.status} /><Icon name="chevron" size={18} /></div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="empty"><Icon name="image" size={32} /><p>No albums yet. Start one, add photos, describe each one, then publish.</p><a class="button" href="/admin/albums/new/">New album</a></div>
+    )}
+  </section>
 </Admin>

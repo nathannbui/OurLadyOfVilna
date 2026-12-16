@@ -16,7 +16,7 @@ export function albumPublishProblems(album: AlbumForPublish): string[] {
   const problems: string[] = [];
   if (album.photos.length === 0) problems.push('Add at least one photo.');
   const missing = album.photos.filter((p) => !(p.altEn?.trim() || p.altVi?.trim())).length;
-  if (missing > 0) problems.push(`${missing} photo${missing === 1 ? '' : 's'} still need alt text.`);
+  if (missing > 0) problems.push(`${missing === 1 ? '1 photo still needs' : `${missing} photos still need`} a description. Add it under Photo descriptions, then save.`);
   if (album.showsMinors && !album.consentConfirmed) {
     problems.push('Confirm the parish photo consent policy is met for minors in this album.');
   }

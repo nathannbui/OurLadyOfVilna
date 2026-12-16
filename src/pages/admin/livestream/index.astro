@@ -1,5 +1,6 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
+import Icon from '../../../components/ui/Icon';
 import BilingualFields from '../../../components/admin/BilingualFields';
 import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit } from '../../../lib/db';
 import { bilingual, checked, httpsUrl, intParam, str } from '../../../lib/forms';
@@ -32,30 +33,41 @@ if (Astro.request.method === 'POST') {
 const items = await listLivestreams();
 const confirmId = intParam(Astro.url.searchParams.get('delete'));
 ---
-<Admin title="Livestream links" errors={errors}>
-  <p>The public Livestream page always shows a direct “Watch on Facebook” button for each link that is turned on (FR-51).</p>
+<Admin title="Livestream" description="Links to the parish’s Facebook livestream. Each link that is switched on gets a “Watch” button on the Livestream page." errors={errors}>
   {items.map((ls) => (<>
     {confirmId === ls.id && (
       <div class="confirm" role="alertdialog" aria-labelledby={`del${ls.id}`}><h2 id={`del${ls.id}`}>Delete this link?</h2><p>{ls.url}</p>
-        <div class="actions"><form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={ls.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form><a href="/admin/livestream/">No, keep it</a></div></div>
+        <div class="actions"><form method="post"><input type="hidden" name="intent" value="delete" /><input type="hidden" name="id" value={ls.id} /><input type="hidden" name="confirm" value="yes" /><button class="button button--danger" type="submit">Yes, delete it</button></form><a class="button button--secondary" href="/admin/livestream/">No, keep it</a></div></div>
     )}
-    <form method="post" class="form card">
+    <form method="post" class="panel">
       <input type="hidden" name="intent" value="save" /><input type="hidden" name="id" value={ls.id} />
-      <div class="field"><label for={`url${ls.id}`}>Facebook livestream or page address</label><input id={`url${ls.id}`} name="url" type="url" required value={ls.url} /></div>
-      <BilingualFields name="label" label="Label (optional)" value={ls.label} />
-      <BilingualFields name="note" label="When it streams (optional)" value={ls.scheduleNote} hint="For example: Sundays at 9:00 AM." />
-      <label class="check"><input type="checkbox" name="active" checked={ls.active} /> Show on the website</label>
-      <div class="actions"><button class="button" type="submit">Save</button><a class="button button--danger button--small" href={`/admin/livestream/?delete=${ls.id}`}>Delete…</a></div>
+      <div class="panel__head"><h2>{ls.label.en || ls.label.vi || 'Livestream link'}</h2><span class={`status status--${ls.active ? 'published' : 'draft'}`}>{ls.active ? 'Shown on the website' : 'Hidden'}</span></div>
+      <div class="panel__body">
+        <div class="field"><label for={`url${ls.id}`}>Facebook livestream or page address</label><input id={`url${ls.id}`} name="url" type="url" required value={ls.url} /></div>
+        <BilingualFields name="label" label="Label (optional)" value={ls.label} />
+        <BilingualFields name="note" label="When it streams (optional)" value={ls.scheduleNote} hint="For example: Sundays at 10:00 AM." />
+        <label class="check"><input type="checkbox" name="active" checked={ls.active} /> Show this link on the website</label>
+      </div>
+      <div class="panel__foot actions"><button class="button" type="submit">Save</button><a class="button button--ghost-danger" href={`/admin/livestream/?delete=${ls.id}`}><Icon name="trash" size={18} />Delete link</a></div>
     </form>
   </>))}
-  <form method="post" class="form card">
-    <h2>Add a link</h2>
-    <input type="hidden" name="intent" value="save" />
-    <div class="field"><label for="url-new">Facebook livestream or page address</label><input id="url-new" name="url" type="url" required placeholder="https://www.facebook.com/…" /></div>
-    <BilingualFields name="label" label="Label (optional)" />
-    <BilingualFields name="note" label="When it streams (optional)" />
-    <label class="check"><input type="checkbox" name="active" checked /> Show on the website</label>
-    <div class="actions"><button class="button" type="submit">Add link</button></div>
-  </form>
+  <details class="panel add-link" open={items.length === 0}>
+    <summary><Icon name="plus" size={18} />Add a link</summary>
+    <form method="post">
+      <input type="hidden" name="intent" value="save" />
+      <div class="panel__body">
+        <div class="field"><label for="url-new">Facebook livestream or page address</label><input id="url-new" name="url" type="url" required placeholder="https://www.facebook.com/…" /></div>
+        <BilingualFields name="label" label="Label (optional)" />
+        <BilingualFields name="note" label="When it streams (optional)" hint="For example: Sundays at 10:00 AM." />
+        <label class="check"><input type="checkbox" name="active" checked /> Show this link on the website</label>
+      </div>
+      <div class="panel__foot"><button class="button" type="submit">Add link</button></div>
+    </form>
+  </details>
 </Admin>
-<style>.card { margin-bottom: var(--space-5); }</style>
+<style>
+  .add-link { margin-top: 24px; }
+  .add-link summary { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 22px; font-weight: 600; color: var(--burgundy); cursor: pointer; list-style: none; }
+  .add-link summary::-webkit-details-marker { display: none; }
+  .add-link[open] summary { border-bottom: 1px solid var(--adm-line); }
+</style>
