@@ -17,3 +17,22 @@ const captions = [
 export const anniversaryPhotos = captions.map(([id, en, vi]) => ({
   id, src: `/images/anniversary-2017/${id}.webp`, width: 1000, height: 667, alt: { en, vi },
 }));
+
+// The parish's 100th anniversary, October 2025. Used with permission; Nathan confirmed the parish's photo
+// consent covers the children shown (December 16, 2026). No one is named.
+const centennialCaptions = [
+  [5992, 'Parishioners in áo dài stand before the bishop at the altar.', 'Giáo dân trong tà áo dài đứng trước Đức Giám mục tại bàn thờ.'],
+  [5991, 'Priests celebrate the anniversary Mass at the altar.', 'Các linh mục cử hành Thánh lễ mừng kỷ niệm tại bàn thờ.'],
+  [5988, 'The choir sings from the anniversary booklet.', 'Ca đoàn hát theo cuốn sách lễ mừng kỷ niệm.'],
+  [5989, 'Parishioners and guests applaud in the church.', 'Giáo dân và quan khách vỗ tay trong nhà thờ.'],
+  [5987, 'The bishop stands before the anniversary cake on stage.', 'Đức Giám mục đứng trước chiếc bánh mừng kỷ niệm trên sân khấu.'],
+  [5986, 'A guest gives thanks on stage beneath the 100th anniversary banner.', 'Một vị khách phát biểu lời tạ ơn dưới biểu ngữ mừng 100 năm.'],
+  [5985, 'Children perform a parasol dance on stage.', 'Các em múa dù trên sân khấu.'],
+  [5993, 'Girls dance with flowers outside the church.', 'Các em gái múa với hoa bên ngoài nhà thờ.'],
+  [5994, 'A boy greets a lion dancer outside the church.', 'Một em trai chào đón chú lân bên ngoài nhà thờ.'],
+  [5995, 'Three lion dancers perform outside the church.', 'Ba chú lân biểu diễn bên ngoài nhà thờ.'],
+] as const;
+
+export const centennialPhotos = centennialCaptions.map(([id, en, vi]) => ({
+  id, src: `/images/anniversary-2025/${id}.webp`, width: 1000, height: 667, alt: { en, vi },
+}));

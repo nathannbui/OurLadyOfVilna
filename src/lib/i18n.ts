@@ -145,6 +145,7 @@ const en = {
   credits: {
     title: 'Photo credits', author: 'Photographs by Farragutful, via Wikimedia Commons',
     text: 'The church and garden photographs were cropped and color adjusted. The AI-assisted etching adapts the Sterling Street photograph, changing the landscaping and omitting the foreground statue and flagpole.',
+    parish: 'Photographs of the 100th anniversary and of parish life are used with permission.',
     license: 'CC BY-SA 4.0', street: 'Sterling Street', entrance: 'Church entrance', garden: 'Parish garden', fan: 'Construct Design',
   },
   lang: { vi: 'Vietnamese', en: 'English', bilingual: 'Bilingual' },
@@ -262,6 +263,7 @@ const vi: Dict = {
   credits: {
     title: 'Nguồn hình ảnh', author: 'Ảnh của Farragutful, trên Wikimedia Commons',
     text: 'Ảnh nhà thờ và khu vườn đã được cắt và chỉnh màu. Tranh minh họa được phỏng theo ảnh đường Sterling với sự hỗ trợ của AI, có thay đổi cảnh quan và lược bỏ bức tượng cùng cột cờ ở tiền cảnh.',
+    parish: 'Ảnh mừng 100 năm và ảnh sinh hoạt giáo xứ được sử dụng với sự cho phép.',
     license: 'CC BY-SA 4.0', street: 'Đường Sterling', entrance: 'Lối vào nhà thờ', garden: 'Vườn giáo xứ', fan: 'Construct Design',
   },
   lang: { vi: 'Tiếng Việt', en: 'Tiếng Anh', bilingual: 'Song ngữ' },

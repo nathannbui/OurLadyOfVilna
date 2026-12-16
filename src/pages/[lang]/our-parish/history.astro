@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Lightbox from '../../../components/islands/Lightbox';
-import { anniversaryPhotos } from '../../../content/anniversary';
+import { anniversaryPhotos, centennialPhotos } from '../../../content/anniversary';
 import HistoryPage from '../../../views/HistoryPage';
 import { langParam, notFound } from '../../../lib/page';
 import { t } from '../../../lib/i18n';
@@ -11,6 +11,7 @@ if (!lang) return notFound();
 <Base lang={lang} title={t(lang).sub.history}>
   <HistoryPage lang={lang}>
     <Lightbox client:visible lang={lang} photos={anniversaryPhotos} feature />
+    <Lightbox slot="centennial" client:visible lang={lang} photos={centennialPhotos} feature />
   </HistoryPage>
 </Base>
 

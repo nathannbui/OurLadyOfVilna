@@ -7,7 +7,15 @@ import { t, href, type Lang } from '../lib/i18n';
 import { history, visible } from '../content/parish';
 import styles from './HistoryPage.module.css';
 
-export default function HistoryPage({ lang, children }: { lang: Lang; children: ReactNode }) {
+interface Props {
+  lang: Lang;
+  /** The 2017 gallery (an island, passed in from the Astro page). */
+  children: ReactNode;
+  /** The 2025 centennial gallery (an island, passed in as the `centennial` slot). */
+  centennial?: ReactNode;
+}
+
+export default function HistoryPage({ lang, children, centennial }: Props) {
   const s = t(lang);
   const photos = [
     { src: 'church-sterling-street', alt: s.history.photoAlt },
@@ -52,6 +60,16 @@ export default function HistoryPage({ lang, children }: { lang: Lang; children: 
                     ? 'Tháng 11 năm 2017, Cộng đoàn Các Thánh Tử Đạo Việt Nam quy tụ tại nhà thờ Đức Mẹ Vilna để dâng Thánh lễ tạ ơn nhân dịp kỷ niệm 40 năm thành lập. Trong buổi liên hoan, các em nhỏ cất tiếng hát và đoàn múa lân đi giữa những bàn tiệc.'
                     : 'In November 2017, the Vietnamese Martyrs Catholic Community gathered at Our Lady of Vilna for a Mass of thanksgiving. At the reception, children sang beneath the anniversary banner and a white lion danced among the tables.'}</p>
                   {children}
+                </article>
+              )}
+              {i === history.chapters.length - 1 && centennial && (
+                <article className={styles.anniversary} id="anniversary-2025" aria-labelledby="centennial-title">
+                  <p className={styles.years}>1925 – 2025</p>
+                  <h2 id="centennial-title">{lang === 'vi' ? 'Mừng 100 năm Giáo Xứ Đức Mẹ Vilna' : 'Celebrating 100 years of Our Lady of Vilna'}</h2>
+                  <p className="reading">{lang === 'vi'
+                    ? 'Tháng 10 năm 2025, giáo xứ mừng kỷ niệm 100 năm thành lập bằng Thánh lễ tạ ơn, rồi tiếp tục với ca múa trên sân khấu và múa lân bên ngoài nhà thờ.'
+                    : 'In October 2025, the parish marked its hundredth year with a Mass of thanksgiving, then celebrated with songs and dances on stage and lion dancers outside the church.'}</p>
+                  {centennial}
                 </article>
               )}
             </Fragment>
