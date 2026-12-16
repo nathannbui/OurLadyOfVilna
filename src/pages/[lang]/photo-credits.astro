@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { photoCredits } from '../../content/parish';
+import { t } from '../../lib/i18n';
+import { langParam, notFound } from '../../lib/page';
+
+const lang = langParam(Astro.params);
+if (!lang) return notFound();
+const credits = t(lang).credits;
+---
+<Base lang={lang} title={credits.title}>
+  <article class="container page-body">
+    <h1>{credits.title}</h1>
+    <p class="lede">{credits.author}</p>
+    <p class="reading">{credits.text}</p>
+    <ul>
+      <li><a href={photoCredits.street}>{credits.street}</a></li>
+      <li><a href={photoCredits.entrance}>{credits.entrance}</a></li>
+      <li><a href={photoCredits.garden}>{credits.garden}</a></li>
+      <li><a href={photoCredits.licenseUrl} rel="license">{credits.license}</a></li>
+      <li><a href={photoCredits.fan}>{credits.fan}</a></li>
+    </ul>
+  </article>
+</Base>

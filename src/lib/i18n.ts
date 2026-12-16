@@ -140,7 +140,7 @@ const en = {
   },
   footer: {
     diocese: 'Diocese of Worcester', visit: 'Visit us', contact: 'Contact', directory: 'Parish directory', office: 'Parish office phone and hours', staff: 'Staff sign-in',
-    credits: 'Photo credits', top: 'Back to top', privacy: 'This website uses no tracking cookies. It remembers your language choice on this device only.',
+    top: 'Back to top', privacy: 'This website uses no tracking cookies. It remembers your language choice on this device only.',
   },
   credits: {
     title: 'Photo credits', author: 'Photographs by Farragutful, via Wikimedia Commons',
@@ -257,7 +257,7 @@ const vi: Dict = {
   },
   footer: {
     diocese: 'Giáo phận Worcester', visit: 'Địa chỉ', contact: 'Liên hệ', directory: 'Danh bạ giáo xứ', office: 'Điện thoại và giờ văn phòng giáo xứ', staff: 'Đăng nhập cho nhân viên',
-    credits: 'Nguồn hình ảnh', top: 'Về đầu trang', privacy: 'Trang mạng này không dùng cookie theo dõi. Trang chỉ ghi nhớ ngôn ngữ quý vị chọn trên thiết bị này.',
+    top: 'Về đầu trang', privacy: 'Trang mạng này không dùng cookie theo dõi. Trang chỉ ghi nhớ ngôn ngữ quý vị chọn trên thiết bị này.',
   },
   credits: {
     title: 'Nguồn hình ảnh', author: 'Ảnh của Farragutful, trên Wikimedia Commons',

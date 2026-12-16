@@ -30,6 +30,7 @@ const fullTitle = title === s.parishName ? `${s.parishName} | ${s.parishNameAlt}
     {description && <meta property="og:description" content={description} />}
     <meta property="og:image" content={new URL('/images/hero-etching.webp', site).href} />
     <meta property="og:locale" content={lang === 'vi' ? 'vi_VN' : 'en_US'} />
+    <link rel="license" href="/photo-credits/" title={s.credits.title} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
   </head>
