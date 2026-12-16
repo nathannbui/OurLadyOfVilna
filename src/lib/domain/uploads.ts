@@ -45,7 +45,7 @@ export function checkUpload(kind: UploadKind, size: number, head: Uint8Array): U
 }
 
 /** BR-32: a random storage key; the original filename is never used or exposed. */
-export function randomKey(prefix: 'bulletins' | 'photos' | 'events', ext: string): string {
+export function randomKey(prefix: 'bulletins' | 'photos' | 'events' | 'announcements', ext: string): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const id = Array.from(bytes, (x) => x.toString(16).padStart(2, '0')).join('');
   return `${prefix}/${id}.${ext}`;

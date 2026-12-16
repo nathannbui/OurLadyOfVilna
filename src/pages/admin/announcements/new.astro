@@ -2,24 +2,35 @@
 import Admin from '../../../layouts/Admin.astro';
 import AnnouncementForm from '../../../components/admin/AnnouncementForm';
 import { readAnnouncement } from '../../../lib/admin-announcements';
-import { createAnnouncement, audit, type Announcement } from '../../../lib/db';
+import { createAnnouncement, setAnnouncementImage, audit, type Announcement } from '../../../lib/db';
+import { storeUpload } from '../../../lib/storage';
 import { redirect } from '../../../lib/admin';
 import { autoTranslate } from '../../../lib/translate';
 let errors: string[] = [];
 let draft: Announcement | null = null;
 if (Astro.request.method === 'POST') {
-  const { input, errors: e } = readAnnouncement(await Astro.request.formData());
+  const { input, image, errors: e } = readAnnouncement(await Astro.request.formData());
   errors = e;
+  const stored = !errors.length && image ? await storeUpload(image, 'image', 'announcements') : null;
+  if (stored && !stored.ok) errors.push(stored.message);
   if (!errors.length) {
-    const tr = await autoTranslate({ title: input.title, body: input.body }, null, ['body']); // D-24
+    const tr = await autoTranslate({ title: input.title, body: input.body, imageAlt: input.imageAlt }, null, ['body']); // D-24
     const id = await createAnnouncement({ ...input, ...tr.values });
     await audit(Astro.locals.staff!.id, 'create', 'announcement', id);
+    if (stored?.ok) { await setAnnouncementImage(id, stored.key); await audit(Astro.locals.staff!.id, 'upload', 'announcement', id); }
     return redirect(`/admin/announcements/${id}/`, tr.failed ? 'createdUntranslated' : 'created');
   }
-  // Re-show what was typed so nothing is lost.
-  draft = { ...input, id: 0, slug: '', status: 'draft', pinnedAt: null, createdAt: new Date(), updatedAt: new Date() };
+  // Re-show what was typed so nothing is lost (a chosen picture has to be chosen again).
+  draft = { ...input, id: 0, slug: '', status: 'draft', pinnedAt: null, imageKey: null, createdAt: new Date(), updatedAt: new Date() };
 }
 ---
 <Admin title="New announcement" description="It starts as a draft. Publish it when it is ready." errors={errors} back={{ href: '/admin/announcements/', label: 'Announcements' }}>
   <AnnouncementForm item={draft} submit="Save draft" />
 </Admin>
+
+<script>
+  import { enhanceSingleImageInputs } from '../../../scripts/resize';
+  import { enhanceFormatToolbars } from '../../../scripts/format-toolbar';
+  enhanceSingleImageInputs();
+  enhanceFormatToolbars();
+</script>

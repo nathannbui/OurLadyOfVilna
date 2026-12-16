@@ -16,12 +16,27 @@ export default function AnnouncementForm({ item, submit }: { item?: Announcement
   const cancels = new Set(item?.cancels ?? []);
   const kind = item?.kind ?? 'general';
   return (
-    <form method="post" className="form">
+    <form method="post" className="form" encType="multipart/form-data">
       <input type="hidden" name="intent" value="save" />
       <fieldset>
         <legend>What it says</legend>
         <BilingualFields name="title" label="Title" value={item?.title} required />
-        <BilingualFields name="body" label="Text" value={item?.body} multiline hint="Blank line = new paragraph. **bold**, [link text](https://…), and lines starting with - for a list." />
+        <BilingualFields name="body" label="Text" value={item?.body} multiline format />
+      </fieldset>
+      <fieldset>
+        <legend>Picture (optional)</legend>
+        <div className="field">
+          <label htmlFor="image">{item?.imageKey ? 'Replace the picture' : 'Picture'}</label>
+          <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" data-resize="" />
+          <span className="hint" id="image-status" aria-live="polite">JPEG, PNG or WebP, up to 10 MB. Shown with the announcement and on the homepage.</span>
+        </div>
+        {item?.imageKey && (
+          <div className="current-picture">
+            <img src={`/admin/media/${item.imageKey}`} alt="" width={240} />
+            <label className="check"><input type="checkbox" name="remove_image" /> Remove this picture</label>
+          </div>
+        )}
+        <BilingualFields name="image_alt" label="Picture description" value={item?.imageAlt} hint="What the picture shows, for people using screen readers. Never name children." />
       </fieldset>
       <fieldset>
         <legend>When it shows</legend>

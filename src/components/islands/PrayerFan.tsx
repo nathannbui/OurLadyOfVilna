@@ -263,7 +263,6 @@ function Fan({ lang, cards, headingLevel: H = 'h2' }: FanProps) {
                   ref={(el) => { buttons.current[i] = el; }}
                   type="button"
                   className="fcd-card"
-                  aria-label={`${c.title[lang]}. ${c.caption[lang]}`}
                   aria-pressed={lift === i}
                   onPointerEnter={() => move(i)}
                   onFocus={() => { held.current = performance.now(); setLift(i); }}

@@ -163,6 +163,23 @@ describe('FR-34 and NFR-07 safe formatting', () => {
   });
   it('renders lists and paragraphs', () => {
     expect(renderBody('- a\n- b\n\n1. one')).toBe('<ul><li>a</li><li>b</li></ul>\n<ol><li>one</li></ol>');
+  });
+  it('supports italic without breaking bold, lists or arithmetic', () => {
+    expect(renderBody('*Please* note **this**')).toBe('<p><em>Please</em> note <strong>this</strong></p>');
+    expect(renderBody('**bold with *italic* inside**')).toBe('<p><strong>bold with <em>italic</em> inside</strong></p>');
+    expect(renderBody('* one\n* two')).toBe('<ul><li>one</li><li>two</li></ul>');
+    expect(renderBody('- *Sat* 4 PM')).toBe('<ul><li><em>Sat</em> 4 PM</li></ul>');
+    expect(renderBody('2 * 3 * 4')).toBe('<p>2 * 3 * 4</p>');
+    expect(renderBody('a*b*c')).toBe('<p>a*b*c</p>');
+  });
+  it('lets emphasis wrap a link but never changes a link address', () => {
+    expect(renderBody('**[Sign up](https://example.org/form)**')).toBe('<p><strong><a href="https://example.org/form" rel="noopener noreferrer">Sign up</a></strong></p>');
+    expect(renderBody('[x](https://example.org/*a*)')).toContain('href="https://example.org/*a*"');
+  });
+  it('drops formatting marks from excerpts', () => {
+    expect(excerpt('**Bold** and *italic*, then\n- *a list*')).toBe('Bold and italic, then a list');
+    expect(excerpt('Coffee after Mass.\n\n- Bring a friend\n- Bring a dish')).toBe('Coffee after Mass. Bring a friend; Bring a dish');
+    expect(excerpt('Coffee.\r\n\r\n- A\r\n- B')).toBe('Coffee. A; B');
     expect(excerpt('**Bold** and [link](https://x.org)', 100)).toBe('Bold and link');
   });
 });

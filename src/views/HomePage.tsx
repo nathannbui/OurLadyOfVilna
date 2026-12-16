@@ -1,7 +1,7 @@
 /**
  * Homepage, after the Figma frames "EN / VI • Desktop 1440 • Tablet 834 • Mobile 390":
  * Welcome, Mass schedule, News & events, The pledge, Parish life, Prayer cards, A century on Sterling Street (D-25).
- * BR-20: next Mass, latest bulletin, up to 3 announcements (pinned first) and the next 3 events.
+ * BR-20: next Mass, latest bulletin, up to 6 current announcements (pinned first, then newest) and the next 3 events.
  * The prayer fan is an island, passed in from the Astro page as `fan`.
  */
 import { Fragment, type ReactNode } from 'react';

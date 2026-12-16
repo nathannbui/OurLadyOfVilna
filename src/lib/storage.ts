@@ -4,7 +4,7 @@ import { checkUpload, randomKey, type UploadKind } from './domain/uploads';
 
 export type StoredFile = { ok: true; key: string; size: number; type: string } | { ok: false; message: string };
 
-export async function storeUpload(file: File, kind: UploadKind, prefix: 'bulletins' | 'photos' | 'events'): Promise<StoredFile> {
+export async function storeUpload(file: File, kind: UploadKind, prefix: 'bulletins' | 'photos' | 'events' | 'announcements'): Promise<StoredFile> {
   const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const check = checkUpload(kind, file.size, head);
   if (!check.ok) return check;

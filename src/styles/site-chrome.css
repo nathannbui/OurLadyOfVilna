@@ -85,7 +85,8 @@ main:focus { outline: none; }
   .masthead[data-home] .masthead__bar { min-height: 72px; }
   .masthead[data-home] .identity { min-width: var(--tap); }
   .masthead[data-home] .identity__mark { display: block; width: 35px; }
-  .masthead[data-home] .identity__text { display: none; }
+  /* On the homepage the hero names the parish, so the header shows only the mark; the words stay for screen readers. */
+  .masthead[data-home] .identity__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .masthead[data-home] .lang-switch { font-size: .95rem; gap: 7px; }
   .masthead[data-home] .lang-switch svg { display: block; width: 19px; }
   .masthead[data-home] .masthead__tools { gap: 14px; margin-right: -8px; }

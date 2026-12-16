@@ -12,7 +12,7 @@ export default function AnnouncementCard({ lang, item, headingLevel: H = 'h3' }:
   const body = localize(item.body, lang);
   const d = announcementDate(item);
   return (
-    <article className="entry">
+    <article className={item.imageKey ? 'entry entry--pic' : 'entry'}>
       <time className="entry__date" dateTime={d.toISOString()}>
         <span className="entry__day">{formatDate(d, lang, { day: 'numeric' })}</span>
         <span className="entry__month">{formatDate(d, lang, { month: 'short' })}</span>
@@ -23,6 +23,7 @@ export default function AnnouncementCard({ lang, item, headingLevel: H = 'h3' }:
         {body.text && <p className="entry__meta" lang={body.lang}>{excerpt(body.text)}</p>}
         <AutoNote lang={lang} values={[item.title, item.body]} variant="tag" />
       </div>
+      {item.imageKey && <img className="entry__pic" src={`/media/${item.imageKey}`} alt="" loading="lazy" decoding="async" width={160} height={120} />}
     </article>
   );
 }

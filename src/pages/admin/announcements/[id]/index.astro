@@ -5,9 +5,10 @@ import StatusBadge from '../../../../components/admin/StatusBadge';
 import Icon from '../../../../components/ui/Icon';
 import { readAnnouncement } from '../../../../lib/admin-announcements';
 import {
-  getAnnouncement, updateAnnouncement, setAnnouncementStatus, deleteAnnouncement, setPinned, pinnedAnnouncementIds, audit,
+  getAnnouncement, updateAnnouncement, setAnnouncementStatus, setAnnouncementImage, deleteAnnouncement, setPinned, pinnedAnnouncementIds, audit,
 } from '../../../../lib/db';
 import { checkTitle, pinConflict } from '../../../../lib/domain/content';
+import { storeUpload, deleteObject } from '../../../../lib/storage';
 import { intParam, str } from '../../../../lib/forms';
 import { redirect, shownStatus, adminDate } from '../../../../lib/admin';
 import { autoTranslate } from '../../../../lib/translate';
@@ -25,12 +26,23 @@ if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const intent = str(f, 'intent');
   if (intent === 'save') {
-    const { input, errors: e } = readAnnouncement(f);
+    const { input, image, removeImage, errors: e } = readAnnouncement(f);
     errors = e;
+    const stored = !errors.length && image ? await storeUpload(image, 'image', 'announcements') : null;
+    if (stored && !stored.ok) errors.push(stored.message);
     if (!errors.length) {
-      const tr = await autoTranslate({ title: input.title, body: input.body }, { title: item0.title, body: item0.body }, ['body']); // D-24
+      const tr = await autoTranslate( // D-24
+        { title: input.title, body: input.body, imageAlt: input.imageAlt },
+        { title: item0.title, body: item0.body, imageAlt: item0.imageAlt },
+        ['body'],
+      );
       await updateAnnouncement(id, { ...input, ...tr.values });
       await audit(me, 'update', 'announcement', id);
+      if (stored?.ok || removeImage) {
+        await setAnnouncementImage(id, stored?.ok ? stored.key : null);
+        await deleteObject(item0.imageKey);
+        if (stored?.ok) await audit(me, 'upload', 'announcement', id);
+      }
       return redirect(self, tr.failed ? 'savedUntranslated' : 'saved');
     }
     item = { ...item, ...input };
@@ -54,19 +66,19 @@ if (Astro.request.method === 'POST') {
   } else if (intent === 'unpin') {
     await setPinned(id, false); await audit(me, 'unpin', 'announcement', id); return redirect(self, 'unpinned');
   } else if (intent === 'delete' && str(f, 'confirm') === 'yes') {
-    await deleteAnnouncement(id); await audit(me, 'delete', 'announcement', id); return redirect('/admin/announcements/', 'deleted');
+    await deleteAnnouncement(id); await deleteObject(item0.imageKey); await audit(me, 'delete', 'announcement', id); return redirect('/admin/announcements/', 'deleted');
   }
 }
 const confirmDelete = Astro.url.searchParams.get('confirm') === 'delete';
 const status = shownStatus(item);
 ---
 <Admin title={item.title.en ?? item.title.vi ?? 'Announcement'} errors={errors} back={{ href: '/admin/announcements/', label: 'Announcements' }}>
-  <Fragment slot="meta"><StatusBadge status={status} />{item.pinnedAt && <span class="tag">Pinned to homepage</span>}{item.kind === 'schedule_change' && <span class="tag tag--warn">Schedule change</span>}</Fragment>
+  <Fragment slot="meta"><StatusBadge status={status} />{item.pinnedAt && <span class="tag">Kept at the top</span>}{item.kind === 'schedule_change' && <span class="tag tag--warn">Schedule change</span>}</Fragment>
 
   {conflict && (
     <div class="confirm" role="alertdialog" aria-labelledby="pin-h">
-      <h2 id="pin-h">Three announcements are already pinned</h2>
-      <p>The homepage shows three pinned announcements. Choose one to unpin, and this one takes its place.</p>
+      <h2 id="pin-h">Three announcements are already kept at the top</h2>
+      <p>Up to three can stay at the top of the homepage news. Choose one to let go, and this one takes its place.</p>
       <div class="actions">
         {conflict.map((c) => (
           <form method="post"><input type="hidden" name="intent" value="pin" /><input type="hidden" name="replace" value={c.id} />
@@ -96,7 +108,7 @@ const status = shownStatus(item);
     <div class="panel__body">
       <dl class="side-facts">
         <div><dt>Status</dt><dd><StatusBadge status={status} /></dd></div>
-        <div><dt>Homepage</dt><dd>{item.pinnedAt ? 'Pinned' : 'Not pinned'}</dd></div>
+        <div><dt>Homepage</dt><dd>{item.pinnedAt ? 'Kept at the top' : 'Shown by date, newest first'}</dd></div>
         <div><dt>Last edited</dt><dd>{adminDate(item.updatedAt)}</dd></div>
       </dl>
       <div class="side-actions">
@@ -104,8 +116,8 @@ const status = shownStatus(item);
           ? <form method="post"><input type="hidden" name="intent" value="publish" /><button class="button" type="submit"><Icon name="check" size={18} />Publish</button></form>
           : <form method="post"><input type="hidden" name="intent" value="unpublish" /><button class="button button--secondary" type="submit">Unpublish</button></form>}
         {item.pinnedAt
-          ? <form method="post"><input type="hidden" name="intent" value="unpin" /><button class="button button--secondary" type="submit">Unpin from homepage</button></form>
-          : <form method="post"><input type="hidden" name="intent" value="pin" /><button class="button button--secondary" type="submit"><Icon name="pin" size={18} />Pin to homepage</button></form>}
+          ? <form method="post"><input type="hidden" name="intent" value="unpin" /><button class="button button--secondary" type="submit">Stop keeping at the top</button></form>
+          : <form method="post"><input type="hidden" name="intent" value="pin" /><button class="button button--secondary" type="submit"><Icon name="pin" size={18} />Keep at the top</button></form>}
         <a class="button button--secondary" href={`${self}preview/?lang=en`}><Icon name="eye" size={18} />Preview in English</a>
         <a class="button button--secondary" href={`${self}preview/?lang=vi`}><Icon name="eye" size={18} />Preview in Vietnamese</a>
         <hr />
@@ -114,3 +126,10 @@ const status = shownStatus(item);
     </div>
   </div>
 </Admin>
+
+<script>
+  import { enhanceSingleImageInputs } from '../../../../scripts/resize';
+  import { enhanceFormatToolbars } from '../../../../scripts/format-toolbar';
+  enhanceSingleImageInputs();
+  enhanceFormatToolbars();
+</script>

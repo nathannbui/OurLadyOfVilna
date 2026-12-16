@@ -4,9 +4,9 @@
  */
 import type { Bilingual } from '../../lib/domain/content';
 
-interface Props { name: string; label: string; value?: Bilingual | undefined; multiline?: boolean; hint?: string; /** Kept for callers; the "write one language" note now sits in the save bar. */ required?: boolean }
+interface Props { name: string; label: string; value?: Bilingual | undefined; multiline?: boolean; hint?: string; /** Adds the formatting toolbar (bold, italic, link, lists) above each text box. */ format?: boolean; /** Kept for callers; the "write one language" note now sits in the save bar. */ required?: boolean }
 
-export default function BilingualFields({ name, label, value, multiline = false, hint }: Props) {
+export default function BilingualFields({ name, label, value, multiline = false, hint, format = false }: Props) {
   return (
     <>
       <div className="two-col">
@@ -16,7 +16,7 @@ export default function BilingualFields({ name, label, value, multiline = false,
             <div className="field" key={l}>
               <label htmlFor={id}>{label} ({l === 'en' ? 'English' : 'Vietnamese'})</label>
               {multiline
-                ? <textarea id={id} name={id} lang={l} maxLength={20000} defaultValue={value?.[l] ?? ''} />
+                ? <textarea id={id} name={id} lang={l} maxLength={20000} defaultValue={value?.[l] ?? ''} data-format={format ? '' : undefined} aria-describedby={format ? `${name}-format-help` : undefined} />
                 : <input id={id} name={id} type="text" lang={l} defaultValue={value?.[l] ?? ''} maxLength={300} />}
               {value?.auto === l && <span className="hint hint--auto">Translated automatically. Edit it to use your own wording.</span>}
               {hint && l === 'en' && <span className="hint">{hint}</span>}
@@ -24,6 +24,7 @@ export default function BilingualFields({ name, label, value, multiline = false,
           );
         })}
       </div>
+      {format && <p className="hint" id={`${name}-format-help`}>Use the buttons, or type **bold**, *italic*, [link text](https://…), and lines starting with - for a list. A blank line starts a new paragraph.</p>}
     </>
   );
 }

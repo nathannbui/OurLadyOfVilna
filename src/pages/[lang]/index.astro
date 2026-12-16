@@ -13,13 +13,15 @@ const lang = langParam(Astro.params);
 if (!lang) return notFound();
 const s = t(lang);
 const now = new Date();
+const HOME_NEWS = 6;
 const [announcements, events, bulletin, streams, pinnedIds] = await Promise.all([
   publicAnnouncements(now), publicEvents(now), latestBulletin(), listLivestreams(true), pinnedAnnouncementIds(),
 ]);
 const scheduleChanges = announcements.filter((a) => a.kind === 'schedule_change');
 const cancelled = new Set(scheduleChanges.flatMap((a) => a.cancels));
+// Every current announcement can reach the homepage by itself: pinned ones first, then the newest (BR-20).
 const pinned = pinnedIds.map((id) => announcements.find((a) => a.id === id)).filter((a) => !!a).slice(0, 3);
-const featured = [...pinned, ...announcements.filter(a => !pinnedIds.includes(a.id))].slice(0, 3);
+const featured = [...pinned, ...announcements.filter(a => !pinnedIds.includes(a.id))].slice(0, HOME_NEWS);
 const next = visible(massSchedule) ? nextMass(massSchedule.masses, now, cancelled) : null;
 const cards = visiblePrayerCards();
 ---

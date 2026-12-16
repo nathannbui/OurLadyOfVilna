@@ -10,7 +10,7 @@ export default function EventForm({ item, submit }: { item?: Partial<ParishEvent
       <fieldset>
         <legend>What it is</legend>
         <BilingualFields name="title" label="Title" value={item?.title} required />
-        <BilingualFields name="description" label="Description" value={item?.description} multiline hint="Same simple formatting as announcements." />
+        <BilingualFields name="description" label="Description" value={item?.description} multiline format />
       </fieldset>
       <fieldset>
         <legend>When and where</legend>
