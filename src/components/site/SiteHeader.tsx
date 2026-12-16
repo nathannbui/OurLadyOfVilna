@@ -55,12 +55,13 @@ export default function SiteHeader({ lang, path }: Props) {
   const page = (seg: string) => (inSection(seg) ? 'page' : undefined);
 
   return (
-    <header className="masthead">
+    <header className="masthead" data-home={path === '/' || undefined}>
       <div className="container masthead__bar">
         <a className="identity" href={href(lang)}>
           <Icon name="facade" size={44} className="identity__mark" />
           <span className="identity__text">
             <span className="identity__name">{s.brandName}</span>
+            {path === '/' && <span className="identity__sub">{s.brandSub}</span>}
             <span className="identity__alt" lang={other}>{s.parishNameAlt}</span>
           </span>
         </a>

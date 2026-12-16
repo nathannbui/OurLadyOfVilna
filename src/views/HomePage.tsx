@@ -49,12 +49,18 @@ export default function HomePage({ lang, scheduleChanges, pinned, upcoming, bull
         <div className={cx('container', styles.welcomeGrid)}>
           <div className={styles.welcomeCopy}>
             <Ornament />
-            <h1 className={styles.welcomeName}>{lang === 'en' ? 'Our Lady of Vilna Parish' : 'Giáo Xứ Đức Mẹ Vilna'}</h1>
+            <h1 className={styles.welcomeName}>{lang === 'en' ? <>Our Lady of <br className={styles.mobile} />Vilna Parish</> : <>Giáo Xứ <br className={styles.mobile} />Đức Mẹ Vilna</>}</h1>
             <p className={styles.welcomeAlt} lang={otherLang(lang)}>{s.parishNameAlt}</p>
-            <p className={styles.welcomeIntro}>{s.welcome.intro}</p>
+            <p className={styles.welcomeIntro}>
+              <span className={styles.desktop}>{s.welcome.intro}</span>
+              <span className={styles.mobile}>{lang === 'en' ? 'Welcome to the Vietnamese Martyrs Catholic Community.' : 'Chào mừng quý vị đến với Cộng đoàn Các Thánh Tử Đạo Việt Nam.'}</span>
+            </p>
             <p className={styles.welcomeActions}>
-              <a className="button" href={href(lang, 'mass-times')}>{s.welcome.viewMassTimes}</a>
-              {visible(contact) && <a href={mapsUrl()} rel="noopener noreferrer">{s.welcome.directions}</a>}
+              <a className="button" href={href(lang, 'mass-times')}>
+                <span className={styles.desktop}>{s.welcome.viewMassTimes}</span>
+                <span className={styles.mobile}><Icon name="calendar" size={17} />{lang === 'en' ? 'View Mass times' : 'Xem giờ lễ'}</span>
+              </a>
+              {visible(contact) && <a href={mapsUrl()} rel="noopener noreferrer"><Icon className={styles.mobile} name="pin" size={17} />{s.welcome.directions}</a>}
             </p>
           </div>
           <img className={styles.welcomeArt} src="/images/hero-etching.webp" alt={s.welcome.illustration} width={1460} height={974} fetchPriority="high" decoding="async" />
