@@ -7,7 +7,7 @@ import { shownStatus, adminDate } from '../../../lib/admin';
 const items = await listAnnouncements();
 const now = new Date();
 ---
-<Admin title="Announcements" description="News and notices for the homepage and the News page. Schedule changes also show beside the Mass times.">
+<Admin title="Announcements" description="Published announcements show on the homepage by themselves, newest first, and on the News page. Schedule changes also show beside the Mass times.">
   <a slot="actions" class="button" href="/admin/announcements/new/"><Icon name="plus" size={18} />New announcement</a>
   <section class="panel" aria-label="All announcements">
     {items.length ? (
@@ -17,7 +17,7 @@ const now = new Date();
             <div class="list-row__main">
               <a class="list-row__title" href={`/admin/announcements/${a.id}/`}>{a.title.en ?? a.title.vi}</a>
               <span class="tags">
-                {a.pinnedAt && <span class="tag">Pinned to homepage</span>}
+                {a.pinnedAt && <span class="tag">Kept at the top</span>}
                 {a.kind === 'schedule_change' && <span class="tag tag--warn">Schedule change</span>}
               </span>
               <span class="list-row__sub meta"><span>{adminDate(announcementDate(a))}</span>{a.expiresAt && <span>Removed after {adminDate(a.expiresAt)}</span>}</span>

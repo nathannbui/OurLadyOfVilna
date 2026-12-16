@@ -44,7 +44,7 @@ flowchart TD
 1. Parish name in Vietnamese and English, one welcoming photo.
 2. **Next Mass** (day, time, language) and a link to the full schedule.
 3. Schedule-change notices, if any.
-4. Up to 3 pinned announcements.
+4. Up to 6 current announcements: up to 3 kept at the top, then the newest, each with its picture (D-29).
 5. Latest bulletin (one tap).
 6. Next 3 upcoming events.
 7. Livestream link.

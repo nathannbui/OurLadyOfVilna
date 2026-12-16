@@ -101,17 +101,20 @@ export interface Announcement {
   id: number; slug: string; title: Bilingual; body: Bilingual;
   kind: 'general' | 'schedule_change'; cancels: string[];
   status: Status; publishAt: Date | null; expiresAt: Date | null; pinnedAt: Date | null;
+  imageKey: string | null; imageAlt: Bilingual;
   createdAt: Date; updatedAt: Date;
 }
 type AnnRow = {
   id: number; slug: string; title_en: string | null; title_vi: string | null; body_en: string | null; body_vi: string | null;
   kind: Announcement['kind']; cancels: string; status: Status; publish_at: string | null; expires_at: string | null;
   pinned_at: string | null; created_at: string; updated_at: string; auto_lang: string;
+  image_key: string | null; image_alt_en: string | null; image_alt_vi: string | null;
 };
 const toAnn = (r: AnnRow, m = parseAutoMap(r.auto_lang)): Announcement => ({
   id: r.id, slug: r.slug, title: withAuto({ en: r.title_en, vi: r.title_vi }, m, 'title'), body: withAuto({ en: r.body_en, vi: r.body_vi }, m, 'body'),
   kind: r.kind, cancels: safeJsonList(r.cancels), status: r.status, publishAt: d(r.publish_at), expiresAt: d(r.expires_at),
   pinnedAt: d(r.pinned_at), createdAt: new Date(r.created_at), updatedAt: new Date(r.updated_at),
+  imageKey: r.image_key ?? null, imageAlt: withAuto({ en: r.image_alt_en ?? null, vi: r.image_alt_vi ?? null }, m, 'imageAlt'),
 });
 function safeJsonList(s: string): string[] {
   try { const v: unknown = JSON.parse(s); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []; } catch { return []; }
@@ -138,22 +141,22 @@ export async function getAnnouncementBySlug(slug: string) {
 }
 export interface AnnouncementInput {
   title: Bilingual; body: Bilingual; kind: Announcement['kind']; cancels: string[];
-  publishAt: Date | null; expiresAt: Date | null;
+  publishAt: Date | null; expiresAt: Date | null; imageAlt: Bilingual;
 }
 export async function createAnnouncement(i: AnnouncementInput): Promise<number> {
   const base = slugify(`${(i.publishAt ?? new Date()).toISOString().slice(0, 7)}-${i.title.en ?? i.title.vi ?? ''}`);
   const slug = await uniqueSlug('announcements', base);
   const r = await db()
-    .prepare(`INSERT INTO announcements (slug, title_en, title_vi, body_en, body_vi, kind, cancels, publish_at, expires_at, auto_lang)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
-    .bind(slug, i.title.en, i.title.vi, i.body.en, i.body.vi, i.kind, JSON.stringify(i.cancels), i.publishAt?.toISOString() ?? null, i.expiresAt?.toISOString() ?? null, autoMapJson({ title: i.title, body: i.body }))
+    .prepare(`INSERT INTO announcements (slug, title_en, title_vi, body_en, body_vi, kind, cancels, publish_at, expires_at, image_alt_en, image_alt_vi, auto_lang)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`)
+    .bind(slug, i.title.en, i.title.vi, i.body.en, i.body.vi, i.kind, JSON.stringify(i.cancels), i.publishAt?.toISOString() ?? null, i.expiresAt?.toISOString() ?? null, i.imageAlt.en, i.imageAlt.vi, autoMapJson({ title: i.title, body: i.body, imageAlt: i.imageAlt }))
     .first<{ id: number }>();
   return r!.id;
 }
 export async function updateAnnouncement(id: number, i: AnnouncementInput) {
   await db()
-    .prepare(`UPDATE announcements SET title_en=?, title_vi=?, body_en=?, body_vi=?, kind=?, cancels=?, publish_at=?, expires_at=?, auto_lang=?, updated_at=? WHERE id=?`)
-    .bind(i.title.en, i.title.vi, i.body.en, i.body.vi, i.kind, JSON.stringify(i.cancels), i.publishAt?.toISOString() ?? null, i.expiresAt?.toISOString() ?? null, autoMapJson({ title: i.title, body: i.body }), nowIso(), id)
+    .prepare(`UPDATE announcements SET title_en=?, title_vi=?, body_en=?, body_vi=?, kind=?, cancels=?, publish_at=?, expires_at=?, image_alt_en=?, image_alt_vi=?, auto_lang=?, updated_at=? WHERE id=?`)
+    .bind(i.title.en, i.title.vi, i.body.en, i.body.vi, i.kind, JSON.stringify(i.cancels), i.publishAt?.toISOString() ?? null, i.expiresAt?.toISOString() ?? null, i.imageAlt.en, i.imageAlt.vi, autoMapJson({ title: i.title, body: i.body, imageAlt: i.imageAlt }), nowIso(), id)
     .run();
 }
 export async function setAnnouncementStatus(id: number, status: Status) {
@@ -165,6 +168,9 @@ export async function pinnedAnnouncementIds(): Promise<number[]> {
 }
 export async function setPinned(id: number, pinned: boolean) {
   await db().prepare('UPDATE announcements SET pinned_at=? WHERE id=?').bind(pinned ? nowIso() : null, id).run();
+}
+export async function setAnnouncementImage(id: number, key: string | null) {
+  await db().prepare('UPDATE announcements SET image_key=?, updated_at=? WHERE id=?').bind(key, nowIso(), id).run();
 }
 export async function deleteAnnouncement(id: number) {
   await db().prepare('DELETE FROM announcements WHERE id=?').bind(id).run();

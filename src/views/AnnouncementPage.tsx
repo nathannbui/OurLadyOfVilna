@@ -8,7 +8,8 @@ import { localize } from '../lib/domain/content';
 import { cx } from '../lib/cx';
 import styles from './AnnouncementPage.module.css';
 
-export default function AnnouncementPage({ lang, item }: { lang: Lang; item: Announcement }) {
+/** media is where pictures are read from: the public /media/ route, or /admin/media/ for a draft's preview. */
+export default function AnnouncementPage({ lang, item, media = '/media/' }: { lang: Lang; item: Announcement; media?: string }) {
   const s = t(lang);
   const title = localize(item.title, lang);
   return (
@@ -21,7 +22,10 @@ export default function AnnouncementPage({ lang, item }: { lang: Lang; item: Ann
       </PageHead>
       <div className="container page-body">
         <AutoNote lang={lang} values={[item.title, item.body]} />
-        <div className={cx('reading', styles.body)}><Text lang={lang} value={item.body} rich /></div>
+        <div className={cx('reading', styles.body)}>
+          {item.imageKey && <img className={styles.img} src={`${media}${item.imageKey}`} alt={localize(item.imageAlt, lang).text} decoding="async" />}
+          <Text lang={lang} value={item.body} rich />
+        </div>
       </div>
     </>
   );

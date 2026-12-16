@@ -22,8 +22,8 @@ function Lead({ lang, item }: { lang: Lang; item: Announcement | ParishEvent | u
   const s = t(lang);
   const vi = lang === 'vi';
   const event = item && 'startsAt' in item ? item : undefined;
-  const photo = event?.imageKey
-    ? { src: `/media/${event.imageKey}`, alt: localize(event.imageAlt, lang).text }
+  const photo = item?.imageKey
+    ? { src: `/media/${item.imageKey}`, alt: localize(item.imageAlt, lang).text }
     : { src: '/images/parish-mass.webp', alt: vi ? 'Cộng đoàn tham dự Thánh lễ' : 'Parishioners gathered for Mass' };
 
   if (!item && !visible(history)) return null;

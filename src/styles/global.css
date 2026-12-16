@@ -96,6 +96,9 @@ a:hover { color: var(--wine); text-decoration-color: currentColor; }
 .entries { list-style: none; margin: 0; padding: 0; }
 .entries > li + li { border-top: 1px solid var(--rule); }
 .entry { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 20px; padding-block: 20px; }
+.entry--pic { grid-template-columns: 3.5rem minmax(0, 1fr) 7.5rem; }
+.entry__pic { width: 7.5rem; aspect-ratio: 4 / 3; height: auto; object-fit: cover; border-radius: 4px; align-self: start; }
+@media (max-width: 30rem) { .entry--pic { grid-template-columns: 3.5rem minmax(0, 1fr) 5rem; } .entry__pic { width: 5rem; } }
 .entry__date { display: flex; flex-direction: column; align-items: center; padding-top: 2px; color: var(--burgundy); }
 .entry__day { font: 400 2.25rem/1 var(--font-serif); letter-spacing: -0.02em; }
 .entry__month { font: 500 0.875rem/1.4 var(--font-body); color: var(--bronze); }

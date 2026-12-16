@@ -47,7 +47,8 @@ const NOUN: Record<string, string> = {
 export function describeActivity(action: string, itemType: string, title?: string | null, count = 1): string {
   const verb = VERB[action] ?? action.replace('_', ' ');
   if (itemType === 'photo' && count > 1) return `${verb} ${count} photos`;
-  if (itemType === 'event' && action === 'upload') return `added a picture to the event${title ? ` “${title}”` : ''}`;
+  if (action === 'pin' || action === 'unpin') return `${action === 'pin' ? 'kept' : 'stopped keeping'} ${title ? `“${title}”` : 'an announcement'} at the top of the homepage`;
+  if ((itemType === 'event' || itemType === 'announcement') && action === 'upload') return `added a picture to the ${itemType}${title ? ` “${title}”` : ''}`;
   const noun = NOUN[itemType] ?? itemType;
   return title && /^the /.test(noun) ? `${verb} ${noun} “${title}”` : `${verb} ${noun}`;
 }

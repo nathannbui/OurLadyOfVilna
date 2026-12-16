@@ -30,7 +30,7 @@ Business rules are the policies the system must enforce regardless of screen or 
 
 | ID | Rule | Source |
 | --- | --- | --- |
-| BR-20 | The homepage shows the next Mass, the latest bulletin, up to 3 pinned announcements and the next 3 upcoming events. | BG-05, BG-06 |
+| BR-20 | The homepage shows the next Mass, the latest bulletin, up to 6 current announcements (up to 3 kept at the top, then the newest, each with its picture) and the next 3 upcoming events. | BG-05, BG-06 |
 | BR-21 | At most 3 announcements may be pinned at once; pinning a 4th asks staff to unpin one. **(domain)** | FR-32 |
 
 ## Media and uploads

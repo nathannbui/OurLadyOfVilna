@@ -88,5 +88,7 @@ const confirmDelete = Astro.url.searchParams.get('confirm') === 'delete';
 
 <script>
   import { enhanceSingleImageInputs } from '../../../../scripts/resize';
+  import { enhanceFormatToolbars } from '../../../../scripts/format-toolbar';
   enhanceSingleImageInputs();
+  enhanceFormatToolbars();
 </script>
