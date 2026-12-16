@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Icon from '../ui/Icon';
 import { t, type Lang } from '../../lib/i18n';
-import type { PrayerCard } from '../../content/parish';
+import type { PrayerCard, PrayerCategory } from '../../content/parish';
 import { cx } from '../../lib/cx';
 import './PrayerFan.css';
 
@@ -65,16 +65,52 @@ function useTick() {
   }, []);
 }
 
-interface Props {
+interface FanProps {
   lang: Lang;
   cards: PrayerCard[];
   headingLevel?: 'h1' | 'h2';
 }
 
+interface Props extends FanProps {
+  /** Show these as filter buttons above the fan (Prayer cards page). Left out on the homepage. */
+  categories?: PrayerCategory[];
+}
+
+/**
+ * The fan, with optional categories: a row of toggle buttons ("All prayers", "For hard days", …). Choosing one
+ * fans out only that category's cards and shows its first prayer. The fan is remounted per category (key), so
+ * the demo, the lifted card and the counter all start fresh.
+ */
+export default function PrayerFan({ categories, ...fan }: Props) {
+  const s = t(fan.lang);
+  const [topic, setTopic] = useState('all');
+  const topics = (categories ?? [])
+    .map((c) => ({ ...c, list: fan.cards.filter((card) => c.cards.includes(card.id)) }))
+    .filter((c) => c.list.length > 0);
+  const current = topics.find((c) => c.id === topic);
+  const cards = current ? current.list : fan.cards;
+  if (topics.length < 2) return <Fan {...fan} />;
+  return (
+    <div className="prayer-topics">
+      <div className="prayer-topics__bar" role="group" aria-labelledby="prayer-topics-label">
+        <p id="prayer-topics-label" className="prayer-topics__label">{s.prayer.topics}</p>
+        <div className="prayer-topics__list">
+          {[{ id: 'all', label: { en: s.prayer.all, vi: s.prayer.all } }, ...topics].map((c) => (
+            <button key={c.id} type="button" className="prayer-topics__button" aria-pressed={topic === c.id} onClick={() => setTopic(c.id)}>
+              {c.label[fan.lang]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Fan key={topic} {...fan} cards={cards} />
+    </div>
+  );
+}
+
 /** Shown on a card the parish has not approved (only preview builds, SHOW_UNVERIFIED, ever include one). */
 const DRAFT = 'Draft prayer: not shown on the live site until approved';
 
-export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2' }: Props) {
+function Fan({ lang, cards: allCards, headingLevel: H = 'h2' }: FanProps) {
   const s = t(lang);
   const cards = allCards.slice(0, 7);
   const n = cards.length;

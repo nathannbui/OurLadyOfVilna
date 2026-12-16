@@ -240,6 +240,17 @@ export const ministries: Verified & { groups: { name: T; description: T; contact
 };
 
 /**
+ * Prayer categories (Prayer cards page): help a visitor find a prayer for what they are carrying.
+ * Each card belongs to one category; a category with no visible cards is not shown.
+ */
+export interface PrayerCategory { id: string; label: T; cards: PrayerCard['id'][] }
+export const prayerCategories: PrayerCategory[] = [
+  { id: 'hard-days', label: { en: 'For hard days', vi: 'Những ngày khó khăn' }, cards: ['hope', 'strength', 'faith'] },
+  { id: 'troubled-heart', label: { en: 'For a troubled heart', vi: 'Khi lòng bất an' }, cards: ['mercy', 'peace'] },
+  { id: 'thanks', label: { en: 'To give thanks', vi: 'Để tạ ơn' }, cards: ['gratitude', 'love'] },
+];
+
+/**
  * Prayer cards. "Peace" is the design's own prayer; the others were written to match their card images.
  * Hope, Mercy, Faith and Love were approved in December 2026; Strength and Gratitude (pictures cropped from
  * parish photographs) are approved by merging the pull request that adds them. The fan holds at most seven.

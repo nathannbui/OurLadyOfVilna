@@ -66,3 +66,12 @@
 .fcd-slot:nth-child(3) .fcd-in{animation-delay:-2.2s} .fcd-slot:nth-child(4) .fcd-in{animation-delay:-3.3s}
 .fcd-slot:nth-child(5) .fcd-in{animation-delay:-4.4s} .fcd-slot:nth-child(6) .fcd-in{animation-delay:-5.5s}
 .fcd-slot:nth-child(7) .fcd-in{animation-delay:-6.6s}
+
+/* Prayer categories (Prayer cards page). */
+.prayer-topics__bar { margin-bottom: clamp(28px, 4vw, 48px); }
+.prayer-topics__label { margin: 0 0 12px; font: 500 0.9375rem/1.4 var(--font-body); color: var(--bronze); }
+.prayer-topics__list { display: flex; flex-wrap: wrap; gap: 10px; }
+.prayer-topics__button { min-height: var(--tap); padding: 8px 18px; border: 1px solid var(--bronze); border-radius: 999px; background: transparent; color: var(--walnut); font: 500 1rem/1.2 var(--font-body); cursor: pointer; }
+.prayer-topics__button:hover { border-color: var(--burgundy); color: var(--burgundy); }
+.prayer-topics__button[aria-pressed="true"] { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+.prayer-topics__button:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 3px; }
