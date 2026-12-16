@@ -240,12 +240,13 @@ export const ministries: Verified & { groups: { name: T; description: T; contact
 };
 
 /**
- * Prayer cards. "Peace" is the design's own prayer; the other four were written to match their card images.
- * All five were approved for the live site in December 2026. Only `approved` cards are shown in production,
- * so a new card stays a draft (visible in preview builds only) until someone sets `approved: true`.
+ * Prayer cards. "Peace" is the design's own prayer; the others were written to match their card images.
+ * Hope, Mercy, Faith and Love were approved in December 2026; Strength and Gratitude (pictures cropped from
+ * parish photographs) are approved by merging the pull request that adds them. The fan holds at most seven.
+ * Only `approved` cards are shown in production, so a new card stays a draft (visible in preview builds only) until someone sets `approved: true`.
  */
 export interface PrayerCard {
-  id: 'hope' | 'love' | 'mercy' | 'faith' | 'peace';
+  id: 'hope' | 'love' | 'mercy' | 'faith' | 'peace' | 'strength' | 'gratitude';
   approved: boolean;
   title: T;
   caption: T;
@@ -273,12 +274,30 @@ export const prayerCards: PrayerCard[] = [
     },
   },
   {
+    id: 'strength', approved: true, image: '/images/card-strength.webp',
+    title: { en: 'Strength', vi: 'Sức mạnh' }, caption: { en: 'A cross held high', vi: 'Thánh giá giương cao' },
+    heading: { en: 'A prayer for strength', vi: 'Xin ơn sức mạnh' },
+    prayer: {
+      en: 'Lord, when I am tired and the day is heavy, carry me. Give me strength for what I must do, and courage to keep going. Amen.',
+      vi: 'Lạy Chúa, khi con mệt mỏi và ngày sống nặng nề, xin Chúa nâng đỡ con. Xin ban cho con sức mạnh để làm điều con phải làm, và lòng can đảm để bước tiếp. Amen.',
+    },
+  },
+  {
     id: 'peace', approved: true, image: '/images/card-peace.webp',
     title: { en: 'Peace', vi: 'Bình an' }, caption: { en: 'Open hands', vi: 'Đôi tay rộng mở' },
     heading: { en: 'A prayer for peace', vi: 'Xin ơn bình an' },
     prayer: {
       en: 'Lord, I place today’s worries in your hands. Give me a quiet heart and help me bring peace to my home. Amen.',
       vi: 'Lạy Chúa, con xin phó thác mọi lo âu hôm nay trong tay Chúa. Xin cho lòng con được an bình và giúp con đem bình an đến cho gia đình. Amen.',
+    },
+  },
+  {
+    id: 'gratitude', approved: true, image: '/images/card-gratitude.webp',
+    title: { en: 'Gratitude', vi: 'Tạ ơn' }, caption: { en: 'The cup of thanksgiving', vi: 'Chén tạ ơn' },
+    heading: { en: 'A prayer of thanks', vi: 'Lời tạ ơn' },
+    prayer: {
+      en: 'Lord, thank you for this day, for the people I love, and for every gift I did not notice. Teach me to live with a grateful heart. Amen.',
+      vi: 'Lạy Chúa, con cảm tạ Chúa vì ngày hôm nay, vì những người con thương yêu, và vì mọi hồng ân con chưa kịp nhận ra. Xin dạy con sống với một tâm hồn biết ơn. Amen.',
     },
   },
   {

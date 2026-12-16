@@ -29,7 +29,7 @@
 .fcd-sand{--fcd-paper:#fcf7ea;--fcd-ink:#382c25;--fcd-ink2:#625449}
 .fcd-fan{position:absolute;inset:0}
 .fcd-slot{position:absolute;left:50%;top:13cqi;width:30cqi;margin-left:-15cqi;z-index:var(--z);transform-origin:50% 60%;
-  transform:translate3d(calc((var(--k) * 19cqi - var(--k) * (var(--ak) - 1) * 2.2cqi) * var(--fcd-s)),calc((var(--ak) * var(--ak) - var(--ak)) * 2.6cqi * var(--fcd-s) + (1 - var(--fcd-s)) * 2cqi),0)
+  transform:translate3d(calc((var(--k) * var(--fcd-step, 19cqi) - var(--k) * (var(--ak) - 1) * var(--fcd-tuck, 2.2cqi)) * var(--fcd-s)),calc((var(--ak) * var(--ak) - var(--ak)) * 2.6cqi * var(--fcd-s) + (1 - var(--fcd-s)) * 2cqi),0)
     rotate(calc(var(--k) * (var(--fcd-a) * var(--fcd-s) + 1.8deg * (1 - var(--fcd-s)))))
     scale(calc(1 - var(--ak) * .12 * var(--fcd-s) - (1 - var(--fcd-s)) * .06))}
 .fcd-slot.fcd-up{z-index:20}
@@ -53,13 +53,15 @@
 
 /* The original sets these per card with inline style; here they are classes so the CSP holds. */
 .fcd-root{--fcd-a:6.5deg}
+/* Six or seven cards: closer together and a gentler angle, so the outer cards stay inside the fan. */
+.fcd-root.fcd-many{--fcd-step:14.5cqi;--fcd-tuck:1.6cqi;--fcd-a:5deg}
 .fcd-k-m3{--k:-3;--ak:3;--z:4} .fcd-k-m2h{--k:-2.5;--ak:2.5;--z:5} .fcd-k-m2{--k:-2;--ak:2;--z:6}
 .fcd-k-m1h{--k:-1.5;--ak:1.5;--z:7} .fcd-k-m1{--k:-1;--ak:1;--z:8} .fcd-k-m0h{--k:-.5;--ak:.5;--z:9}
 .fcd-k-0{--k:0;--ak:0;--z:10}
 .fcd-k-p0h{--k:.5;--ak:.5;--z:9} .fcd-k-p1{--k:1;--ak:1;--z:8} .fcd-k-p1h{--k:1.5;--ak:1.5;--z:7}
 .fcd-k-p2{--k:2;--ak:2;--z:6} .fcd-k-p2h{--k:2.5;--ak:2.5;--z:5} .fcd-k-p3{--k:3;--ak:3;--z:4}
 /* each card's colour (fills while its photo loads and tints its glow): the original's, matched by image */
-.fcd-c-hope{--c:#3a2412} .fcd-c-mercy{--c:#6b4a36} .fcd-c-peace{--c:#c46a2c} .fcd-c-faith{--c:#8496b8} .fcd-c-love{--c:#2a3646}
+.fcd-c-hope{--c:#3a2412} .fcd-c-mercy{--c:#6b4a36} .fcd-c-peace{--c:#c46a2c} .fcd-c-faith{--c:#8496b8} .fcd-c-love{--c:#2a3646} .fcd-c-strength{--c:#5a4428} .fcd-c-gratitude{--c:#d9c7a4}
 .fcd-slot:nth-child(1) .fcd-in{animation-delay:0s} .fcd-slot:nth-child(2) .fcd-in{animation-delay:-1.1s}
 .fcd-slot:nth-child(3) .fcd-in{animation-delay:-2.2s} .fcd-slot:nth-child(4) .fcd-in{animation-delay:-3.3s}
 .fcd-slot:nth-child(5) .fcd-in{animation-delay:-4.4s} .fcd-slot:nth-child(6) .fcd-in{animation-delay:-5.5s}

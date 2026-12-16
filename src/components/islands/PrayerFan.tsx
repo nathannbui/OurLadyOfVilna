@@ -12,21 +12,22 @@
  * Parish additions from the Figma file: the prayer text, Previous/Next with a counter, Pause, and Sound
  * (the original's soft tick, here off until the visitor turns it on).
  */
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Icon from '../ui/Icon';
 import { t, type Lang } from '../../lib/i18n';
 import type { PrayerCard } from '../../content/parish';
 import { cx } from '../../lib/cx';
 import './PrayerFan.css';
 
-/** The demo, step by step: [spread 0..1, lifted card as an offset from the middle (null: none), wait ms]. */
-const PLAY: [number, number | null, number][] = [
+type Step = [spread: number, lift: number | null, wait: number];
+/**
+ * The demo, step by step: [spread 0..1, lifted card as an offset from the middle (null: none), wait ms].
+ * Open, lift each card in turn from the left, rest, gather into a tight hand. For five cards this is the
+ * original component's table exactly; with more cards each one still gets its turn.
+ */
+const demo = (n: number): Step[] => [
   [1, null, 2200],
-  [1, -2, 1300],
-  [1, -1, 1300],
-  [1, 0, 1300],
-  [1, 1, 1300],
-  [1, 2, 1300],
+  ...Array.from({ length: n }, (_, i): Step => [1, i - (n - 1) / 2, 1300]),
   [1, null, 900],
   [0.18, null, 1900],
 ];
@@ -78,6 +79,7 @@ export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2
   const cards = allCards.slice(0, 7);
   const n = cards.length;
   const mid = (n - 1) / 2;
+  const PLAY = useMemo(() => demo(n), [n]);
 
   // The reading side: which prayer is shown.
   const [index, setIndex] = useState(() => Math.max(0, cards.findIndex((c) => c.id === 'peace')));
@@ -143,7 +145,7 @@ export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2
     };
     timer = window.setTimeout(go, PLAY[step]![2]);
     return () => window.clearTimeout(timer);
-  }, [autoplay, step, hover, tick]);
+  }, [autoplay, step, hover, tick, PLAY]);
 
   const wrap = (i: number) => ((i % n) + n) % n;
   const move = useCallback((i: number) => {
@@ -202,7 +204,7 @@ export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2
       <div className="prayer__fan">
         <div
           ref={rootRef}
-          className="fcd-root fcd-sand fcd-ready"
+          className={cx('fcd-root fcd-sand fcd-ready', n > 5 && 'fcd-many')}
           onPointerEnter={() => { held.current = performance.now(); setHover(true); }}
           onPointerLeave={() => { held.current = performance.now(); setHover(false); setLift(null); }}
         >
