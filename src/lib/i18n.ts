@@ -111,7 +111,7 @@ const en = {
     originalNote: 'The pledge was written in Vietnamese. The original is printed beside this translation.', original: 'The Vietnamese original', firstLine: 'From the community’s pledge',
   },
   massTimes: {
-    title: 'Mass times', weekend: 'Weekend Mass', weekday: 'Weekday Mass', confession: 'Confession', intentions: 'Mass intentions',
+    title: 'Mass times', weekend: 'Weekend Mass', weekday: 'Weekday Mass', confession: 'Confession', intentions: 'Mass intentions', holyDays: 'Holy days of obligation', to: 'to',
     note: 'For weekday Mass, confession, holy days and changes to the weekend schedule, please check with the parish before visiting.',
     lede: 'Every weekend in Vietnamese and English.', notListed: 'Weekday Mass, confession and holy days are not listed here yet. The parish office can tell you the current times.',
     where: 'Where', entranceCaption: 'The main doors of the church.', online: 'Watching from home',
@@ -131,7 +131,7 @@ const en = {
   gallery: { title: 'Photo gallery', photos: 'photos', none: 'No albums yet.', prev: 'Previous photo', next: 'Next photo', close: 'Close', of: 'of' },
   bulletins: { archive: 'Bulletin archive', latest: 'Latest bulletin', none: 'No bulletins have been posted yet.', pdf: 'PDF' },
   contact: {
-    title: 'Contact', visit: 'Visit us', office: 'Parish office', phone: 'Phone', email: 'Email', hours: 'Office hours',
+    title: 'Contact', visit: 'Visit us', office: 'Parish office', phone: 'Phone', fax: 'Fax', email: 'Email', hours: 'Office hours',
     officeText: 'The parish office’s phone number and hours are kept up to date in the Diocese of Worcester’s parish directory.',
     lede: 'How to find the church and reach the parish office.', streetCaption: 'Our Lady of Vilna seen from Sterling Street.',
     directory: 'Parish directory', directions: 'Get directions', facebook: 'Facebook page',
@@ -226,7 +226,7 @@ const vi: Dict = {
     originalNote: '', original: 'Nguyên bản tiếng Việt', firstLine: 'Trích tôn chỉ của cộng đoàn',
   },
   massTimes: {
-    title: 'Giờ lễ', weekend: 'Lễ cuối tuần', weekday: 'Lễ ngày thường', confession: 'Giải tội', intentions: 'Xin lễ',
+    title: 'Giờ lễ', weekend: 'Lễ cuối tuần', weekday: 'Lễ ngày thường', confession: 'Giải tội', intentions: 'Xin lễ', holyDays: 'Lễ buộc', to: 'đến',
     note: 'Xin liên hệ giáo xứ trước khi đến để xác nhận giờ lễ ngày thường, giờ giải tội, lễ trọng và những thay đổi vào cuối tuần.',
     lede: 'Mỗi cuối tuần bằng tiếng Việt và tiếng Anh.', notListed: 'Giờ lễ ngày thường, giờ giải tội và lễ trọng chưa được đăng ở đây. Văn phòng giáo xứ sẽ cho quý vị biết giờ hiện tại.',
     where: 'Địa điểm', entranceCaption: 'Cửa chính nhà thờ.', online: 'Tham dự tại nhà',
@@ -246,7 +246,7 @@ const vi: Dict = {
   gallery: { title: 'Hình ảnh', photos: 'hình', none: 'Chưa có album.', prev: 'Hình trước', next: 'Hình sau', close: 'Đóng', of: '/' },
   bulletins: { archive: 'Các bản tin trước', latest: 'Bản tin mới nhất', none: 'Chưa có bản tin.', pdf: 'PDF' },
   contact: {
-    title: 'Liên hệ', visit: 'Địa chỉ', office: 'Văn phòng giáo xứ', phone: 'Điện thoại', email: 'Email', hours: 'Giờ văn phòng',
+    title: 'Liên hệ', visit: 'Địa chỉ', office: 'Văn phòng giáo xứ', phone: 'Điện thoại', fax: 'Fax', email: 'Email', hours: 'Giờ văn phòng',
     officeText: 'Số điện thoại và giờ làm việc của văn phòng giáo xứ được cập nhật trong danh bạ giáo xứ của Giáo phận Worcester.',
     lede: 'Cách tìm đến nhà thờ và liên lạc văn phòng giáo xứ.', streetCaption: 'Nhà thờ Đức Mẹ Vilna nhìn từ đường Sterling.',
     directory: 'Danh bạ giáo xứ', directions: 'Chỉ đường', facebook: 'Trang Facebook',

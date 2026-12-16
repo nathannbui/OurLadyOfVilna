@@ -34,14 +34,25 @@ export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lan
             <Verified lang={lang} block={massSchedule} showDate>
               <MassBoard lang={lang} masses={weekend} days={[6, 0]} />
               {weekday.length > 0 && <><h2 className={styles.weekdayHead}>{s.massTimes.weekday}</h2><MassBoard lang={lang} masses={weekday} /></>}
+              {massSchedule.holyDays && (
+                <p className={styles.holyDays}>
+                  <strong>{s.massTimes.holyDays}</strong>: {formatClock(massSchedule.holyDays.time, lang)}, {s.lang[massSchedule.holyDays.language]}
+                </p>
+              )}
             </Verified>
           </div>
           {hasConfession && (
             <section className="block">
               <h2>{s.massTimes.confession}</h2>
               <Verified lang={lang} block={confessionSchedule} showDate quiet>
-                <ul className={styles.plain}>{confessionSchedule.slots.map((c) => <li key={`${c.weekday}${c.start}`}>{s.days[c.weekday]}, {formatClock(c.start, lang)} to {formatClock(c.end, lang)}</li>)}</ul>
-                {confessionSchedule.note && <p>{confessionSchedule.note[lang]}</p>}
+                <dl className={styles.confession}>
+                  {confessionSchedule.slots.map(({ days: [from, to], time, detail }) => (
+                    <div key={`${from}-${time}`}>
+                      <dt>{from === to ? s.days[from] : `${s.days[from]} ${s.massTimes.to} ${s.days[to]}`}</dt>
+                      <dd>{formatClock(time, lang)}. {detail[lang]}</dd>
+                    </div>
+                  ))}
+                </dl>
               </Verified>
             </section>
           )}

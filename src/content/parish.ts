@@ -5,9 +5,12 @@
  * `verified` and `lastVerified`. Unverified blocks are hidden on the live site and shown with a warning
  * banner only in local development or preview builds (PUBLIC_SHOW_UNVERIFIED=true).
  *
- * The values below come from the Figma file "Sacred Heritage" (Sterling Street redesign). They are the
- * best information we have, but NONE of it has been confirmed by the parish yet. When the parish
- * confirms a block, set `verified: true` and `lastVerified: 'YYYY-MM-DD'`.
+ * When the parish confirms a block, set `verified: true` and `lastVerified: 'YYYY-MM-DD'`, and say where the
+ * confirmation came from beside the block.
+ *
+ * 2026-12-15, approved for publication by Nathan Bui (parish technology lead): contact, Mass and confession
+ * times (from the parish's listing on parishesonline.com), history, mission and Mass intentions.
+ * Still unconfirmed: sacraments, religious education, ministries, office email and hours, Facebook.
  */
 import type { RecurringMass } from '../lib/domain/mass';
 
@@ -28,17 +31,18 @@ export const links = {
 
 export const contact: Verified & {
   street: string; city: string; region: string; postal: string;
-  phone: string | null; phoneDisplay: string | null; email: string | null;
+  phone: string | null; phoneDisplay: string | null; fax: string | null; email: string | null;
   officeHours: T | null; facebookUrl: string | null;
 } = {
-  verified: false,
-  lastVerified: null,
+  verified: true,
+  lastVerified: '2026-12-15', // parishesonline.com listing
   street: '151 Sterling Street',
   city: 'Worcester',
   region: 'MA',
   postal: '01610',
-  phone: null, // E.164, e.g. "+15085550100" (D-01). Until then the design sends visitors to the diocese directory.
-  phoneDisplay: null,
+  phone: '+15087521825', // E.164 (D-01)
+  phoneDisplay: '508-752-1825',
+  fax: '508-752-9245',
   email: null,
   officeHours: null,
   facebookUrl: null, // D-08
@@ -47,29 +51,38 @@ export const contact: Verified & {
 export const mapsUrl = () =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${contact.street}, ${contact.city}, ${contact.region} ${contact.postal}`)}`;
 
-/** D-02. Weekend schedule as shown in the design. */
-export const massSchedule: Verified & { masses: RecurringMass[] } = {
-  verified: false,
-  lastVerified: null,
+/**
+ * D-02. Weekend and weekday Masses, and the evening Mass on holy days (parishesonline.com listing, 2026-12-15).
+ * The listing gives no language for Saturday 4:00 PM; it is the English Mass, as in the design.
+ */
+export const massSchedule: Verified & { masses: RecurringMass[]; holyDays: { time: string; language: RecurringMass['language'] } | null } = {
+  verified: true,
+  lastVerified: '2026-12-15',
   masses: [
     { id: 'sat-1600', weekday: 6, time: '16:00', language: 'en' },
     { id: 'sat-1800', weekday: 6, time: '18:00', language: 'vi' },
     { id: 'sun-0800', weekday: 0, time: '08:00', language: 'vi' },
     { id: 'sun-1000', weekday: 0, time: '10:00', language: 'vi' },
+    { id: 'wed-1800', weekday: 3, time: '18:00', language: 'vi' },
+    { id: 'thu-1800', weekday: 4, time: '18:00', language: 'vi' },
+    { id: 'fri-1800', weekday: 5, time: '18:00', language: 'vi' },
+  ],
+  holyDays: { time: '18:45', language: 'vi' },
+};
+
+/** D-02. Confession (parishesonline.com listing, 2026-12-15). `days` is the first and last weekday, 0 = Sunday. */
+export const confessionSchedule: Verified & { slots: { days: [number, number]; time: string; detail: T }[] } = {
+  verified: true,
+  lastVerified: '2026-12-15',
+  slots: [
+    { days: [3, 5], time: '17:45', detail: { en: 'In Vietnamese, or by appointment', vi: 'Bằng tiếng Việt, hoặc hẹn trước' } },
+    { days: [6, 6], time: '17:30', detail: { en: 'In Vietnamese', vi: 'Bằng tiếng Việt' } },
   ],
 };
 
-/** D-02. The design deliberately leaves confession times out ("please check with the parish"). */
-export const confessionSchedule: Verified & { slots: { weekday: number; start: string; end: string }[]; note: T | null } = {
-  verified: false,
-  lastVerified: null,
-  slots: [],
-  note: null,
-};
-
 export const massIntentions: Verified & { text: T } = {
-  verified: false,
-  lastVerified: null,
+  verified: true,
+  lastVerified: '2026-12-15',
   text: {
     en: 'To request a Mass intention, please contact the parish office by phone or in person. The office will confirm the date with you.',
     vi: 'Để xin lễ, xin vui lòng liên lạc văn phòng giáo xứ qua điện thoại hoặc trực tiếp. Văn phòng sẽ xác nhận ngày lễ với quý vị.',
@@ -81,8 +94,8 @@ export const massIntentions: Verified & { text: T } = {
  * the 1997 pledge (mission, below) and the centennial article; they are confirmed with the rest of the block.
  */
 export const history: Verified & { text: T; timeline: { year: string; text: T }[] } = {
-  verified: false,
-  lastVerified: null,
+  verified: true,
+  lastVerified: '2026-12-15',
   timeline: [
     { year: '1925', text: { en: 'Lithuanian families found the parish of Our Lady of Vilna.', vi: 'Các gia đình người Litva thành lập Giáo xứ Đức Mẹ Vilna.' } },
     { year: '1926', text: { en: 'The first Mass is celebrated in the church on Sterling Street.', vi: 'Thánh lễ đầu tiên được cử hành trong ngôi nhà thờ trên đường Sterling.' } },
@@ -101,8 +114,8 @@ export const history: Verified & { text: T; timeline: { year: string; text: T }[
  * Both are taken from the design and still need the parish's confirmation and the reviewer's check (BR-03).
  */
 export const mission: Verified & { vi: string[]; en: string[] } = {
-  verified: false,
-  lastVerified: null,
+  verified: true,
+  lastVerified: '2026-12-15',
   vi: [
     'Chúng tôi thuộc Cộng Đoàn Các Thánh Tử Đạo Việt Nam – Giáo Phận Worcester.',
     'Cùng qui tụ với nhau để tôn thờ phụng sự Thiên Chúa.',
