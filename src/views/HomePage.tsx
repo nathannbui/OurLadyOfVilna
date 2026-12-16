@@ -15,7 +15,7 @@ import { t, href, formatClock, formatDate, otherLang, type Lang } from '../lib/i
 import type { Announcement, ParishEvent, Bulletin } from '../lib/db';
 import type { nextMass } from '../lib/domain/mass';
 import { massSchedule, history, mission, contact, visible, mapsUrl, links } from '../content/parish';
-import { pagePhoto } from '../lib/photos';
+import { anniversaryPhotos } from '../content/anniversary';
 import { cx } from '../lib/cx';
 import styles from './HomePage.module.css';
 
@@ -33,7 +33,8 @@ interface Props {
 export default function HomePage({ lang, scheduleChanges, featured, upcoming, bulletin, hasStreams, next, fan }: Props) {
   const s = t(lang);
   const showSchedule = visible(massSchedule);
-  const entrance = pagePhoto('entrance', lang);
+  const congregation = anniversaryPhotos.find(photo => photo.id === 3663)!;
+  const singers = anniversaryPhotos.find(photo => photo.id === 3788)!;
 
   return (
     <>
@@ -102,9 +103,9 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
       <section className={cx(styles.section, styles.life)} aria-labelledby="life-h">
         <div className={cx('container', styles.lifeGrid)}>
           <div className={styles.lifeImages}>
-            <ArchFrame className={styles.lifeArch} src="/images/garden-arch.webp" alt={s.life.gardenAlt} width={846} height={956} position="50% 40%" />
+            <ArchFrame className={styles.lifeArch} src={congregation.src} alt={congregation.alt[lang]} width={congregation.width} height={congregation.height} />
             <figure className={cx('photo', styles.lifeInset)}>
-              <img src={entrance.src} alt={entrance.alt} width={992} height={1240} loading="lazy" decoding="async" />
+              <img src={singers.src} alt={singers.alt[lang]} width={singers.width} height={singers.height} loading="lazy" decoding="async" />
             </figure>
           </div>
           <div>
