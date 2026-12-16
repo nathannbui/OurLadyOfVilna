@@ -102,7 +102,7 @@ const en = {
   },
   history: {
     label: 'Our history', title: 'A century on\nSterling Street', readStory: 'Read the centennial story in the Catholic Free Press',
-    dates: 'Dates in the parish’s history',
+    dates: 'Dates in the parish’s history', sources: 'Sources', sourcesNote: 'This history draws on these articles. If you know more, or spot a mistake, please tell the parish office.',
     photoAlt: 'The church seen from Sterling Street',
   },
   ourParish: { intro: 'Our Lady of Vilna is home to the Vietnamese Martyrs Catholic Community in Worcester, Massachusetts. We celebrate Mass in English and Vietnamese.' },
@@ -217,7 +217,7 @@ const vi: Dict = {
   },
   history: {
     label: 'Lịch sử giáo xứ', title: 'Một thế kỷ trên\nđường Sterling', readStory: 'Đọc bài viết kỷ niệm 100 năm trên Catholic Free Press',
-    dates: 'Những mốc thời gian của giáo xứ',
+    dates: 'Những mốc thời gian của giáo xứ', sources: 'Nguồn tài liệu', sourcesNote: 'Phần lịch sử này dựa trên các bài viết dưới đây. Nếu quý vị biết thêm hoặc thấy điều gì chưa đúng, xin báo cho văn phòng giáo xứ.',
     photoAlt: 'Nhà thờ nhìn từ đường Sterling',
   },
   ourParish: { intro: 'Giáo Xứ Đức Mẹ Vilna là mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester, Massachusetts. Giáo xứ cử hành Thánh lễ bằng tiếng Anh và tiếng Việt.' },

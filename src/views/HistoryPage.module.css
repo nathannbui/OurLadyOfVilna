@@ -1,3 +1,14 @@
-.first::first-letter { float: left; font-size: 4.2em; line-height: 0.82; padding: 0.06em 0.1em 0 0; color: var(--burgundy); }
-.dates { margin-top: clamp(48px, 6vw, 80px); }
+.layout { display: grid; gap: 48px; }
+@media (min-width: 900px) { .layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 88px; align-items: start; } }
+.chapter + .chapter { margin-top: clamp(40px, 5vw, 64px); }
+.chapter h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); margin-bottom: 16px; }
+.chapter :global(.reading) { margin-bottom: 18px; }
+.first::first-letter { float: left; font-size: 4.2em; line-height: 0.82; padding: 0.06em 0.06em 0 0; color: var(--burgundy); }
+.aside { display: grid; gap: 40px; }
+@media (min-width: 900px) { .aside { position: sticky; top: 24px; } }
+.dates { margin-top: clamp(56px, 7vw, 88px); }
 .dates h2 { font-size: 1.75rem; margin-bottom: 20px; }
+.sources { margin-top: clamp(56px, 7vw, 88px); padding-top: 28px; border-top: 1px solid var(--rule); max-width: 48rem; }
+.sources h2 { font-size: 1.5rem; margin-bottom: 6px; }
+.sources ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.sources a { font-weight: 500; }
