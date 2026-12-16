@@ -6,6 +6,9 @@
  * curves, timings and demo table (PLAY). The one adaptation for this site's Content Security Policy: the spread
  * (--fcd-s) is set through the DOM style object, never a `style` attribute, and per-card values are classes.
  *
+ * Any number of cards: the fan shows up to seven, centred on the current prayer, and Previous/Next, the arrow
+ * keys and the counter go through all of them.
+ *
  * Behaviour: the fan breathes, and while nobody points at it, it gathers into a tight hand, opens, then lifts
  * each card in turn. Pointing at the fan opens it; pointing at a card lifts it. Every card is a button; the
  * arrow keys move the lifted card; Enter or Space chooses it. Reduced motion: shown open and still.
@@ -110,15 +113,21 @@ export default function PrayerFan({ categories, ...fan }: Props) {
 /** Shown on a card the parish has not approved (only preview builds, SHOW_UNVERIFIED, ever include one). */
 const DRAFT = 'Draft prayer: not shown on the live site until approved';
 
-function Fan({ lang, cards: allCards, headingLevel: H = 'h2' }: FanProps) {
-  const s = t(lang);
-  const cards = allCards.slice(0, 7);
-  const n = cards.length;
-  const mid = (n - 1) / 2;
-  const PLAY = useMemo(() => demo(n), [n]);
+/** The fan shows at most this many cards; with more, it shows the seven around the current prayer. */
+const WINDOW = 7;
 
-  // The reading side: which prayer is shown.
+function Fan({ lang, cards, headingLevel: H = 'h2' }: FanProps) {
+  const s = t(lang);
+  const n = cards.length;
+
+  // The reading side: which prayer is shown (of all n). The fan follows it.
   const [index, setIndex] = useState(() => Math.max(0, cards.findIndex((c) => c.id === 'peace')));
+  // The cards in the fan: all of them, or the seven around the current prayer. `start` is the first one's index.
+  const start = n <= WINDOW ? 0 : Math.min(Math.max(index - (WINDOW - 1) / 2, 0), n - WINDOW);
+  const shown = cards.slice(start, start + WINDOW);
+  const m = shown.length;
+  const mid = (m - 1) / 2;
+  const PLAY = useMemo(() => demo(m), [m]);
   // Controls.
   const [paused, setPaused] = useState(false);
   const [sound, setSound] = useState(false);
@@ -142,7 +151,7 @@ function Fan({ lang, cards: allCards, headingLevel: H = 'h2' }: FanProps) {
   const playing = autoplay && !hover && lift === null;
   const [spread, demoLift] = PLAY[step]!;
   const spreadNow = reduced || hover || lift !== null || !autoplay ? 1 : spread;
-  const up = lift ?? (playing && demoLift !== null ? Math.round(mid + demoLift) : null);
+  const up = lift ?? (playing && demoLift !== null ? start + Math.round(mid + demoLift) : null);
 
   // Reduced motion: the fan is shown open and still, and the demo never starts.
   useEffect(() => {
@@ -188,8 +197,8 @@ function Fan({ lang, cards: allCards, headingLevel: H = 'h2' }: FanProps) {
     held.current = performance.now();
     const k = ((i % n) + n) % n;
     setLift(k);
-    tick(1100 + k * 150);
-  }, [n, tick]);
+    tick(1100 + (k - start) * 150);
+  }, [n, start, tick, setLift]);
 
   // Previous/Next sit outside the fan, so no pointerleave or blur lowers their card: hold it, then let go.
   const release = useRef(0);
@@ -208,8 +217,11 @@ function Fan({ lang, cards: allCards, headingLevel: H = 'h2' }: FanProps) {
     const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!dir) return;
     e.preventDefault();
-    move(i + dir);
-    buttons.current[wrap(i + dir)]?.focus();
+    const target = wrap(i + dir);
+    move(target);
+    // Past the edge of the fan: show that prayer, so the fan moves along with the keyboard.
+    if (target < start || target >= start + m) setIndex(target);
+    requestAnimationFrame(() => buttons.current[target]?.focus());
   };
 
   if (n === 0) return null;
@@ -240,13 +252,13 @@ function Fan({ lang, cards: allCards, headingLevel: H = 'h2' }: FanProps) {
       <div className="prayer__fan">
         <div
           ref={rootRef}
-          className={cx('fcd-root fcd-sand fcd-ready', n > 5 && 'fcd-many')}
+          className={cx('fcd-root fcd-sand fcd-ready', m > 5 && 'fcd-many')}
           onPointerEnter={() => { held.current = performance.now(); setHover(true); }}
           onPointerLeave={() => { held.current = performance.now(); setHover(false); setLift(null); }}
         >
           <div className="fcd-fan" role="group" aria-label={s.prayer.choose}>
-            {cards.map((c, i) => (
-              <div key={c.id} className={cx('fcd-slot', `fcd-k-${kToken(i - mid)}`, `fcd-c-${c.id}`, up === i && 'fcd-up')}>
+            {shown.map((c, j) => { const i = start + j; return (
+              <div key={c.id} className={cx('fcd-slot', `fcd-k-${kToken(j - mid)}`, `fcd-c-${c.id}`, up === i && 'fcd-up')}>
                 <button
                   ref={(el) => { buttons.current[i] = el; }}
                   type="button"
@@ -266,7 +278,7 @@ function Fan({ lang, cards: allCards, headingLevel: H = 'h2' }: FanProps) {
                   </span>
                 </button>
               </div>
-            ))}
+            ); })}
           </div>
         </div>
         {n > 1 && (

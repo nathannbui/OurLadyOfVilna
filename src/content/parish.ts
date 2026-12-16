@@ -245,19 +245,21 @@ export const ministries: Verified & { groups: { name: T; description: T; contact
  */
 export interface PrayerCategory { id: string; label: T; cards: PrayerCard['id'][] }
 export const prayerCategories: PrayerCategory[] = [
-  { id: 'hard-days', label: { en: 'For hard days', vi: 'Những ngày khó khăn' }, cards: ['hope', 'strength', 'faith'] },
-  { id: 'troubled-heart', label: { en: 'For a troubled heart', vi: 'Khi lòng bất an' }, cards: ['mercy', 'peace'] },
-  { id: 'thanks', label: { en: 'To give thanks', vi: 'Để tạ ơn' }, cards: ['gratitude', 'love'] },
+  { id: 'hard-days', label: { en: 'For hard days', vi: 'Những ngày khó khăn' }, cards: ['hope', 'strength', 'courage', 'faith', 'trust'] },
+  { id: 'troubled-heart', label: { en: 'For a troubled heart', vi: 'Khi lòng bất an' }, cards: ['mercy', 'forgiveness', 'peace', 'guidance', 'calm'] },
+  { id: 'thanks', label: { en: 'To give thanks', vi: 'Để tạ ơn' }, cards: ['gratitude', 'joy', 'new-day', 'love', 'blessings'] },
+  { id: 'others', label: { en: 'For others', vi: 'Cầu cho tha nhân' }, cards: ['healing', 'family', 'children', 'departed', 'parish'] },
 ];
 
 /**
  * Prayer cards. "Peace" is the design's own prayer; the others were written to match their card images.
- * Hope, Mercy, Faith and Love were approved in December 2026; Strength and Gratitude (pictures cropped from
- * parish photographs) are approved by merging the pull request that adds them. The fan holds at most seven.
+ * Hope, Mercy, Faith and Love were approved in December 2026; the other fifteen (pictures cropped from parish
+ * photographs) are approved by merging the pull request that adds them. 'The departed' is the traditional
+ * Eternal Rest prayer. The fan shows seven at a time and Previous/Next go through all of them.
  * Only `approved` cards are shown in production, so a new card stays a draft (visible in preview builds only) until someone sets `approved: true`.
  */
 export interface PrayerCard {
-  id: 'hope' | 'love' | 'mercy' | 'faith' | 'peace' | 'strength' | 'gratitude';
+  id: string;
   approved: boolean;
   title: T;
   caption: T;
@@ -276,15 +278,6 @@ export const prayerCards: PrayerCard[] = [
     },
   },
   {
-    id: 'mercy', approved: true, image: '/images/card-mercy.webp',
-    title: { en: 'Mercy', vi: 'Lòng thương xót' }, caption: { en: 'Eyes that see', vi: 'Đôi mắt biết nhìn' },
-    heading: { en: 'A prayer for mercy', vi: 'Xin ơn thương xót' },
-    prayer: {
-      en: 'Lord, look on me with mercy, and teach me to see others as you see them: with patience and forgiveness. Amen.',
-      vi: 'Lạy Chúa, xin đoái nhìn con với lòng thương xót, và dạy con biết nhìn người khác như Chúa nhìn họ: với lòng nhẫn nại và tha thứ. Amen.',
-    },
-  },
-  {
     id: 'strength', approved: true, image: '/images/card-strength.webp',
     title: { en: 'Strength', vi: 'Sức mạnh' }, caption: { en: 'A cross held high', vi: 'Thánh giá giương cao' },
     heading: { en: 'A prayer for strength', vi: 'Xin ơn sức mạnh' },
@@ -294,21 +287,12 @@ export const prayerCards: PrayerCard[] = [
     },
   },
   {
-    id: 'peace', approved: true, image: '/images/card-peace.webp',
-    title: { en: 'Peace', vi: 'Bình an' }, caption: { en: 'Open hands', vi: 'Đôi tay rộng mở' },
-    heading: { en: 'A prayer for peace', vi: 'Xin ơn bình an' },
+    id: 'courage', approved: true, image: '/images/card-courage.webp',
+    title: { en: 'Courage', vi: 'Can đảm' }, caption: { en: 'A cross against the sky', vi: 'Thánh giá giữa trời' },
+    heading: { en: 'A prayer for courage', vi: 'Xin ơn can đảm' },
     prayer: {
-      en: 'Lord, I place today’s worries in your hands. Give me a quiet heart and help me bring peace to my home. Amen.',
-      vi: 'Lạy Chúa, con xin phó thác mọi lo âu hôm nay trong tay Chúa. Xin cho lòng con được an bình và giúp con đem bình an đến cho gia đình. Amen.',
-    },
-  },
-  {
-    id: 'gratitude', approved: true, image: '/images/card-gratitude.webp',
-    title: { en: 'Gratitude', vi: 'Tạ ơn' }, caption: { en: 'The cup of thanksgiving', vi: 'Chén tạ ơn' },
-    heading: { en: 'A prayer of thanks', vi: 'Lời tạ ơn' },
-    prayer: {
-      en: 'Lord, thank you for this day, for the people I love, and for every gift I did not notice. Teach me to live with a grateful heart. Amen.',
-      vi: 'Lạy Chúa, con cảm tạ Chúa vì ngày hôm nay, vì những người con thương yêu, và vì mọi hồng ân con chưa kịp nhận ra. Xin dạy con sống với một tâm hồn biết ơn. Amen.',
+      en: 'Lord, when I am afraid, stand beside me. Give me courage to do what is right, even when it is hard. Amen.',
+      vi: 'Lạy Chúa, khi con sợ hãi, xin Chúa ở bên con. Xin ban cho con lòng can đảm để làm điều ngay lành, dù điều đó khó khăn. Amen.',
     },
   },
   {
@@ -321,12 +305,147 @@ export const prayerCards: PrayerCard[] = [
     },
   },
   {
+    id: 'trust', approved: true, image: '/images/card-trust.webp',
+    title: { en: 'Trust', vi: 'Phó thác' }, caption: { en: 'In Mary’s care', vi: 'Trong vòng tay Mẹ' },
+    heading: { en: 'A prayer of trust', vi: 'Lời phó thác' },
+    prayer: {
+      en: 'Mother Mary, I place in your hands what I cannot carry alone. Lead me to trust your Son in all things. Amen.',
+      vi: 'Lạy Mẹ Maria, con xin đặt trong tay Mẹ những gì con không thể mang một mình. Xin dẫn con biết tín thác vào Con của Mẹ trong mọi sự. Amen.',
+    },
+  },
+  {
+    id: 'mercy', approved: true, image: '/images/card-mercy.webp',
+    title: { en: 'Mercy', vi: 'Lòng thương xót' }, caption: { en: 'Eyes that see', vi: 'Đôi mắt biết nhìn' },
+    heading: { en: 'A prayer for mercy', vi: 'Xin ơn thương xót' },
+    prayer: {
+      en: 'Lord, look on me with mercy, and teach me to see others as you see them: with patience and forgiveness. Amen.',
+      vi: 'Lạy Chúa, xin đoái nhìn con với lòng thương xót, và dạy con biết nhìn người khác như Chúa nhìn họ: với lòng nhẫn nại và tha thứ. Amen.',
+    },
+  },
+  {
+    id: 'forgiveness', approved: true, image: '/images/card-forgiveness.webp',
+    title: { en: 'Forgiveness', vi: 'Tha thứ' }, caption: { en: 'At the foot of the cross', vi: 'Dưới chân thập giá' },
+    heading: { en: 'A prayer for forgiveness', vi: 'Xin ơn tha thứ' },
+    prayer: {
+      en: 'Lord Jesus, forgive me for the wrong I have done and the good I have left undone. Help me forgive others as you forgive me. Amen.',
+      vi: 'Lạy Chúa Giêsu, xin tha thứ cho con những lỗi lầm con đã phạm và những điều tốt con đã bỏ qua. Xin giúp con biết tha thứ cho người khác như Chúa đã tha thứ cho con. Amen.',
+    },
+  },
+  {
+    id: 'peace', approved: true, image: '/images/card-peace.webp',
+    title: { en: 'Peace', vi: 'Bình an' }, caption: { en: 'Open hands', vi: 'Đôi tay rộng mở' },
+    heading: { en: 'A prayer for peace', vi: 'Xin ơn bình an' },
+    prayer: {
+      en: 'Lord, I place today’s worries in your hands. Give me a quiet heart and help me bring peace to my home. Amen.',
+      vi: 'Lạy Chúa, con xin phó thác mọi lo âu hôm nay trong tay Chúa. Xin cho lòng con được an bình và giúp con đem bình an đến cho gia đình. Amen.',
+    },
+  },
+  {
+    id: 'guidance', approved: true, image: '/images/card-guidance.webp',
+    title: { en: 'Guidance', vi: 'Soi dẫn' }, caption: { en: 'The way to the altar', vi: 'Lối dẫn đến bàn thờ' },
+    heading: { en: 'A prayer for guidance', vi: 'Xin ơn soi dẫn' },
+    prayer: {
+      en: 'Lord, I do not know which way to go. Light my path, help me choose wisely, and keep me close to you. Amen.',
+      vi: 'Lạy Chúa, con không biết phải đi đường nào. Xin soi sáng lối con đi, giúp con chọn lựa khôn ngoan, và giữ con luôn ở gần Chúa. Amen.',
+    },
+  },
+  {
+    id: 'calm', approved: true, image: '/images/card-calm.webp',
+    title: { en: 'Calm', vi: 'Bình tâm' }, caption: { en: 'Light through glass', vi: 'Ánh sáng qua ô kính' },
+    heading: { en: 'A prayer for a quiet mind', vi: 'Xin ơn bình tâm' },
+    prayer: {
+      en: 'Lord, quiet the noise in my mind. Slow my breath, still my thoughts, and let me rest in your presence. Amen.',
+      vi: 'Lạy Chúa, xin làm lắng dịu những ồn ào trong tâm trí con. Xin cho hơi thở con chậm lại, ý nghĩ con lắng đọng, và cho con được nghỉ ngơi trong sự hiện diện của Chúa. Amen.',
+    },
+  },
+  {
+    id: 'gratitude', approved: true, image: '/images/card-gratitude.webp',
+    title: { en: 'Gratitude', vi: 'Tạ ơn' }, caption: { en: 'The cup of thanksgiving', vi: 'Chén tạ ơn' },
+    heading: { en: 'A prayer of thanks', vi: 'Lời tạ ơn' },
+    prayer: {
+      en: 'Lord, thank you for this day, for the people I love, and for every gift I did not notice. Teach me to live with a grateful heart. Amen.',
+      vi: 'Lạy Chúa, con cảm tạ Chúa vì ngày hôm nay, vì những người con thương yêu, và vì mọi hồng ân con chưa kịp nhận ra. Xin dạy con sống với một tâm hồn biết ơn. Amen.',
+    },
+  },
+  {
+    id: 'joy', approved: true, image: '/images/card-joy.webp',
+    title: { en: 'Joy', vi: 'Niềm vui' }, caption: { en: 'A lion dances', vi: 'Lân múa mừng' },
+    heading: { en: 'A prayer of joy', vi: 'Xin ơn vui mừng' },
+    prayer: {
+      en: 'Lord, thank you for laughter, music and the people who share our celebrations. Fill our hearts with a joy that comes from you. Amen.',
+      vi: 'Lạy Chúa, cảm tạ Chúa vì tiếng cười, lời ca và những người cùng chung vui với chúng con. Xin cho lòng chúng con tràn đầy niềm vui đến từ Chúa. Amen.',
+    },
+  },
+  {
+    id: 'new-day', approved: true, image: '/images/card-new-day.webp',
+    title: { en: 'A new day', vi: 'Ngày mới' }, caption: { en: 'Morning over the city', vi: 'Buổi sáng trên thành phố' },
+    heading: { en: 'A morning prayer', vi: 'Kinh buổi sáng' },
+    prayer: {
+      en: 'Lord, thank you for this new day. Bless the work of my hands and the people I will meet, and let all I do give you glory. Amen.',
+      vi: 'Lạy Chúa, cảm tạ Chúa vì ngày mới hôm nay. Xin chúc lành cho công việc của tay con và những người con sẽ gặp, để mọi việc con làm đều tôn vinh Chúa. Amen.',
+    },
+  },
+  {
     id: 'love', approved: true, image: '/images/card-love.webp',
     title: { en: 'Love', vi: 'Yêu thương' }, caption: { en: 'Hands aglow', vi: 'Đôi tay rực sáng' },
     heading: { en: 'A prayer for love', vi: 'Xin ơn yêu thương' },
     prayer: {
       en: 'Lord, warm my hands with your love, so that what I give to others is patient, kind and freely given. Amen.',
       vi: 'Lạy Chúa, xin sưởi ấm đôi tay con bằng tình yêu của Chúa, để những gì con trao cho người khác luôn nhẫn nại, nhân hậu và quảng đại. Amen.',
+    },
+  },
+  {
+    id: 'blessings', approved: true, image: '/images/card-blessings.webp',
+    title: { en: 'Blessings', vi: 'Hồng ân' }, caption: { en: 'Flowers at the altar', vi: 'Hoa dâng trên bàn thờ' },
+    heading: { en: 'A prayer for our blessings', vi: 'Tạ ơn hồng ân' },
+    prayer: {
+      en: 'Lord, every good thing I have comes from you: my home, my food, my faith. Help me share what I have been given. Amen.',
+      vi: 'Lạy Chúa, mọi điều tốt lành con có đều đến từ Chúa: mái nhà, của ăn, và đức tin. Xin giúp con biết chia sẻ những gì con đã lãnh nhận. Amen.',
+    },
+  },
+  {
+    id: 'healing', approved: true, image: '/images/card-healing.webp',
+    title: { en: 'Healing', vi: 'Chữa lành' }, caption: { en: 'Beside the cross', vi: 'Bên thập giá' },
+    heading: { en: 'A prayer for healing', vi: 'Xin ơn chữa lành' },
+    prayer: {
+      en: 'Lord, touch with your healing hand all who are sick in body, mind or spirit. Give strength to those who care for them. Amen.',
+      vi: 'Lạy Chúa, xin đưa bàn tay chữa lành của Chúa chạm đến những ai đang đau yếu về thể xác, tinh thần hay tâm hồn. Xin ban sức mạnh cho những người chăm sóc họ. Amen.',
+    },
+  },
+  {
+    id: 'family', approved: true, image: '/images/card-family.webp',
+    title: { en: 'Family', vi: 'Gia đình' }, caption: { en: 'Gifts for the new year', vi: 'Lì xì đầu năm' },
+    heading: { en: 'A prayer for our families', vi: 'Cầu cho gia đình' },
+    prayer: {
+      en: 'Lord, bless our families: those who live under our roof and those far away. Keep us patient with one another and close to you. Amen.',
+      vi: 'Lạy Chúa, xin chúc lành cho gia đình chúng con: những người sống chung một mái nhà và những người ở phương xa. Xin giúp chúng con biết nhẫn nại với nhau và luôn gắn bó với Chúa. Amen.',
+    },
+  },
+  {
+    id: 'children', approved: true, image: '/images/card-children.webp',
+    title: { en: 'Children', vi: 'Con cái' }, caption: { en: 'Fans in the air', vi: 'Những chiếc quạt múa' },
+    heading: { en: 'A prayer for our children', vi: 'Cầu cho con cái' },
+    prayer: {
+      en: 'Lord, watch over our children and young people. Help them grow in faith, find good friends and know they are loved. Amen.',
+      vi: 'Lạy Chúa, xin gìn giữ con cái và giới trẻ của chúng con. Xin giúp các em lớn lên trong đức tin, gặp được những người bạn tốt và biết mình được yêu thương. Amen.',
+    },
+  },
+  {
+    id: 'departed', approved: true, image: '/images/card-departed.webp',
+    title: { en: 'The departed', vi: 'Các linh hồn' }, caption: { en: 'Candles at the altar', vi: 'Nến trên bàn thờ' },
+    heading: { en: 'A prayer for those who have died', vi: 'Cầu cho các linh hồn' },
+    prayer: {
+      en: 'Eternal rest grant unto them, O Lord, and let perpetual light shine upon them. May they rest in peace. Amen.',
+      vi: 'Lạy Chúa, xin cho các linh hồn được nghỉ yên muôn đời, và cho ánh sáng ngàn thu chiếu soi trên các linh hồn ấy. Xin cho các linh hồn được nghỉ yên. Amen.',
+    },
+  },
+  {
+    id: 'parish', approved: true, image: '/images/card-parish.webp',
+    title: { en: 'Our parish', vi: 'Giáo xứ' }, caption: { en: 'Our church on Sterling Street', vi: 'Nhà thờ trên đường Sterling' },
+    heading: { en: 'A prayer for our parish', vi: 'Cầu cho giáo xứ' },
+    prayer: {
+      en: 'Lord, bless Our Lady of Vilna: our priests, our families and all who walk through its doors. Make us one family in faith. Amen.',
+      vi: 'Lạy Chúa, xin chúc lành cho Giáo Xứ Đức Mẹ Vilna: các linh mục, các gia đình và tất cả những ai bước qua cánh cửa nhà thờ. Xin cho chúng con nên một gia đình trong đức tin. Amen.',
     },
   },
 ];
