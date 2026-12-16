@@ -1,19 +1,17 @@
 /**
  * Homepage, after the Figma frames "EN / VI • Desktop 1440 • Tablet 834 • Mobile 390":
- * Welcome, Weekend Mass, This week, The pledge, Parish life, Prayer cards, A century on Sterling Street (D-25).
- * BR-20: next Mass, latest bulletin, up to 3 announcements (featured first) and the next 3 events.
+ * Welcome, Weekend Mass, News & events, The pledge, Parish life, Prayer cards, A century on Sterling Street (D-25).
+ * BR-20: next Mass, latest bulletin, up to 3 announcements (pinned first) and the next 3 events.
  * The prayer fan is an island, passed in from the Astro page as `fan`.
  */
 import { Fragment, type ReactNode } from 'react';
 import Icon from '../components/ui/Icon';
 import Ornament from '../components/ui/Ornament';
 import ArchFrame from '../components/ui/ArchFrame';
-import BulletinCover from '../components/ui/BulletinCover';
+import HomeNews from './HomeNews';
 import MassBoard from '../components/ui/MassBoard';
-import AnnouncementCard from '../components/ui/AnnouncementCard';
-import EventCard from '../components/ui/EventCard';
 import Text from '../components/ui/Text';
-import { t, href, formatDate, formatClock, otherLang, type Lang } from '../lib/i18n';
+import { t, href, formatClock, otherLang, type Lang } from '../lib/i18n';
 import type { Announcement, ParishEvent, Bulletin } from '../lib/db';
 import type { nextMass } from '../lib/domain/mass';
 import { massSchedule, history, mission, contact, visible, mapsUrl, links } from '../content/parish';
@@ -36,11 +34,9 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
   const s = t(lang);
   const showSchedule = visible(massSchedule);
   const weekend = massSchedule.masses.filter((m) => m.weekday === 6 || m.weekday === 0);
-  const hasAside = !!bulletin || hasStreams;
   const nextMassSentence = next
     ? s.band.nextLine(s.days[new Date(`${next.date}T12:00:00Z`).getUTCDay()]!, formatClock(next.time, lang), s.lang[next.language])
     : null;
-  const bulletinDate = bulletin ? formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' }) : null;
   const entrance = pagePhoto('entrance', lang);
 
   return (
@@ -91,44 +87,7 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
         </div>
       </section>
 
-      <section className={cx(styles.section, styles.week)} aria-labelledby="week-h">
-        <div className={cx('container', hasAside && styles.weekGrid)}>
-          <div>
-            <Ornament />
-            <h2 id="week-h">{s.news.title}</h2>
-            {(featured.length > 0 || upcoming.length > 0)
-              ? (
-                <ul className="entries">
-                  {featured.map((a) => <li key={`a${a.id}`}><AnnouncementCard lang={lang} item={a} /></li>)}
-                  {upcoming.map((e) => <li key={`e${e.id}`}><EventCard lang={lang} event={e} /></li>)}
-                </ul>
-              )
-              : <p className="muted">{s.news.none}</p>}
-            <p><a className="more" href={href(lang, 'parish-life', 'news')}>{s.news.allNews}</a></p>
-          </div>
-          {hasAside && <aside className={styles.weekAside}>
-            {bulletin && bulletinDate && (
-              <div className={styles.weekBulletin}>
-                <BulletinCover lang={lang} href={`/media/${bulletin.fileKey}`} date={bulletinDate} className={styles.cover} />
-                <div>
-                  <h3>{s.news.bulletinOf(bulletinDate)}</h3>
-                  <p className="small muted">{s.life.bulletinText.split('. ')[0]}.</p>
-                  <p><a className="more" href={href(lang, 'parish-life', 'bulletin')}>{s.news.earlier}</a></p>
-                </div>
-              </div>
-            )}
-            {hasStreams && (
-              <div className={styles.weekOnline}>
-                <Icon name="play" size={22} />
-                <div>
-                  <h3>{s.massTimes.online}</h3>
-                  <a className="more" href={href(lang, 'mass-times', 'livestream')}>{s.news.watchOnline}</a>
-                </div>
-              </div>
-            )}
-          </aside>}
-        </div>
-      </section>
+      <HomeNews lang={lang} featured={featured} upcoming={upcoming} bulletin={bulletin} hasStreams={hasStreams} />
 
       {visible(mission) && (
         <section className={styles.pledge} aria-labelledby="pledge-h">
@@ -183,7 +142,7 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
               <h2 id="story-h">{s.history.title.split('\n').map((line, i) => <Fragment key={line}>{i > 0 && <br />}{line}</Fragment>)}</h2>
               {!history.verified && <p className={styles.storyPreview}>{s.unverifiedBanner}</p>}
               <p className={styles.storyText}>{history.text[lang]}</p>
-              <p><a className="more" href={links.centennialStory} rel="noopener noreferrer">{s.history.readStory}</a></p>
+              <p><a className="more" href={href(lang, 'our-parish', 'history')}>{s.sub.history}</a></p>
             </div>
             <ol className={styles.storyDates} aria-label={s.history.dates}>
               {history.timeline.filter((d) => d.key).map((d) => <li key={d.year}><span className={styles.storyYear}>{d.year}</span><span>{d.text[lang]}</span></li>)}
