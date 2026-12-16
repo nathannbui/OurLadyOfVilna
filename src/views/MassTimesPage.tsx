@@ -7,7 +7,6 @@ import Text from '../components/ui/Text';
 import { t, href, formatClock, type Lang } from '../lib/i18n';
 import type { Announcement } from '../lib/db';
 import { massSchedule, confessionSchedule, massIntentions, contact, visible, mapsUrl } from '../content/parish';
-import { pagePhoto } from '../lib/photos';
 import { cx } from '../lib/cx';
 import styles from './MassTimesPage.module.css';
 
@@ -18,7 +17,7 @@ export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lan
   const hasConfession = visible(confessionSchedule) && confessionSchedule.slots.length > 0;
   return (
     <>
-      <PageHead lang={lang} title={s.massTimes.title} lede={s.massTimes.lede} photo={{ ...pagePhoto('entrance', lang), position: '50% 30%' }} />
+      <PageHead lang={lang} title={s.massTimes.title} lede={s.massTimes.lede} photo={{ src: '/images/mass-times.webp', alt: lang === 'vi' ? 'Linh mục dang tay cầu nguyện tại bàn thờ trong Thánh lễ' : 'A priest prays with arms raised at the altar during Mass', position: '50% 50%' }} />
       <div className="container page-body split">
         <div>
           {changes.map((a) => (
