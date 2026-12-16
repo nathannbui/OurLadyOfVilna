@@ -18,7 +18,7 @@ export default function ParishLifePage({ lang, recent, upcoming, bulletin, album
   const bulletinDate = bulletin ? formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' }) : null;
   return (
     <>
-      <PageHead lang={lang} title={s.nav.parishLife} lede={s.life.intro} photo={pagePhoto('garden', lang)} />
+      <PageHead lang={lang} title={s.nav.parishLife} lede={s.life.intro} photo={pagePhoto('lionDance', lang)} />
       <div className="container page-body">
         <div className="split">
           <section aria-labelledby="week-h">

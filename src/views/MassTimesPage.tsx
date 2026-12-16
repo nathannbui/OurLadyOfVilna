@@ -18,7 +18,7 @@ export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lan
   const hasConfession = visible(confessionSchedule) && confessionSchedule.slots.length > 0;
   return (
     <>
-      <PageHead lang={lang} title={s.massTimes.title} lede={s.massTimes.lede} photo={{ ...pagePhoto('entrance', lang), position: '50% 30%' }} />
+      <PageHead lang={lang} title={s.massTimes.title} lede={s.massTimes.lede} photo={{ ...pagePhoto('procession', lang), position: '50% 50%' }} />
       <div className="container page-body split">
         <div>
           {changes.map((a) => (

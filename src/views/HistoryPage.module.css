@@ -8,3 +8,4 @@
 @media (min-width: 900px) { .aside { position: sticky; top: 24px; } }
 .dates { margin-top: clamp(56px, 7vw, 88px); }
 .dates h2 { font-size: 1.75rem; margin-bottom: 20px; }
+.chapterPhoto { margin-top: 28px; max-width: 40rem; }

@@ -103,6 +103,8 @@ const en = {
   history: {
     label: 'Our history', title: 'A century on\nSterling Street', readStory: 'Read the centennial story in the Catholic Free Press',
     dates: 'Dates in the parish’s history',
+    aerialAlt: 'Our Lady of Vilna from the air, with Sterling Street on the left', aerialCaption: 'Our Lady of Vilna from above.',
+    centennialAlt: 'The bishop with the cake at the parish’s 100th anniversary celebration', centennialCaption: 'The 100th anniversary celebration, 2025.',
     photoAlt: 'The church seen from Sterling Street',
   },
   ourParish: { intro: 'Our Lady of Vilna is home to the Vietnamese Martyrs Catholic Community in Worcester, Massachusetts. We celebrate Mass in English and Vietnamese.' },
@@ -144,6 +146,7 @@ const en = {
   credits: {
     title: 'Photo credits', author: 'Photographs by Farragutful, via Wikimedia Commons',
     text: 'The church and garden photographs were cropped and color adjusted. The AI-assisted etching adapts the Sterling Street photograph, changing the landscaping and omitting the foreground statue and flagpole.',
+    parish: 'Photographs of the 100th anniversary and of parish life are used with permission.',
     license: 'CC BY-SA 4.0', street: 'Sterling Street', entrance: 'Church entrance', garden: 'Parish garden', fan: 'Construct Design',
   },
   lang: { vi: 'Vietnamese', en: 'English', bilingual: 'Bilingual' },
@@ -219,6 +222,8 @@ const vi: Dict = {
   history: {
     label: 'Lịch sử giáo xứ', title: 'Một thế kỷ trên\nđường Sterling', readStory: 'Đọc bài viết kỷ niệm 100 năm trên Catholic Free Press',
     dates: 'Những mốc thời gian của giáo xứ',
+    aerialAlt: 'Nhà thờ Đức Mẹ Vilna nhìn từ trên cao, đường Sterling ở bên trái', aerialCaption: 'Nhà thờ Đức Mẹ Vilna nhìn từ trên cao.',
+    centennialAlt: 'Đức Giám mục bên chiếc bánh mừng 100 năm thành lập giáo xứ', centennialCaption: 'Mừng 100 năm thành lập giáo xứ, năm 2025.',
     photoAlt: 'Nhà thờ nhìn từ đường Sterling',
   },
   ourParish: { intro: 'Giáo Xứ Đức Mẹ Vilna là mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester, Massachusetts. Giáo xứ cử hành Thánh lễ bằng tiếng Anh và tiếng Việt.' },
@@ -260,6 +265,7 @@ const vi: Dict = {
   credits: {
     title: 'Nguồn hình ảnh', author: 'Ảnh của Farragutful, trên Wikimedia Commons',
     text: 'Ảnh nhà thờ và khu vườn đã được cắt và chỉnh màu. Tranh minh họa được phỏng theo ảnh đường Sterling với sự hỗ trợ của AI, có thay đổi cảnh quan và lược bỏ bức tượng cùng cột cờ ở tiền cảnh.',
+    parish: 'Ảnh mừng 100 năm và ảnh sinh hoạt giáo xứ được sử dụng với sự cho phép.',
     license: 'CC BY-SA 4.0', street: 'Đường Sterling', entrance: 'Lối vào nhà thờ', garden: 'Vườn giáo xứ', fan: 'Construct Design',
   },
   lang: { vi: 'Tiếng Việt', en: 'Tiếng Anh', bilingual: 'Song ngữ' },

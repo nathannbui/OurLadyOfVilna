@@ -48,6 +48,7 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
         </div>
         <p className="dialog__by">{s.credits.author}</p>
         <p>{s.credits.text}</p>
+        <p>{s.credits.parish}</p>
         <ul className="dialog__links">
           <li><a href={photoCredits.street} rel="noopener noreferrer">{s.credits.street}</a></li>
           <li><a href={photoCredits.entrance} rel="noopener noreferrer">{s.credits.entrance}</a></li>
