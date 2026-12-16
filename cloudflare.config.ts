@@ -2,7 +2,8 @@ import { bindings, defineConfig } from 'cf/config';
 
 // One Worker serves the public site, the /admin dashboard and media (ADR-001).
 // Resource IDs are not secret. The D1 ID is written here so the config matches the deployed Worker:
-// `cf deploy` stops when the two differ, rather than overwrite the dashboard.
+// `cf deploy` stops when the two differ, rather than overwrite the dashboard. The deployed binding stores only
+// the ID, so the binding gives only the ID (adding the name is reported as a difference too).
 export default defineConfig({
   worker: {
     name: 'ourladyofvilna', // must match the Worker name in the Cloudflare dashboard (Workers Builds)
@@ -10,7 +11,7 @@ export default defineConfig({
     compatibilityFlags: ['nodejs_compat'],
     env: {
       // D1: announcements, events, albums, livestream links, bulletins metadata, staff, audit log.
-      DB: bindings.d1({ name: 'vilna-db', id: '2981c2c5-8aad-4641-be1c-8f21c1f196fc' }),
+      DB: bindings.d1({ id: '2981c2c5-8aad-4641-be1c-8f21c1f196fc' }), // the database named vilna-db
       // R2: bulletin PDFs and resized photos, under random keys (BR-32).
       MEDIA: bindings.r2({ name: 'vilna-media' }),
       // Workers AI: fills in the other language when staff write only one (D-24, ADR-004). Only the deployed site
