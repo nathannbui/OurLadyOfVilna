@@ -100,6 +100,7 @@ const en = {
   prayer: {
     label: 'Prayer cards', title: 'Prayer cards', previous: 'Previous prayer', next: 'Next prayer',
     pause: 'Pause', play: 'Play', sound: 'Sound', of: 'of', choose: 'Choose a prayer card',
+    topics: 'Find a prayer', all: 'All prayers',
   },
   history: {
     label: 'Our history', title: 'A century on\nSterling Street', readStory: 'Read the centennial story in the Catholic Free Press',
@@ -218,6 +219,7 @@ const vi: Dict = {
   prayer: {
     label: 'Phút cầu nguyện', title: 'Thẻ cầu nguyện', previous: 'Lời cầu nguyện trước', next: 'Lời cầu nguyện sau',
     pause: 'Tạm dừng', play: 'Tiếp tục', sound: 'Âm thanh', of: '/', choose: 'Chọn một thẻ cầu nguyện',
+    topics: 'Tìm lời cầu nguyện', all: 'Tất cả',
   },
   history: {
     label: 'Lịch sử giáo xứ', title: 'Một thế kỷ trên\nđường Sterling', readStory: 'Đọc bài viết kỷ niệm 100 năm trên Catholic Free Press',

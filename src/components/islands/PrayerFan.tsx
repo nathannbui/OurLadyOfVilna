@@ -6,27 +6,31 @@
  * curves, timings and demo table (PLAY). The one adaptation for this site's Content Security Policy: the spread
  * (--fcd-s) is set through the DOM style object, never a `style` attribute, and per-card values are classes.
  *
+ * Any number of cards: the fan shows up to seven, centred on the current prayer, and Previous/Next, the arrow
+ * keys and the counter go through all of them.
+ *
  * Behaviour: the fan breathes, and while nobody points at it, it gathers into a tight hand, opens, then lifts
  * each card in turn. Pointing at the fan opens it; pointing at a card lifts it. Every card is a button; the
  * arrow keys move the lifted card; Enter or Space chooses it. Reduced motion: shown open and still.
  * Parish additions from the Figma file: the prayer text, Previous/Next with a counter, Pause, and Sound
  * (the original's soft tick, here off until the visitor turns it on).
  */
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Icon from '../ui/Icon';
 import { t, type Lang } from '../../lib/i18n';
-import type { PrayerCard } from '../../content/parish';
+import type { PrayerCard, PrayerCategory } from '../../content/parish';
 import { cx } from '../../lib/cx';
 import './PrayerFan.css';
 
-/** The demo, step by step: [spread 0..1, lifted card as an offset from the middle (null: none), wait ms]. */
-const PLAY: [number, number | null, number][] = [
+type Step = [spread: number, lift: number | null, wait: number];
+/**
+ * The demo, step by step: [spread 0..1, lifted card as an offset from the middle (null: none), wait ms].
+ * Open, lift each card in turn from the left, rest, gather into a tight hand. For five cards this is the
+ * original component's table exactly; with more cards each one still gets its turn.
+ */
+const demo = (n: number): Step[] => [
   [1, null, 2200],
-  [1, -2, 1300],
-  [1, -1, 1300],
-  [1, 0, 1300],
-  [1, 1, 1300],
-  [1, 2, 1300],
+  ...Array.from({ length: n }, (_, i): Step => [1, i - (n - 1) / 2, 1300]),
   [1, null, 900],
   [0.18, null, 1900],
 ];
@@ -64,23 +68,66 @@ function useTick() {
   }, []);
 }
 
-interface Props {
+interface FanProps {
   lang: Lang;
   cards: PrayerCard[];
   headingLevel?: 'h1' | 'h2';
 }
 
+interface Props extends FanProps {
+  /** Show these as filter buttons above the fan (Prayer cards page). Left out on the homepage. */
+  categories?: PrayerCategory[];
+}
+
+/**
+ * The fan, with optional categories: a row of toggle buttons ("All prayers", "For hard days", …). Choosing one
+ * fans out only that category's cards and shows its first prayer. The fan is remounted per category (key), so
+ * the demo, the lifted card and the counter all start fresh.
+ */
+export default function PrayerFan({ categories, ...fan }: Props) {
+  const s = t(fan.lang);
+  const [topic, setTopic] = useState('all');
+  const topics = (categories ?? [])
+    .map((c) => ({ ...c, list: fan.cards.filter((card) => c.cards.includes(card.id)) }))
+    .filter((c) => c.list.length > 0);
+  const current = topics.find((c) => c.id === topic);
+  const cards = current ? current.list : fan.cards;
+  if (topics.length < 2) return <Fan {...fan} />;
+  return (
+    <div className="prayer-topics">
+      <div className="prayer-topics__bar" role="group" aria-labelledby="prayer-topics-label">
+        <p id="prayer-topics-label" className="prayer-topics__label">{s.prayer.topics}</p>
+        <div className="prayer-topics__list">
+          {[{ id: 'all', label: { en: s.prayer.all, vi: s.prayer.all } }, ...topics].map((c) => (
+            <button key={c.id} type="button" className="prayer-topics__button" aria-pressed={topic === c.id} onClick={() => setTopic(c.id)}>
+              {c.label[fan.lang]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Fan key={topic} {...fan} cards={cards} />
+    </div>
+  );
+}
+
 /** Shown on a card the parish has not approved (only preview builds, SHOW_UNVERIFIED, ever include one). */
 const DRAFT = 'Draft prayer: not shown on the live site until approved';
 
-export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2' }: Props) {
-  const s = t(lang);
-  const cards = allCards.slice(0, 7);
-  const n = cards.length;
-  const mid = (n - 1) / 2;
+/** The fan shows at most this many cards; with more, it shows the seven around the current prayer. */
+const WINDOW = 7;
 
-  // The reading side: which prayer is shown.
+function Fan({ lang, cards, headingLevel: H = 'h2' }: FanProps) {
+  const s = t(lang);
+  const n = cards.length;
+
+  // The reading side: which prayer is shown (of all n). The fan follows it.
   const [index, setIndex] = useState(() => Math.max(0, cards.findIndex((c) => c.id === 'peace')));
+  // The cards in the fan: all of them, or the seven around the current prayer. `start` is the first one's index.
+  const start = n <= WINDOW ? 0 : Math.min(Math.max(index - (WINDOW - 1) / 2, 0), n - WINDOW);
+  const shown = cards.slice(start, start + WINDOW);
+  const m = shown.length;
+  const mid = (m - 1) / 2;
+  const PLAY = useMemo(() => demo(m), [m]);
   // Controls.
   const [paused, setPaused] = useState(false);
   const [sound, setSound] = useState(false);
@@ -104,7 +151,7 @@ export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2
   const playing = autoplay && !hover && lift === null;
   const [spread, demoLift] = PLAY[step]!;
   const spreadNow = reduced || hover || lift !== null || !autoplay ? 1 : spread;
-  const up = lift ?? (playing && demoLift !== null ? Math.round(mid + demoLift) : null);
+  const up = lift ?? (playing && demoLift !== null ? start + Math.round(mid + demoLift) : null);
 
   // Reduced motion: the fan is shown open and still, and the demo never starts.
   useEffect(() => {
@@ -143,15 +190,15 @@ export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2
     };
     timer = window.setTimeout(go, PLAY[step]![2]);
     return () => window.clearTimeout(timer);
-  }, [autoplay, step, hover, tick]);
+  }, [autoplay, step, hover, tick, PLAY]);
 
   const wrap = (i: number) => ((i % n) + n) % n;
   const move = useCallback((i: number) => {
     held.current = performance.now();
     const k = ((i % n) + n) % n;
     setLift(k);
-    tick(1100 + k * 150);
-  }, [n, tick]);
+    tick(1100 + (k - start) * 150);
+  }, [n, start, tick, setLift]);
 
   // Previous/Next sit outside the fan, so no pointerleave or blur lowers their card: hold it, then let go.
   const release = useRef(0);
@@ -170,8 +217,11 @@ export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2
     const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!dir) return;
     e.preventDefault();
-    move(i + dir);
-    buttons.current[wrap(i + dir)]?.focus();
+    const target = wrap(i + dir);
+    move(target);
+    // Past the edge of the fan: show that prayer, so the fan moves along with the keyboard.
+    if (target < start || target >= start + m) setIndex(target);
+    requestAnimationFrame(() => buttons.current[target]?.focus());
   };
 
   if (n === 0) return null;
@@ -202,13 +252,13 @@ export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2
       <div className="prayer__fan">
         <div
           ref={rootRef}
-          className="fcd-root fcd-sand fcd-ready"
+          className={cx('fcd-root fcd-sand fcd-ready', m > 5 && 'fcd-many')}
           onPointerEnter={() => { held.current = performance.now(); setHover(true); }}
           onPointerLeave={() => { held.current = performance.now(); setHover(false); setLift(null); }}
         >
           <div className="fcd-fan" role="group" aria-label={s.prayer.choose}>
-            {cards.map((c, i) => (
-              <div key={c.id} className={cx('fcd-slot', `fcd-k-${kToken(i - mid)}`, `fcd-c-${c.id}`, up === i && 'fcd-up')}>
+            {shown.map((c, j) => { const i = start + j; return (
+              <div key={c.id} className={cx('fcd-slot', `fcd-k-${kToken(j - mid)}`, `fcd-c-${c.id}`, up === i && 'fcd-up')}>
                 <button
                   ref={(el) => { buttons.current[i] = el; }}
                   type="button"
@@ -228,7 +278,7 @@ export default function PrayerFan({ lang, cards: allCards, headingLevel: H = 'h2
                   </span>
                 </button>
               </div>
-            ))}
+            ); })}
           </div>
         </div>
         {n > 1 && (
