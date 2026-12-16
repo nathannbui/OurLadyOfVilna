@@ -20,8 +20,8 @@ export default function Timeline({ lang, items, label }: Props) {
                 aria-describedby={`event-${year}`} />
               <span>{year}</span>
             </label>
-            <div className={styles.event}>
-              <time dateTime={year}>{year}</time>
+            <div className={styles.event} data-milestone="">
+              <time dateTime={year}><span>{year}</span></time>
               <Icon name="cross" size={24} />
               <p id={`event-${year}`}>{text[lang]}</p>
             </div>

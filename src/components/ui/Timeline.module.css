@@ -50,3 +50,38 @@
   .event time { text-align: left; }
   .event p { font-size: 1.2rem; line-height: 1.5; }
 }
+
+@media (max-width: 850px) and (prefers-reduced-motion: no-preference) {
+  :global(html):has(.timeline) { scroll-snap-type: y proximity; }
+  .event {
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    min-height: 34svh;
+    padding-block: 42px 26px;
+    align-content: center;
+    gap: 18px;
+  }
+  .event::before { display: none; }
+  .event time {
+    position: relative;
+    font-size: clamp(2.6rem, 12vw, 3.5rem);
+    color: var(--on-dark-muted);
+  }
+  .event time::before {
+    content: '';
+    position: absolute;
+    top: 40%;
+    left: -36px;
+    width: 9px;
+    height: 9px;
+    background: var(--on-dark-label);
+    box-shadow: 0 0 0 4px var(--wine), 0 0 0 5px var(--gold);
+    transform: rotate(45deg);
+  }
+  .event time span {
+    display: inline-block;
+    transform-origin: left bottom;
+    transition: transform 240ms ease-out, color 240ms ease-out;
+  }
+  .event[data-active] time span { transform: scale(1.65); color: var(--on-dark-label); }
+}

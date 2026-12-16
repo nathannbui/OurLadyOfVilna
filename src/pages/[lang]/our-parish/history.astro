@@ -7,3 +7,50 @@ const lang = langParam(Astro.params);
 if (!lang) return notFound();
 ---
 <Base lang={lang} title={t(lang).sub.history}><HistoryPage lang={lang} /></Base>
+
+<script>
+  const mobile = matchMedia('(max-width: 850px) and (prefers-reduced-motion: no-preference)');
+  const events = Array.from(document.querySelectorAll<HTMLElement>('[data-milestone]'));
+  let current: HTMLElement | undefined;
+  let frame = 0;
+
+  function highlightNearest() {
+    frame = 0;
+    let nearest: HTMLElement | undefined;
+    let distance = innerHeight / 2;
+    for (const event of events) {
+      const rect = event.getBoundingClientRect();
+      const offset = Math.abs(rect.top + rect.height / 2 - innerHeight / 2);
+      if (offset < distance) {
+        distance = offset;
+        nearest = event;
+      }
+    }
+    if (nearest === current) return;
+    current?.removeAttribute('data-active');
+    nearest?.setAttribute('data-active', '');
+    current = nearest;
+  }
+
+  function scheduleHighlight() {
+    if (!frame) frame = requestAnimationFrame(highlightNearest);
+  }
+
+  function syncTimeline() {
+    if (mobile.matches) {
+      window.addEventListener('scroll', scheduleHighlight, { passive: true });
+      window.addEventListener('resize', scheduleHighlight);
+      scheduleHighlight();
+    } else {
+      window.removeEventListener('scroll', scheduleHighlight);
+      window.removeEventListener('resize', scheduleHighlight);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      current?.removeAttribute('data-active');
+      current = undefined;
+    }
+  }
+
+  mobile.addEventListener('change', syncTimeline);
+  syncTimeline();
+</script>
