@@ -143,15 +143,6 @@ export const history: Verified & {
         },
       ],
     },
-    {
-      title: { en: 'One hundred years', vi: 'Một trăm năm' },
-      body: [
-        {
-          en: 'In October 2025, Bishop Robert J. McManus celebrated the parish’s 100th anniversary with the Vietnamese community and the descendants of its Lithuanian founders. Two communities of immigrants, a century apart, share one church on Sterling Street.',
-          vi: 'Tháng 10 năm 2025, Đức Giám mục Robert J. McManus cử hành Thánh lễ mừng 100 năm thành lập giáo xứ cùng cộng đoàn Việt Nam và con cháu của những người Litva sáng lập. Hai cộng đoàn di dân, cách nhau một thế kỷ, cùng chung một ngôi thánh đường trên đường Sterling.',
-        },
-      ],
-    },
   ],
   timeline: [
     { year: '1912', text: { en: 'Lithuanian families in south Worcester ask for a parish of their own.', vi: 'Các gia đình người Litva ở phía nam Worcester xin lập giáo xứ riêng.' } },
