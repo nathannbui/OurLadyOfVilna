@@ -64,9 +64,9 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
           <h2 id="band-h">{s.band.title}</h2>
           {showSchedule && next && (
             <p className={styles.bandNext}>
-              <span><Icon name="bell" size={22} />{s.band.next}</span>
+              <span><Icon name="bell" size={22} />{s.band.next}:</span>
               <time dateTime={next.start.toISOString()}>
-                {formatDate(next.start, lang, { weekday: 'short', month: 'short', day: 'numeric' })} · {formatClock(next.time, lang)} · {s.lang[next.language]}
+                {formatDate(next.start, lang, { weekday: 'short', month: 'short', day: 'numeric' })} · {formatClock(next.time, lang)} <abbr title={s.lang[next.language]}>({next.language === 'vi' ? 'VN' : next.language === 'en' ? 'EN' : 'EN/VN'})</abbr>
               </time>
             </p>
           )}

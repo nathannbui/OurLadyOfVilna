@@ -29,27 +29,46 @@ export default function MassBoard({ lang, masses, tone = 'light', days = ORDER, 
   // "Saturday vigil" when every Saturday Mass is in the afternoon or evening.
   const dayLabel = (d: number, last: number, ms: RecurringMass[]) =>
     d !== last ? `${s.days[d]} ${s.massTimes.to} ${s.days[last]}` : d === 6 && ms.every((m) => m.time >= '15:00') ? s.band.saturdayVigil : s.days[d];
-  const rows: { id: string; label: string | undefined; masses: Service[] }[] = groups.map(g => ({
-    id: String(g.day), label: dayLabel(g.day, g.last, g.masses), masses: g.masses,
-  }));
-  if (holyDays) rows.push({ id: 'holy', label: s.massTimes.holyDays, masses: [holyDays] });
+  function row(id: string, label: string | undefined, services: Service[], note?: string) {
+    return (
+      <div className={styles.row} key={id}>
+        <dt className={styles.day}>{label}</dt>
+        {services.map(m => {
+          const c = clockParts(m.time, lang);
+          return (
+            <dd className={styles.mass} key={`${m.time}-${m.language}`}>
+              <time className={styles.time} dateTime={m.time}>{c.clock} <small>{c.period}</small></time>
+              <span className={styles.language}>{s.lang[m.language]}</span>
+            </dd>
+          );
+        })}
+        {note && <dd className={styles.note}>{note}</dd>}
+      </div>
+    );
+  }
 
+  const regularRow = (g: typeof groups[number]) =>
+    row(String(g.day), dayLabel(g.day, g.last, g.masses), g.masses);
+
+  if (tone === 'light') {
+    return <dl className={cx(styles.board, styles.light)}>{groups.map(regularRow)}</dl>;
+  }
+
+  const weekend = groups.filter(g => g.day === 6 || g.day === 0);
+  const weekdays = groups.filter(g => g.day >= 1 && g.day <= 5);
+  // Only show the Mon–Tue note while the regular schedule covers exactly Wed–Fri.
+  const wedFri = weekdays.length === 1 && weekdays[0]?.day === 3 && weekdays[0].last === 5;
   return (
-    <dl className={cx(styles.board, styles[tone])}>
-      {rows.map((g) => (
-        <div className={styles.row} key={g.id}>
-          <dt className={styles.day}>{g.label}</dt>
-          {g.masses.map((m) => {
-            const c = clockParts(m.time, lang);
-            return (
-              <dd className={styles.mass} key={`${m.time}-${m.language}`}>
-                <span className={styles.time}>{c.clock} <small>{c.period}</small></span>
-                <span className={styles.language}>{s.lang[m.language]}</span>
-              </dd>
-            );
-          })}
-        </div>
-      ))}
-    </dl>
+    <div className={styles.dark}>
+      {weekend.length > 0 && <dl className={styles.weekend}>{weekend.map(regularRow)}</dl>}
+      {(weekdays.length > 0 || holyDays) && (
+        <dl className={styles.other}>
+          {weekdays.map(g => wedFri
+            ? row('weekdays', `${s.band.weekdays} (${s.band.wedFri})`, g.masses, s.band.monTue)
+            : regularRow(g))}
+          {holyDays && row('holy', s.band.holy, [holyDays], s.band.obligation)}
+        </dl>
+      )}
+    </div>
   );
 }
