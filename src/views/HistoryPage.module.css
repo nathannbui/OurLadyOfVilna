@@ -8,7 +8,3 @@
 @media (min-width: 900px) { .aside { position: sticky; top: 24px; } }
 .dates { margin-top: clamp(56px, 7vw, 88px); }
 .dates h2 { font-size: 1.75rem; margin-bottom: 20px; }
-.sources { margin-top: clamp(56px, 7vw, 88px); padding-top: 28px; border-top: 1px solid var(--rule); max-width: 48rem; }
-.sources h2 { font-size: 1.5rem; margin-bottom: 6px; }
-.sources ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
-.sources a { font-weight: 500; }

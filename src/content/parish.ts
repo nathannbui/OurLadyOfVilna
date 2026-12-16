@@ -90,7 +90,8 @@ export const massIntentions: Verified & { text: T } = {
 };
 
 /**
- * Parish history, researched 2026-12-15 from the sources listed in `sources` (written in our own words).
+ * Parish history, researched 2026-12-15 from The Catholic Free Press (2025 centennial and 2017 40th-anniversary
+ * articles) and Global True Lithuania, written in our own words. Sources are not shown on the page (Nathan, 2026-12-15).
  * `text` is the short version used on the homepage and Our parish; `chapters` is the full history page.
  * Timeline entries marked `key` also appear on the homepage. The 1997 pledge date comes from the pledge itself.
  * Vietnamese: names of priests and sisters are kept as the sources spell them; a native speaker should
@@ -100,7 +101,6 @@ export const history: Verified & {
   text: T;
   chapters: { title: T; body: T[] }[];
   timeline: { year: string; text: T; key?: boolean }[];
-  sources: { title: string; publisher: string; date: string; url: string }[];
 } = {
   verified: true,
   lastVerified: '2026-12-15',
@@ -163,11 +163,6 @@ export const history: Verified & {
     { year: '2001', key: true, text: { en: 'The Vietnamese community moves to Our Lady of Vilna in December.', vi: 'Tháng 12, cộng đoàn Việt Nam dời về Giáo Xứ Đức Mẹ Vilna.' } },
     { year: '2017', text: { en: 'The Vietnamese community marks 40 years in Worcester.', vi: 'Cộng đoàn Việt Nam mừng 40 năm tại Worcester.' } },
     { year: '2025', key: true, text: { en: 'Our Lady of Vilna marks one hundred years.', vi: 'Giáo Xứ Đức Mẹ Vilna mừng kỷ niệm 100 năm.' } },
-  ],
-  sources: [
-    { title: 'Our Lady of Vilna Parish celebrates 100-year anniversary', publisher: 'The Catholic Free Press', date: '2025-10-09', url: 'https://catholicfreepress.org/news/our-lady-of-vilna-parish-celebrates-100-year-anniversary' },
-    { title: 'Vietnamese express gratitude: Catholic community put down roots in Worcester 40 years ago', publisher: 'The Catholic Free Press', date: '2017-11-28', url: 'https://catholicfreepress.org/news/vietnamese-express-gratitude-catholic-community-put-down-roots-in-worcester-40-years-ago' },
-    { title: 'Worcester, Massachusetts', publisher: 'Global True Lithuania', date: '', url: 'https://global.truelithuania.com/worcester-massachusetts-314/' },
   ],
 };
 
