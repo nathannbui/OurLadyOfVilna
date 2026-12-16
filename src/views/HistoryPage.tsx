@@ -21,7 +21,7 @@ export default function HistoryPage({ lang }: { lang: Lang }) {
       <Verified lang={lang} block={history} showDate>
         <section className={styles.dates} aria-labelledby="dates-h">
           <div className="container">
-            <Ornament tone="dark" align="center" />
+            <Ornament align="center" />
             <h2 id="dates-h">{lang === 'vi' ? 'Những dấu mốc lịch sử' : 'Parish milestones'}</h2>
             <Timeline lang={lang} items={history.timeline} label={s.history.dates} />
           </div>

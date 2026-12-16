@@ -92,3 +92,8 @@ main:focus { outline: none; }
 .dialog__by { font-weight: 500; color: var(--bronze); }
 .dialog__links { list-style: none; padding: 0; margin: 0; }
 .dialog__links a { display: inline-flex; align-items: center; min-height: 40px; }
+@media (max-width: 374px) {
+  .masthead__bar, .masthead__tools { gap: 4px; }
+  .identity__mark { display: none; }
+  .lang-switch { font-size: .875rem; }
+}
