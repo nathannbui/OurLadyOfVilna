@@ -1,37 +1,21 @@
-import Icon from './Icon';
 import type { Lang } from '../../lib/i18n';
 import styles from './Timeline.module.css';
 
 interface Props {
   lang: Lang;
-  items: { year: string; text: Record<Lang, string> }[];
+  items: { year: string; text: Record<Lang, string>; key?: boolean }[];
   label: string;
 }
 
 export default function Timeline({ lang, items, label }: Props) {
   return (
-    <fieldset className={styles.timeline}>
-      <legend className="visually-hidden">{label}</legend>
-      <div className={styles.rail}>
-        {items.map(({ year, text }, index) => (
-          <div className={styles.milestone} key={year}>
-            <label>
-              <input type="radio" name="milestone" value={year} defaultChecked={index === 0}
-                aria-describedby={`event-${year}`} />
-              <span>{year}</span>
-            </label>
-            <div className={styles.event}>
-              <time dateTime={year}>{year}</time>
-              <Icon name="cross" size={24} />
-              <p id={`event-${year}`}>{text[lang]}</p>
-            </div>
-          </div>
-        ))}
-        <label className={styles.all}>
-          <input type="radio" name="milestone" value="all" />
-          <span>{lang === 'vi' ? 'Tất cả' : 'All years'}</span>
-        </label>
-      </div>
-    </fieldset>
+    <ol className={styles.timeline} aria-label={label}>
+      {items.map(({ year, text, key }) => (
+        <li key={year} className={key ? styles.major : undefined}>
+          <time dateTime={year}>{year}</time>
+          <p>{text[lang]}</p>
+        </li>
+      ))}
+    </ol>
   );
 }

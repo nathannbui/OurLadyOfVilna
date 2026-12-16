@@ -1,34 +1,64 @@
-.timeline { border: 0; padding: 0; margin: 0; min-width: 0; }
-.rail { display: grid; grid-template-columns: repeat(10, 1fr); }
-.rail label { position: relative; cursor: pointer; text-align: center; color: var(--on-dark-muted); }
-.rail input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
-.rail input + span { display: block; font: 400 clamp(1.25rem, 2vw, 1.8rem)/1.2 var(--font-serif); padding: 12px 0 22px; }
-.rail .all input + span { font: 500 .95rem/1.6 var(--font-body); }
-.rail input:focus-visible + span { outline: 2px solid var(--on-dark-label); outline-offset: -2px; }
-.rail label::before, .rail label::after { content: ''; position: absolute; pointer-events: none; }
-.rail label::before { height: 1px; background: var(--on-dark-rule); bottom: 6px; left: 0; right: 0; }
-.rail label::after { width: 8px; height: 8px; bottom: 2px; left: calc(50% - 4px); background: var(--ring); transform: rotate(45deg); }
-.rail label:has(:checked)::after { background: var(--on-dark-label); box-shadow: 0 0 0 4px var(--wine), 0 0 0 5px var(--on-dark-label); }
-.rail label:hover, .rail input:checked + span { color: var(--on-dark-label); }
-.milestone { display: contents; }
-.event { order: 1; grid-column: 1 / -1; display: grid; grid-template-columns: 30% auto 1fr; align-items: center; gap: 4%; padding: 32px 0; }
-.rail:has(.all :checked) .event { border-bottom: 1px solid var(--on-dark-rule); }
-.event time { text-align: right; color: var(--on-dark-label); font: 400 3rem/1 var(--font-serif); letter-spacing: -.04em; }
-.event svg { color: var(--on-dark-label); }
-.event p { margin: 0; max-width: 28em; font: 400 1.4rem/1.4 var(--font-serif); text-wrap: pretty; }
-@supports selector(:has(*)) {
-  .rail:has(.all input:not(:checked)) .event {
-    padding: 0;
-    min-height: 13rem; padding-top: 18px;
-  }
-  .rail:has(.all input:not(:checked)) .event time { font-size: clamp(5rem, 9vw, 8rem); }
-  .rail:has(.all input:not(:checked)) .event p { font-size: clamp(1.55rem, 2.4vw, 2.1rem); max-width: 20em; }
-  .rail:has(.all input:not(:checked)) label:not(:has(:checked)) + .event { display: none; }
+.timeline {
+  --line: 50%;
+  position: relative;
+  max-width: 64rem;
+  margin: clamp(24px, 3vw, 44px) auto 0;
+  padding: 0;
+  list-style: none;
 }
-@media (max-width: 850px) {
-  .rail { grid-template-columns: repeat(5, 1fr); row-gap: 12px; }
-  .rail .all input + span { font-size: .8rem; }
-  .event { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 12px; }
-  .event svg { display: none; }
-  .rail:has(.all input:not(:checked)) .event { padding-block: 34px; min-height: 18rem; align-content: center; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--line);
+  width: 1px;
+  background: linear-gradient(transparent, var(--gold) 6% 94%, transparent);
+}
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  column-gap: clamp(64px, 7vw, 100px);
+  padding-block: 18px;
+}
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: var(--line);
+  top: 50%;
+  width: 8px;
+  aspect-ratio: 1;
+  background: var(--on-dark-label);
+  transform: translate(-45%, -50%) rotate(45deg);
+}
+.timeline .major::before {
+  outline: 1px solid var(--gold);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 5px var(--wine);
+}
+.timeline time {
+  text-align: right;
+  font: 400 clamp(2.7rem, 4vw, 3.75rem)/1 var(--font-serif);
+  color: var(--on-dark-label);
+  letter-spacing: -.035em;
+  font-variant-numeric: lining-nums;
+  padding-top: .14em;
+}
+.timeline .major time { font-size: clamp(3.3rem, 5vw, 4.75rem); }
+.timeline p {
+  margin: 0;
+  max-width: 23em;
+  font: 400 clamp(1.22rem, 1.6vw, 1.45rem)/1.45 var(--font-serif);
+  text-wrap: pretty;
+}
+@media (min-width: 761px) {
+  .timeline li:nth-child(even) time { grid-area: 1 / 2; text-align: left; }
+  .timeline li:nth-child(even) p { grid-area: 1 / 1; justify-self: end; text-align: right; }
+}
+@media (max-width: 760px) {
+  .timeline { --line: 12px; width: min(100%, 32rem); }
+  .timeline li { grid-template-columns: 1fr; padding: 14px 0 14px 44px; gap: 5px; }
+  .timeline li::before { top: 38px; }
+  .timeline time, .timeline .major time { font-size: 2.8rem; text-align: left; }
+  .timeline p { font-size: 1.18rem; }
 }
