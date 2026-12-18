@@ -3,20 +3,22 @@ import Admin from '../../../layouts/Admin.astro';
 import Icon from '../../../components/ui/Icon';
 import BilingualFields from '../../../components/admin/BilingualFields';
 import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit, currentLive, startLive, extendLive, endLive, LIVE_HOURS } from '../../../lib/db';
-import { facebookVideoUrl } from '../../../lib/facebook';
+import { resolveFacebookVideo } from '../../../lib/facebook';
 import { formatTime } from '../../../lib/i18n';
 import { bilingual, checked, httpsUrl, intParam, str } from '../../../lib/forms';
 import { redirect } from '../../../lib/admin';
 import { autoTranslate } from '../../../lib/translate';
 const me = Astro.locals.staff!.id;
 let errors: string[] = [];
+let typedVideo = '';
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const intent = str(f, 'intent');
   const id = intParam(str(f, 'id'));
   if (intent === 'go_live') {
-    const video = facebookVideoUrl(str(f, 'video'));
-    if (!video) errors.push('Paste the link to the live video itself. It looks like facebook.com/…/videos/… or facebook.com/watch/?v=…, not the address of the parish page.');
+    typedVideo = str(f, 'video') ?? '';
+    const video = await resolveFacebookVideo(typedVideo);
+    if (!video) errors.push('Paste the link to the live video itself, from Share › Copy link (facebook.com/share/v/…) or the address bar (facebook.com/…/videos/…). The address of the parish page does not work.');
     else {
       try {
         await startLive(video, me); await audit(me, 'live_start', 'livestream', null);
@@ -71,7 +73,7 @@ const confirmId = intParam(Astro.url.searchParams.get('delete'));
         <div class="panel__body">
           <div class="field">
             <label for="video">Link to the live video on Facebook</label>
-            <input id="video" name="video" type="url" required placeholder="https://www.facebook.com/…/videos/…" aria-describedby="video-hint" />
+            <input id="video" name="video" type="url" required placeholder="https://www.facebook.com/share/v/…" value={typedVideo} aria-describedby="video-hint" />
             <span class="hint" id="video-hint">Start the live video on Facebook first. Then open it, choose Share › Copy link, and paste the link here.</span>
           </div>
           <p class="meta">The video plays on the homepage, muted until someone taps it. It comes off by itself after {LIVE_HOURS} hours, or when you press End.</p>
