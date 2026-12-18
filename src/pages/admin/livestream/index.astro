@@ -2,7 +2,9 @@
 import Admin from '../../../layouts/Admin.astro';
 import Icon from '../../../components/ui/Icon';
 import BilingualFields from '../../../components/admin/BilingualFields';
-import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit } from '../../../lib/db';
+import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit, currentLive, startLive, extendLive, endLive, LIVE_HOURS } from '../../../lib/db';
+import { facebookVideoUrl } from '../../../lib/facebook';
+import { formatTime } from '../../../lib/i18n';
 import { bilingual, checked, httpsUrl, intParam, str } from '../../../lib/forms';
 import { redirect } from '../../../lib/admin';
 import { autoTranslate } from '../../../lib/translate';
@@ -12,7 +14,22 @@ if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const intent = str(f, 'intent');
   const id = intParam(str(f, 'id'));
-  if (intent === 'save') {
+  if (intent === 'go_live') {
+    const video = facebookVideoUrl(str(f, 'video'));
+    if (!video) errors.push('Paste the link to the live video itself. It looks like facebook.com/…/videos/… or facebook.com/watch/?v=…, not the address of the parish page.');
+    else {
+      try {
+        await startLive(video, me); await audit(me, 'live_start', 'livestream', null);
+        return redirect('/admin/livestream/', 'live');
+      } catch {
+        errors.push('The website’s database needs its update before you can go live. Ask Nathan to run the database update (migration 0004).');
+      }
+    }
+  } else if (intent === 'extend_live') {
+    await extendLive(); await audit(me, 'live_extend', 'livestream', null); return redirect('/admin/livestream/', 'liveExtended');
+  } else if (intent === 'end_live') {
+    await endLive(); await audit(me, 'live_end', 'livestream', null); return redirect('/admin/livestream/', 'liveEnded');
+  } else if (intent === 'save') {
     const url = httpsUrl(str(f, 'url'));
     if (!url) errors.push('Enter the full livestream address, starting with https://');
     else {
@@ -30,10 +47,41 @@ if (Astro.request.method === 'POST') {
     await deleteLivestream(id); await audit(me, 'delete', 'livestream', id); return redirect('/admin/livestream/', 'deleted');
   }
 }
-const items = await listLivestreams();
+const [items, live] = await Promise.all([listLivestreams(), currentLive()]);
 const confirmId = intParam(Astro.url.searchParams.get('delete'));
 ---
-<Admin title="Livestream" description="Links to the parish’s Facebook livestream. Each link that is switched on gets a “Watch” button on the Livestream page." errors={errors}>
+<Admin title="Livestream" description="Show a live Mass on the homepage while it streams, and keep the links to the parish’s Facebook livestream." errors={errors}>
+  <section class={`panel live ${live ? 'live--on' : ''}`} aria-labelledby="live-h">
+    <div class="panel__head">
+      <h2 id="live-h">Live on the homepage</h2>
+      <span class={`status status--${live ? 'live' : 'draft'}`}>{live ? 'Live now' : 'Not live'}</span>
+    </div>
+    {live ? (
+      <div class="panel__body">
+        <p>The video has been on the homepage since <strong>{formatTime(live.startedAt, 'en')}</strong>. It comes off by itself at <strong>{formatTime(live.endsAt, 'en')}</strong>.</p>
+        <p class="meta"><a href={live.videoUrl} rel="noopener noreferrer" target="_blank">{live.videoUrl}</a></p>
+        <div class="actions">
+          <form method="post"><input type="hidden" name="intent" value="end_live" /><button class="button" type="submit">End now</button></form>
+          <form method="post"><input type="hidden" name="intent" value="extend_live" /><button class="button button--secondary" type="submit">Keep it up one more hour</button></form>
+        </div>
+      </div>
+    ) : (
+      <form method="post">
+        <input type="hidden" name="intent" value="go_live" />
+        <div class="panel__body">
+          <div class="field">
+            <label for="video">Link to the live video on Facebook</label>
+            <input id="video" name="video" type="url" required placeholder="https://www.facebook.com/…/videos/…" aria-describedby="video-hint" />
+            <span class="hint" id="video-hint">Start the live video on Facebook first. Then open it, choose Share › Copy link, and paste the link here.</span>
+          </div>
+          <p class="meta">The video plays on the homepage, muted until someone taps it. It comes off by itself after {LIVE_HOURS} hours, or when you press End.</p>
+        </div>
+        <div class="panel__foot"><button class="button" type="submit"><span class="dot" aria-hidden="true"></span>We’re live: show it on the homepage</button></div>
+      </form>
+    )}
+  </section>
+  <h2 class="links-h">Livestream links</h2>
+  <p class="links-intro">Each link that is switched on gets a “Watch” button on the Livestream page, live or not.</p>
   {items.map((ls) => (<>
     {confirmId === ls.id && (
       <div class="confirm" role="alertdialog" aria-labelledby={`del${ls.id}`}><h2 id={`del${ls.id}`}>Delete this link?</h2><p>{ls.url}</p>
@@ -66,6 +114,12 @@ const confirmId = intParam(Astro.url.searchParams.get('delete'));
   </details>
 </Admin>
 <style>
+  .live { margin-bottom: 40px; }
+  .live--on { border-color: #b3261e; box-shadow: inset 4px 0 0 #b3261e; }
+  .status--live { background: #b3261e; color: #fff; }
+  .dot { display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #ff6b5b; box-shadow: 0 0 0 3px rgb(255 107 91 / 0.3); }
+  .links-h { margin: 0 0 6px; font-size: 1.35rem; }
+  .links-intro { margin: 0 0 18px; color: var(--adm-muted, #5a4d44); }
   .add-link { margin-top: 24px; }
   .add-link summary { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 22px; font-weight: 600; color: var(--burgundy); cursor: pointer; list-style: none; }
   .add-link summary::-webkit-details-marker { display: none; }

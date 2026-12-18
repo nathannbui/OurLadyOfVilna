@@ -57,4 +57,7 @@ export const MESSAGES: Record<string, string> = {
   replaced: 'Replaced.',
   added: 'Added.',
   removed: 'Removed.',
+  live: 'You’re live. The video is on the homepage now.',
+  liveEnded: 'Ended. The video is off the homepage.',
+  liveExtended: 'It stays on the homepage one more hour.',
 };

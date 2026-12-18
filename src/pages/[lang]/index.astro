@@ -5,7 +5,7 @@ import HomePage from '../../views/HomePage';
 import PrayerFan from '../../components/islands/PrayerFan';
 import { langParam, notFound } from '../../lib/page';
 import { t } from '../../lib/i18n';
-import { publicAnnouncements, publicEvents, latestBulletin, listLivestreams, pinnedAnnouncementIds } from '../../lib/db';
+import { publicAnnouncements, publicEvents, latestBulletin, listLivestreams, pinnedAnnouncementIds, currentLive } from '../../lib/db';
 import { nextMass } from '../../lib/domain/mass';
 import { massSchedule, visible, visiblePrayerCards } from '../../content/parish';
 
@@ -14,8 +14,8 @@ if (!lang) return notFound();
 const s = t(lang);
 const now = new Date();
 const HOME_NEWS = 6;
-const [announcements, events, bulletin, streams, pinnedIds] = await Promise.all([
-  publicAnnouncements(now), publicEvents(now), latestBulletin(), listLivestreams(true), pinnedAnnouncementIds(),
+const [announcements, events, bulletin, streams, pinnedIds, live] = await Promise.all([
+  publicAnnouncements(now), publicEvents(now), latestBulletin(), listLivestreams(true), pinnedAnnouncementIds(), currentLive(now),
 ]);
 const scheduleChanges = announcements.filter((a) => a.kind === 'schedule_change');
 const cancelled = new Set(scheduleChanges.flatMap((a) => a.cancels));
@@ -26,7 +26,7 @@ const next = visible(massSchedule) ? nextMass(massSchedule.masses, now, cancelle
 const cards = visiblePrayerCards();
 ---
 <Base lang={lang} title={s.parishName} description={`${s.parishName}, ${s.communityName}`}>
-  <HomePage lang={lang} scheduleChanges={scheduleChanges} featured={featured} upcoming={events.upcoming.slice(0, 3)} bulletin={bulletin} hasStreams={streams.length > 0} next={next}>
+  <HomePage lang={lang} scheduleChanges={scheduleChanges} featured={featured} upcoming={events.upcoming.slice(0, 3)} bulletin={bulletin} hasStreams={streams.length > 0} next={next} live={live}>
     {cards.length > 0 && <PrayerFan slot="fan" client:visible lang={lang} cards={cards} />}
   </HomePage>
 </Base>

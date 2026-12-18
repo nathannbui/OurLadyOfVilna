@@ -9,14 +9,15 @@ import Icon from '../components/ui/Icon';
 import ArchFrame from '../components/ui/ArchFrame';
 import HomeNews from './HomeNews';
 import MassBoard from '../components/ui/MassBoard';
+import LiveNow from '../components/ui/LiveNow';
 import Text from '../components/ui/Text';
 import { t, href, otherLang, type Lang } from '../lib/i18n';
-import type { Announcement, ParishEvent, Bulletin } from '../lib/db';
-import type { nextMass } from '../lib/domain/mass';
+import type { Announcement, ParishEvent, Bulletin, LiveNow as Live } from '../lib/db';
+import { massAt, type nextMass } from '../lib/domain/mass';
 import { massSchedule, history, mission, contact, visible, mapsUrl, links } from '../content/parish';
 import { anniversaryPhotos } from '../content/anniversary';
 import { cx } from '../lib/cx';
-import { parishDateKey, weekdayOf } from '../lib/domain/time';
+import { parishDateKey, weekdayOf, toParish } from '../lib/domain/time';
 import styles from './HomePage.module.css';
 
 
@@ -28,14 +29,17 @@ interface Props {
   bulletin: Bulletin | null;
   hasStreams: boolean;
   next: ReturnType<typeof nextMass>;
+  /** D-32: the stream staff marked live, while it is live. */
+  live: Live | null;
   fan?: ReactNode;
 }
 
-export default function HomePage({ lang, scheduleChanges, featured, upcoming, bulletin, hasStreams, next, fan }: Props) {
+export default function HomePage({ lang, scheduleChanges, featured, upcoming, bulletin, hasStreams, next, live, fan }: Props) {
   // The band marks today and the next Mass in parish time (D-31).
   const todayWeekday = weekdayOf(parishDateKey(new Date()));
   const s = t(lang);
   const showSchedule = visible(massSchedule);
+  const liveMass = live && showSchedule ? massAt(massSchedule.masses, live.startedAt, toParish) : null;
   const congregation = anniversaryPhotos.find(photo => photo.id === 3663)!;
   const singers = anniversaryPhotos.find(photo => photo.id === 3788)!;
 
@@ -61,6 +65,12 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
           <img className={styles.welcomeArt} src="/images/hero-etching.webp" alt={s.welcome.illustration} width={1460} height={974} fetchPriority="high" decoding="async" />
         </div>
       </section>
+
+      {live && (
+        <div className={styles.liveBand}>
+          <div className="container"><LiveNow lang={lang} live={live} mass={liveMass} /></div>
+        </div>
+      )}
 
       <section className={styles.band} aria-labelledby="band-h">
         <div className="container">

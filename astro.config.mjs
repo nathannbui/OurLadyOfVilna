@@ -25,6 +25,8 @@ export default defineConfig({
         "img-src 'self' data: blob:",
         "font-src 'self'",
         "connect-src 'self'",
+        // D-32: the Facebook player shows a live Mass on the homepage and the Livestream page.
+        "frame-src https://www.facebook.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
