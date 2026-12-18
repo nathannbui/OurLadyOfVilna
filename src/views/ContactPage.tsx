@@ -2,7 +2,7 @@
 import PageHead from '../components/ui/PageHead';
 import Verified from '../components/ui/Verified';
 import { t, href, type Lang } from '../lib/i18n';
-import { contact, mapsUrl, links } from '../content/parish';
+import { contact, clergy, visible, mapsUrl, links } from '../content/parish';
 import { cx } from '../lib/cx';
 import styles from './ContactPage.module.css';
 
@@ -22,6 +22,7 @@ export default function ContactPage({ lang }: { lang: Lang }) {
             <h2>{s.contact.visit}</h2>
             <Verified lang={lang} block={contact} showDate>
               <address className={styles.address}>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
+              {contact.rectory && <p className={styles.rectory}><span className="label">{s.contact.rectory}</span> {contact.rectory}</p>}
               <p><a className="button" href={mapsUrl()} rel="noopener noreferrer">{s.contact.directions}</a></p>
             </Verified>
           </section>
@@ -42,6 +43,16 @@ export default function ContactPage({ lang }: { lang: Lang }) {
               </>
             )}
           </section>
+          {visible(clergy) && clergy.people.length > 0 && (
+            <section>
+              <h2>{s.contact.clergy}</h2>
+              <Verified lang={lang} block={clergy} quiet>
+                <dl>
+                  {clergy.people.map((p) => <div key={p.name}><dt className="label">{p.role[lang]}</dt><dd className={styles.person}>{p.name}</dd></div>)}
+                </dl>
+              </Verified>
+            </section>
+          )}
           <section>
             <h2>{s.nav.massTimes}</h2>
             <p className="reading">{s.massTimes.lede}</p>

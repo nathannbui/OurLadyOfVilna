@@ -74,7 +74,7 @@ const en = {
   },
   band: {
     title: 'Mass schedule', details: 'Mass & confession details', next: 'Next Mass', changes: 'Schedule change',
-    weekdays: 'Weekdays', wedFri: 'Wed – Fri', monTue: 'No Mass Mon – Tue',
+    weekdays: 'Weekdays', noMass: 'No Mass on', and: 'and',
     holy: 'Holy days', obligation: 'Days of obligation',
     saturdayVigil: 'Saturday vigil', comingSoon: 'Mass times are being confirmed with the parish.',
   },
@@ -113,7 +113,7 @@ const en = {
     originalNote: 'The pledge was written in Vietnamese. The original is printed beside this translation.', original: 'The Vietnamese original', firstLine: 'From the community’s pledge',
   },
   massTimes: {
-    title: 'Mass times', weekend: 'Weekend Mass', weekday: 'Weekday Mass', confession: 'Confession', intentions: 'Mass intentions', holyDays: 'Holy days of obligation', to: 'to',
+    title: 'Mass times', weekend: 'Weekend Mass', weekday: 'Weekday Mass', confession: 'Confession', intentions: 'Mass intentions', holyDays: 'Holy days of obligation', to: 'to', devotions: 'Devotions',
     note: 'For weekday Mass, confession, holy days and changes to the weekend schedule, please check with the parish before visiting.',
     lede: 'Every weekend in Vietnamese and English.', notListed: 'Weekday Mass, confession and holy days are not listed here yet. The parish office can tell you the current times.',
     where: 'Where', entranceCaption: 'The main doors of the church.', online: 'Watching from home',
@@ -138,6 +138,7 @@ const en = {
     lede: 'How to find the church and reach the parish office.', streetCaption: 'Our Lady of Vilna seen from Sterling Street.',
     altarAlt: 'A priest celebrating Mass at the altar of Our Lady of Vilna', altarCaption: 'Mass at the altar of Our Lady of Vilna.',
     directory: 'Parish directory', directions: 'Get directions', facebook: 'Facebook page',
+    rectory: 'Rectory', clergy: 'Clergy',
   },
   footer: {
     diocese: 'Diocese of Worcester', visit: 'Visit us', contact: 'Contact', directory: 'Parish directory', office: 'Parish office phone and hours', staff: 'Staff sign-in',
@@ -151,6 +152,7 @@ const en = {
   },
   lang: { vi: 'Vietnamese', en: 'English', bilingual: 'Bilingual' },
   days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  daysShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   am: 'AM', pm: 'PM',
   notFound: { title: 'Page not found', text: 'We couldn’t find that page.', home: 'Go to the homepage' },
 };
@@ -193,7 +195,7 @@ const vi: Dict = {
   },
   band: {
     title: 'Lịch Thánh lễ', details: 'Chi tiết giờ lễ và giải tội', next: 'Thánh lễ kế tiếp', changes: 'Thay đổi giờ lễ',
-    weekdays: 'Ngày thường', wedFri: 'Thứ Tư – Thứ Sáu', monTue: 'Không có lễ Thứ Hai và Thứ Ba',
+    weekdays: 'Ngày thường', noMass: 'Không có lễ', and: 'và',
     holy: 'Ngày lễ', obligation: 'Lễ buộc',
     saturdayVigil: 'Lễ vọng thứ Bảy', comingSoon: 'Giờ lễ đang được giáo xứ xác nhận.',
   },
@@ -232,7 +234,7 @@ const vi: Dict = {
     originalNote: '', original: 'Nguyên bản tiếng Việt', firstLine: 'Trích tôn chỉ của cộng đoàn',
   },
   massTimes: {
-    title: 'Giờ lễ', weekend: 'Lễ cuối tuần', weekday: 'Lễ ngày thường', confession: 'Giải tội', intentions: 'Xin lễ', holyDays: 'Lễ buộc', to: 'đến',
+    title: 'Giờ lễ', weekend: 'Lễ cuối tuần', weekday: 'Lễ ngày thường', confession: 'Giải tội', intentions: 'Xin lễ', holyDays: 'Lễ buộc', to: 'đến', devotions: 'Lòng sùng kính',
     note: 'Xin liên hệ giáo xứ trước khi đến để xác nhận giờ lễ ngày thường, giờ giải tội, lễ trọng và những thay đổi vào cuối tuần.',
     lede: 'Mỗi cuối tuần bằng tiếng Việt và tiếng Anh.', notListed: 'Giờ lễ ngày thường, giờ giải tội và lễ trọng chưa được đăng ở đây. Văn phòng giáo xứ sẽ cho quý vị biết giờ hiện tại.',
     where: 'Địa điểm', entranceCaption: 'Cửa chính nhà thờ.', online: 'Tham dự tại nhà',
@@ -257,6 +259,7 @@ const vi: Dict = {
     lede: 'Cách tìm đến nhà thờ và liên lạc văn phòng giáo xứ.', streetCaption: 'Nhà thờ Đức Mẹ Vilna nhìn từ đường Sterling.',
     altarAlt: 'Linh mục cử hành Thánh lễ tại bàn thờ nhà thờ Đức Mẹ Vilna', altarCaption: 'Thánh lễ tại bàn thờ nhà thờ Đức Mẹ Vilna.',
     directory: 'Danh bạ giáo xứ', directions: 'Chỉ đường', facebook: 'Trang Facebook',
+    rectory: 'Nhà xứ', clergy: 'Linh mục',
   },
   footer: {
     diocese: 'Giáo phận Worcester', visit: 'Địa chỉ', contact: 'Liên hệ', directory: 'Danh bạ giáo xứ', office: 'Điện thoại và giờ văn phòng giáo xứ', staff: 'Đăng nhập cho nhân viên',
@@ -270,6 +273,7 @@ const vi: Dict = {
   },
   lang: { vi: 'Tiếng Việt', en: 'Tiếng Anh', bilingual: 'Song ngữ' },
   days: ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'],
+  daysShort: ['CN', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'],
   am: 'sáng', pm: 'chiều',
   notFound: { title: 'Không tìm thấy trang', text: 'Chúng tôi không tìm thấy trang này.', home: 'Về trang chủ' },
 };

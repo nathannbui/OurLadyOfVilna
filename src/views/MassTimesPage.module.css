@@ -42,3 +42,6 @@
 @media (max-width: 850px) {
   .band a + a { border-top: 1px solid var(--on-dark-rule); padding-top: 26px; }
 }
+
+.devotions { margin: 0; padding: 0; list-style: none; }
+.devotions li { padding-block: 14px; border-block-start: 1px solid var(--rule); font-size: 1.0625rem; line-height: 1.55; color: var(--copy); }
