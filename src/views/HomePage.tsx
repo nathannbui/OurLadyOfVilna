@@ -10,13 +10,15 @@ import ArchFrame from '../components/ui/ArchFrame';
 import HomeNews from './HomeNews';
 import MassBoard from '../components/ui/MassBoard';
 import Text from '../components/ui/Text';
-import { t, href, formatClock, formatDate, otherLang, type Lang } from '../lib/i18n';
+import { t, href, otherLang, type Lang } from '../lib/i18n';
 import type { Announcement, ParishEvent, Bulletin } from '../lib/db';
 import type { nextMass } from '../lib/domain/mass';
 import { massSchedule, history, mission, contact, visible, mapsUrl, links } from '../content/parish';
 import { anniversaryPhotos } from '../content/anniversary';
 import { cx } from '../lib/cx';
+import { parishDateKey, weekdayOf } from '../lib/domain/time';
 import styles from './HomePage.module.css';
+
 
 interface Props {
   lang: Lang;
@@ -30,6 +32,8 @@ interface Props {
 }
 
 export default function HomePage({ lang, scheduleChanges, featured, upcoming, bulletin, hasStreams, next, fan }: Props) {
+  // The band marks today and the next Mass in parish time (D-31).
+  const todayWeekday = weekdayOf(parishDateKey(new Date()));
   const s = t(lang);
   const showSchedule = visible(massSchedule);
   const congregation = anniversaryPhotos.find(photo => photo.id === 3663)!;
@@ -61,14 +65,6 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
       <section className={styles.band} aria-labelledby="band-h">
         <div className="container">
           <h2 id="band-h">{s.band.title}</h2>
-          {showSchedule && next && (
-            <p className={styles.bandNext}>
-              <span><Icon name="bell" size={22} />{s.band.next}:</span>
-              <time dateTime={next.start.toISOString()}>
-                {formatDate(next.start, lang, { weekday: 'short', month: 'short', day: 'numeric' })} · {formatClock(next.time, lang)} <abbr title={s.lang[next.language]}>({next.language === 'vi' ? 'VN' : next.language === 'en' ? 'EN' : 'EN/VN'})</abbr>
-              </time>
-            </p>
-          )}
           {scheduleChanges.length > 0 && (
             <ul className={styles.bandChanges}>
               {scheduleChanges.map((a) => <li key={a.id}><span>{s.band.changes}:</span> <a href={href(lang, 'parish-life', 'news', a.slug)}><Text lang={lang} value={a.title} /></a></li>)}
@@ -76,7 +72,8 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
           )}
           {showSchedule && !massSchedule.verified && <p className={styles.bandPreview}>{s.unverifiedBanner}</p>}
           {showSchedule
-            ? <MassBoard lang={lang} masses={massSchedule.masses} holyDays={massSchedule.holyDays} tone="dark" />
+            ? <MassBoard lang={lang} masses={massSchedule.masses} holyDays={massSchedule.holyDays} tone="dark"
+                today={todayWeekday} next={next ? { weekday: weekdayOf(next.date), time: next.time } : null} />
             : <p>{s.band.comingSoon} <a href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}</a></p>}
           <a className={styles.bandMore} href={href(lang, 'mass-times')}>{s.band.details}<Icon name="arrow" size={22} /></a>
         </div>

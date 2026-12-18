@@ -1,6 +1,7 @@
 /**
- * The Mass schedule as a parish board: one row per day, each Mass with its time and language.
- * `tone="dark"` sits on the burgundy band; `tone="light"` is the Mass times page.
+ * The Mass schedule. `tone="light"` (Mass times page): one row per day, days with the same Masses grouped.
+ * `tone="dark"` (homepage band, D-31): this week from Sunday to Saturday like a wall calendar, with today
+ * and the next Mass marked and every day without Mass named.
  */
 import { t, clockParts, type Lang } from '../../lib/i18n';
 import type { RecurringMass } from '../../lib/domain/mass';
@@ -9,11 +10,16 @@ import styles from './MassBoard.module.css';
 
 type Service = Pick<RecurringMass, 'time' | 'language'>;
 
-interface Props { lang: Lang; masses: RecurringMass[]; tone?: 'dark' | 'light'; days?: number[]; holyDays?: Service[] | null }
+interface Props {
+  lang: Lang; masses: RecurringMass[]; tone?: 'dark' | 'light'; days?: number[]; holyDays?: Service[] | null;
+  /** Homepage band: today's weekday (0 = Sunday) and the next Mass, both in parish time. */
+  today?: number;
+  next?: { weekday: number; time: string } | null;
+}
 
 const ORDER = [6, 0, 1, 2, 3, 4, 5];
 
-export default function MassBoard({ lang, masses, tone = 'light', days = ORDER, holyDays }: Props) {
+export default function MassBoard({ lang, masses, tone = 'light', days = ORDER, holyDays, today, next }: Props) {
   const s = t(lang);
   const perDay = ORDER.filter((d) => days.includes(d))
     .map((d) => ({ day: d, masses: masses.filter((m) => m.weekday === d).sort((a, b) => a.time.localeCompare(b.time)) }))
@@ -56,23 +62,41 @@ export default function MassBoard({ lang, masses, tone = 'light', days = ORDER, 
     return <dl className={cx(styles.board, styles.light)}>{groups.map(regularRow)}</dl>;
   }
 
-  const weekend = groups.filter(g => g.day === 6 || g.day === 0);
-  const weekdays = groups.filter(g => g.day >= 1 && g.day <= 5);
-  // One run of weekdays with the same Masses ("Tue – Fri") gets one row, naming the weekdays without Mass.
-  const run = weekdays.length === 1 ? weekdays[0] : undefined;
-  const missing = run ? [1, 2, 3, 4, 5].filter((d) => d < run.day || d > run.last) : [];
-  const runLabel = run && (run.day === run.last ? s.days[run.day] : `${s.band.weekdays} (${s.daysShort[run.day]} – ${s.daysShort[run.last]})`);
-  const runNote = missing.length ? `${s.band.noMass} ${missing.map((d) => s.days[d]).join(` ${s.band.and} `)}` : undefined;
+  // Homepage band (D-31).
+  const week = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ day: d, masses: masses.filter((m) => m.weekday === d).sort((a, b) => a.time.localeCompare(b.time)) }));
   return (
-    <div className={styles.dark}>
-      {weekend.length > 0 && <dl className={styles.weekend}>{weekend.map(regularRow)}</dl>}
-      {(weekdays.length > 0 || holyDays) && (
-        <dl className={styles.other}>
-          {run
-            ? row('weekdays', runLabel, run.masses, runNote)
-            : weekdays.map(regularRow)}
-          {holyDays && holyDays.length > 0 && row('holy', s.band.holy, holyDays, s.band.obligation)}
-        </dl>
+    <div className={styles.week}>
+      <ol className={styles.weekDays}>
+        {week.map((w) => (
+          <li className={cx(styles.weekDay, w.day === today && styles.isToday, !w.masses.length && styles.isEmpty)} key={w.day}>
+            <p className={styles.weekName}>
+              <span className={styles.weekLong}>{s.days[w.day]}</span>
+              <span className={styles.weekShort} aria-hidden="true">{s.daysShort[w.day]}</span>
+              {w.day === today && <em>{s.band.today}</em>}
+            </p>
+            {w.masses.length ? (
+              <ul className={styles.weekMasses}>
+                {w.masses.map((m) => {
+                  const clock = clockParts(m.time, lang);
+                  const isNext = next?.weekday === w.day && next.time === m.time;
+                  return (
+                    <li className={cx(styles.weekMass, isNext && styles.isNext)} key={m.id}>
+                      <time dateTime={m.time}>{clock.clock}<small>{clock.period}</small></time>
+                      <span>{s.lang[m.language]}{isNext && <b>{s.band.next}</b>}</span>
+                    </li>
+                  );
+                })}
+                {notes(w.masses) && <li className={styles.weekNote}>{notes(w.masses)}</li>}
+              </ul>
+            ) : <p className={styles.weekNone}>{s.band.noMassShort}</p>}
+          </li>
+        ))}
+      </ol>
+      {holyDays && holyDays.length > 0 && (
+        <p className={styles.weekHoly}>
+          <span>{s.massTimes.holyDays}</span>
+          {holyDays.map((m) => <span key={m.time}><time dateTime={m.time}>{clockParts(m.time, lang).clock} {clockParts(m.time, lang).period}</time> {s.lang[m.language]}</span>)}
+        </p>
       )}
     </div>
   );
