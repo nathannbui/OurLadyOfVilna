@@ -3,11 +3,14 @@ import Base from '../../../layouts/Base.astro';
 import LivestreamPage from '../../../views/LivestreamPage';
 import { langParam, notFound } from '../../../lib/page';
 import { t } from '../../../lib/i18n';
-import { listLivestreams } from '../../../lib/db';
-import { contact, visible } from '../../../content/parish';
+import { listLivestreams, currentLive } from '../../../lib/db';
+import { contact, massSchedule, visible } from '../../../content/parish';
+import { massAt } from '../../../lib/domain/mass';
+import { toParish } from '../../../lib/domain/time';
 const lang = langParam(Astro.params);
 if (!lang) return notFound();
-const streams = await listLivestreams(true);
+const [streams, live] = await Promise.all([listLivestreams(true), currentLive()]);
+const liveMass = live && visible(massSchedule) ? massAt(massSchedule.masses, live.startedAt, toParish) : null;
 const fallback = visible(contact) ? contact.facebookUrl : null;
 ---
-<Base lang={lang} title={t(lang).livestream.title}><LivestreamPage lang={lang} streams={streams} fallback={fallback} /></Base>
+<Base lang={lang} title={t(lang).livestream.title}><LivestreamPage lang={lang} streams={streams} fallback={fallback} live={live} liveMass={liveMass} /></Base>

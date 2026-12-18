@@ -103,6 +103,7 @@ Facebook hosts livestreams. Church content must be verified before publication (
 | --- | --- | --- |
 | FR-50 | Staff can set the Facebook livestream link(s) and an optional label and schedule note. | Must · R1 |
 | FR-51 | The public livestream page always shows a direct link to Facebook; an embedded player is an enhancement only (R-07). | Must · R1 |
+| FR-52 | While staff have marked a stream live, the homepage and the Livestream page show the Facebook player (muted autoplay) and a direct link; it ends by itself after 3 hours (D-32). | Should · R1 |
 
 ### 3.7 Bulletins (F05, gated on D-14)
 

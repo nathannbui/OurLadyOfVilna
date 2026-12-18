@@ -2,16 +2,19 @@
 import PageHead from '../components/ui/PageHead';
 import AutoNote from '../components/ui/AutoNote';
 import Text from '../components/ui/Text';
+import LiveNow from '../components/ui/LiveNow';
 import { t, type Lang } from '../lib/i18n';
-import type { Livestream } from '../lib/db';
+import type { Livestream, LiveNow as Live } from '../lib/db';
+import type { RecurringMass } from '../lib/domain/mass';
 import styles from './LivestreamPage.module.css';
 
-export default function LivestreamPage({ lang, streams, fallback }: { lang: Lang; streams: Livestream[]; fallback: string | null }) {
+export default function LivestreamPage({ lang, streams, fallback, live, liveMass }: { lang: Lang; streams: Livestream[]; fallback: string | null; live: Live | null; liveMass: RecurringMass | null }) {
   const s = t(lang);
   return (
     <>
       <PageHead lang={lang} title={s.livestream.title} lede={s.livestream.intro} parent={{ label: s.nav.massTimes, path: ['mass-times'] }} />
       <div className="container page-body">
+        {live && <LiveNow lang={lang} live={live} mass={liveMass} showPageLink={false} className={styles.live} />}
         {streams.length ? (
           <ul className={styles.streams}>
             {streams.map((ls) => (

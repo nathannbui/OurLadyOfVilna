@@ -122,6 +122,10 @@ const en = {
     title: 'Livestream', intro: 'Mass is streamed on the parish Facebook page.', watch: 'Watch on Facebook',
     none: 'The livestream link will appear here. In the meantime, visit the parish Facebook page.',
     opensFacebook: 'opens Facebook in a new tab',
+    liveNow: 'Live now', liveTitle: 'Mass is live', liveFrom: 'Live from Our Lady of Vilna',
+    liveIntro: 'Join us from home. The video starts muted: tap it to turn on the sound.',
+    started: 'Started at', player: 'Live video from Our Lady of Vilna, on Facebook', mass: 'Mass',
+    open: 'Livestream page',
   },
   sacraments: { title: 'Sacraments', requirements: 'Requirements', steps: 'How to begin', contact: 'Who to contact' },
   re: {
@@ -243,6 +247,10 @@ const vi: Dict = {
     title: 'Thánh lễ trực tuyến', intro: 'Thánh lễ được phát trực tuyến trên trang Facebook của giáo xứ.', watch: 'Xem trên Facebook',
     none: 'Đường dẫn trực tuyến sẽ được đăng tại đây. Trong lúc chờ, xin vào trang Facebook của giáo xứ.',
     opensFacebook: 'mở Facebook trong thẻ mới',
+    liveNow: 'Đang trực tiếp', liveTitle: 'Thánh lễ đang được truyền trực tiếp', liveFrom: 'Trực tiếp từ Giáo xứ Đức Mẹ Vilna',
+    liveIntro: 'Mời quý vị cùng tham dự từ nhà. Video bắt đầu không có tiếng: chạm vào video để mở tiếng.',
+    started: 'Bắt đầu lúc', player: 'Video trực tiếp từ Giáo xứ Đức Mẹ Vilna, trên Facebook', mass: 'Thánh lễ',
+    open: 'Trang Thánh lễ trực tuyến',
   },
   sacraments: { title: 'Bí tích', requirements: 'Điều kiện', steps: 'Cách bắt đầu', contact: 'Liên lạc' },
   re: {

@@ -18,6 +18,9 @@
   .welcomeArt { margin-left: -40px; width: calc(100% + 40px + var(--gutter)); max-width: none; }
 }
 
+/* D-32: while a Mass is live, it sits right under the welcome. */
+.liveBand { padding-block: clamp(36px, 5vw, 72px); background: var(--sand) var(--grain); border-block: 1px solid var(--rule); }
+
 /* Homepage schedule (D-31): left-aligned like News & events; this week as a calendar (MassBoard). */
 .band {
   padding-block: clamp(48px, 6vw, 92px);

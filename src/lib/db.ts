@@ -78,7 +78,7 @@ export async function removeStaff(id: number) {
 
 // ---------- audit (BR-42) ----------
 
-export type AuditAction = 'create' | 'update' | 'publish' | 'unpublish' | 'delete' | 'upload' | 'pin' | 'unpin' | 'staff_add' | 'staff_remove' | 'staff_role';
+export type AuditAction = 'create' | 'update' | 'publish' | 'unpublish' | 'delete' | 'upload' | 'pin' | 'unpin' | 'staff_add' | 'staff_remove' | 'staff_role' | 'live_start' | 'live_end' | 'live_extend';
 export type AuditItem = 'announcement' | 'event' | 'album' | 'photo' | 'livestream' | 'bulletin' | 'staff';
 
 export async function audit(actorId: number, action: AuditAction, itemType: AuditItem, itemId: number | null) {
@@ -365,6 +365,42 @@ export async function updateLivestream(id: number, i: LivestreamInput) {
 }
 export async function deleteLivestream(id: number) {
   await db().prepare('DELETE FROM livestreams WHERE id=?').bind(id).run();
+}
+
+// ---------- live now (D-32) ----------
+
+export interface LiveNow { videoUrl: string; startedAt: Date; endsAt: Date }
+/** How long a stream stays on the homepage after staff press "We're live", unless they end or extend it. */
+export const LIVE_HOURS = 3;
+
+/** The stream that is live now, or null. Never throws: a database without migration 0004 just has nothing live. */
+export async function currentLive(now = new Date()): Promise<LiveNow | null> {
+  try {
+    const r = await db().prepare('SELECT video_url, started_at, ends_at FROM live_now WHERE id = 1').first<{ video_url: string; started_at: string; ends_at: string }>();
+    if (!r) return null;
+    const live = { videoUrl: r.video_url, startedAt: new Date(r.started_at), endsAt: new Date(r.ends_at) };
+    return live.endsAt > now ? live : null;
+  } catch {
+    return null;
+  }
+}
+export async function startLive(videoUrl: string, staffId: number, now = new Date()) {
+  const ends = new Date(now.getTime() + LIVE_HOURS * 3_600_000);
+  await db()
+    .prepare(`INSERT INTO live_now (id, video_url, started_at, ends_at, started_by) VALUES (1, ?, ?, ?, ?)
+              ON CONFLICT (id) DO UPDATE SET video_url = excluded.video_url, started_at = excluded.started_at, ends_at = excluded.ends_at, started_by = excluded.started_by`)
+    .bind(videoUrl, now.toISOString(), ends.toISOString(), staffId)
+    .run();
+}
+/** One more hour, counted from now if it had already ended. */
+export async function extendLive(now = new Date()) {
+  const live = await currentLive(now);
+  if (!live) return;
+  const ends = new Date(Math.max(live.endsAt.getTime(), now.getTime()) + 3_600_000);
+  await db().prepare('UPDATE live_now SET ends_at = ? WHERE id = 1').bind(ends.toISOString()).run();
+}
+export async function endLive() {
+  await db().prepare('DELETE FROM live_now WHERE id = 1').run();
 }
 
 // ---------- bulletins ----------

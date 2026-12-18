@@ -53,3 +53,18 @@ export function nextMass(
   }
   return null;
 }
+
+/** D-32. The scheduled Mass a livestream that started at `startedAt` is most likely showing, if any. */
+export function massAt(masses: RecurringMass[], startedAt: Date, toParish: (d: Date) => { weekday: number; hour: number; minute: number }): RecurringMass | null {
+  const p = toParish(startedAt);
+  const at = p.hour * 60 + p.minute;
+  let best: RecurringMass | null = null;
+  let gap = 46;
+  for (const m of masses) {
+    if (m.weekday !== p.weekday) continue;
+    const [h, min] = m.time.split(':').map(Number) as [number, number];
+    const d = Math.abs(h * 60 + min - at);
+    if (d < gap) { gap = d; best = m; }
+  }
+  return best;
+}
