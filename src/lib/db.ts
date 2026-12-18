@@ -399,6 +399,10 @@ export async function extendLive(now = new Date()) {
   const ends = new Date(Math.max(live.endsAt.getTime(), now.getTime()) + 3_600_000);
   await db().prepare('UPDATE live_now SET ends_at = ? WHERE id = 1').bind(ends.toISOString()).run();
 }
+/** A better link for the stream that is live, keeping its start and end times. */
+export async function setLiveUrl(videoUrl: string) {
+  await db().prepare('UPDATE live_now SET video_url = ? WHERE id = 1').bind(videoUrl).run();
+}
 export async function endLive() {
   await db().prepare('DELETE FROM live_now WHERE id = 1').run();
 }
