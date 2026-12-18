@@ -6,7 +6,7 @@ import MassBoard from '../components/ui/MassBoard';
 import Text from '../components/ui/Text';
 import { t, href, formatClock, type Lang } from '../lib/i18n';
 import type { Announcement } from '../lib/db';
-import { massSchedule, confessionSchedule, massIntentions, contact, visible, mapsUrl } from '../content/parish';
+import { massSchedule, confessionSchedule, devotions, massIntentions, contact, visible, mapsUrl } from '../content/parish';
 import styles from './MassTimesPage.module.css';
 
 export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lang; changes: Announcement[]; hasStreams: boolean }) {
@@ -33,9 +33,10 @@ export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lan
               <h2>{s.massTimes.weekend}</h2>
               <MassBoard lang={lang} masses={weekend} days={[6, 0]} />
               {weekday.length > 0 && <><h2>{s.massTimes.weekday}</h2><MassBoard lang={lang} masses={weekday} /></>}
-              {massSchedule.holyDays && (
+              {massSchedule.holyDays.length > 0 && (
                 <p className={styles.holyDays}>
-                  <strong>{s.massTimes.holyDays}</strong> <span>{formatClock(massSchedule.holyDays.time, lang)} · {s.lang[massSchedule.holyDays.language]}</span>
+                  <strong>{s.massTimes.holyDays}</strong>
+                  {massSchedule.holyDays.map((m) => <span key={m.time}>{formatClock(m.time, lang)} · {s.lang[m.language]}</span>)}
                 </p>
               )}
             </Verified>
@@ -70,10 +71,20 @@ export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lan
                   {confessionSchedule.slots.map(({ days: [from, to], time, detail }) => (
                     <div key={`${from}-${time}`}>
                       <dt>{from === to ? s.days[from] : `${s.days[from]} ${s.massTimes.to} ${s.days[to]}`}</dt>
-                      <dd><time dateTime={time}>{formatClock(time, lang)}</time>{detail[lang]}</dd>
+                      <dd>{time ? <time dateTime={time}>{formatClock(time, lang)}</time> : null}{detail[lang]}</dd>
                     </div>
                   ))}
                 </dl>
+              </Verified>
+            </section>
+          )}
+          {visible(devotions) && devotions.items.length > 0 && (
+            <section>
+              <h2>{s.massTimes.devotions}</h2>
+              <Verified lang={lang} block={devotions} showDate quiet>
+                <ul className={styles.devotions}>
+                  {devotions.items.map((d) => <li key={d.en}>{d[lang]}</li>)}
+                </ul>
               </Verified>
             </section>
           )}

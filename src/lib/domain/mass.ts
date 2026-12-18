@@ -8,6 +8,8 @@ export interface RecurringMass {
   /** "HH:MM", 24-hour, parish time */
   time: string;
   language: 'vi' | 'en' | 'bilingual';
+  /** A short exception shown beside the Mass, in both languages ("English on the first Sunday of the month"). */
+  note?: { en: string; vi: string };
 }
 
 export interface MassOccurrence {

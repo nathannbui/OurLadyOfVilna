@@ -10,7 +10,9 @@
  *
  * 2026-12-15, approved for publication by Nathan Bui (parish technology lead): contact, Mass and confession
  * times (from the parish's listing on parishesonline.com), history, mission and Mass intentions.
- * Still unconfirmed: sacraments, religious education, ministries, office email and hours, Facebook.
+ * 2026-12-17, corrected by Nathan Bui from the parish's entry in the Diocese of Worcester directory (printed):
+ * phone (508-752-1825 is no longer used), rectory, email, clergy, Mass, confession and devotion times.
+ * Still unconfirmed: sacraments, religious education, ministries, office hours, Facebook.
  */
 import type { RecurringMass } from '../lib/domain/mass';
 
@@ -31,19 +33,21 @@ export const links = {
 
 export const contact: Verified & {
   street: string; city: string; region: string; postal: string;
+  rectory: string | null;
   phone: string | null; phoneDisplay: string | null; fax: string | null; email: string | null;
   officeHours: T | null; facebookUrl: string | null;
 } = {
   verified: true,
-  lastVerified: '2026-12-15', // parishesonline.com listing
+  lastVerified: '2026-12-17', // Diocese of Worcester directory
   street: '151 Sterling Street',
   city: 'Worcester',
   region: 'MA',
   postal: '01610',
-  phone: '+15087521825', // E.164 (D-01)
-  phoneDisplay: '508-752-1825',
+  rectory: '153 Sterling Street',
+  phone: '+15087993764', // E.164 (D-01). 508-752-1825 is no longer used.
+  phoneDisplay: '508-799-3764',
   fax: '508-752-9245',
-  email: null,
+  email: 'chatambui@yahoo.com',
   officeHours: null,
   facebookUrl: null, // D-08
 };
@@ -51,32 +55,68 @@ export const contact: Verified & {
 export const mapsUrl = () =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${contact.street}, ${contact.city}, ${contact.region} ${contact.postal}`)}`;
 
-/**
- * D-02. Weekend and weekday Masses, and the evening Mass on holy days (parishesonline.com listing, 2026-12-15).
- * The listing gives no language for Saturday 4:00 PM; it is the English Mass, as in the design.
- */
-export const massSchedule: Verified & { masses: RecurringMass[]; holyDays: { time: string; language: RecurringMass['language'] } | null } = {
+/** The parish's clergy (Diocese of Worcester directory, 2026-12-17). */
+export const clergy: Verified & { people: { name: string; role: T }[] } = {
   verified: true,
-  lastVerified: '2026-12-15',
+  lastVerified: '2026-12-17',
+  people: [
+    { name: 'Rev. Peter Tam M. Bui', role: { en: 'Pastor', vi: 'Cha xứ' } },
+    { name: 'Rev. Son A. Nguyen', role: { en: 'In residence', vi: 'Linh mục cư ngụ tại giáo xứ' } },
+  ],
+};
+
+const firstSundayEnglish: T = { en: 'English on the first Sunday of the month', vi: 'Tiếng Anh vào Chúa Nhật đầu tháng' };
+
+/**
+ * D-02. Weekend, weekday and holy-day Masses (Diocese of Worcester directory, 2026-12-17).
+ * Sunday 8 and 10 AM are in Vietnamese, in English on the first Sunday of the month.
+ */
+export const massSchedule: Verified & { masses: RecurringMass[]; holyDays: { time: string; language: RecurringMass['language'] }[] } = {
+  verified: true,
+  lastVerified: '2026-12-17',
   masses: [
     { id: 'sat-1600', weekday: 6, time: '16:00', language: 'en' },
     { id: 'sat-1800', weekday: 6, time: '18:00', language: 'vi' },
-    { id: 'sun-0800', weekday: 0, time: '08:00', language: 'vi' },
-    { id: 'sun-1000', weekday: 0, time: '10:00', language: 'vi' },
-    { id: 'wed-1800', weekday: 3, time: '18:00', language: 'vi' },
-    { id: 'thu-1800', weekday: 4, time: '18:00', language: 'vi' },
-    { id: 'fri-1800', weekday: 5, time: '18:00', language: 'vi' },
+    { id: 'sun-0800', weekday: 0, time: '08:00', language: 'vi', note: firstSundayEnglish },
+    { id: 'sun-1000', weekday: 0, time: '10:00', language: 'vi', note: firstSundayEnglish },
+    { id: 'tue-0900', weekday: 2, time: '09:00', language: 'vi' },
+    { id: 'wed-0900', weekday: 3, time: '09:00', language: 'vi' },
+    { id: 'thu-0900', weekday: 4, time: '09:00', language: 'vi' },
+    { id: 'fri-0900', weekday: 5, time: '09:00', language: 'vi' },
   ],
-  holyDays: { time: '18:45', language: 'vi' },
+  holyDays: [
+    { time: '08:00', language: 'vi' },
+    { time: '19:00', language: 'vi' },
+  ],
 };
 
-/** D-02. Confession (parishesonline.com listing, 2026-12-15). `days` is the first and last weekday, 0 = Sunday. */
-export const confessionSchedule: Verified & { slots: { days: [number, number]; time: string; detail: T }[] } = {
+/**
+ * D-02. Confession (Diocese of Worcester directory, 2026-12-17). `days` is the first and last weekday, 0 = Sunday;
+ * `time` is null when confession has no fixed time that day.
+ */
+export const confessionSchedule: Verified & { slots: { days: [number, number]; time: string | null; detail: T }[] } = {
   verified: true,
-  lastVerified: '2026-12-15',
+  lastVerified: '2026-12-17',
   slots: [
-    { days: [3, 5], time: '17:45', detail: { en: 'In Vietnamese, or by appointment', vi: 'Bằng tiếng Việt, hoặc hẹn trước' } },
-    { days: [6, 6], time: '17:30', detail: { en: 'In Vietnamese', vi: 'Bằng tiếng Việt' } },
+    { days: [6, 6], time: '17:45', detail: { en: 'In English and Vietnamese', vi: 'Bằng tiếng Anh và tiếng Việt' } },
+    { days: [0, 0], time: null, detail: { en: '15 minutes before or after each Mass', vi: '15 phút trước hoặc sau mỗi Thánh lễ' } },
+    { days: [3, 5], time: '09:30', detail: { en: 'After Mass, or by appointment', vi: 'Sau Thánh lễ, hoặc hẹn trước' } },
+  ],
+};
+
+/** Devotions (Diocese of Worcester directory, 2026-12-17). */
+export const devotions: Verified & { items: T[] } = {
+  verified: true,
+  lastVerified: '2026-12-17',
+  items: [
+    { en: 'The Rosary and the Divine Mercy Chaplet before the Saturday vigil Mass and every Sunday Mass',
+      vi: 'Lần chuỗi Mân Côi và kinh Lòng Chúa Thương Xót trước Thánh lễ vọng thứ Bảy và mọi Thánh lễ Chúa Nhật' },
+    { en: 'Marian devotions before each weekday Mass in May and October',
+      vi: 'Kính Đức Mẹ trước mỗi Thánh lễ ngày thường trong tháng Năm và tháng Mười' },
+    { en: 'Sacred Heart devotions before each weekday Mass in June',
+      vi: 'Kính Thánh Tâm Chúa Giêsu trước mỗi Thánh lễ ngày thường trong tháng Sáu' },
+    { en: 'Adoration of the Blessed Sacrament on Thursdays at 9:00 PM, and on the first Sunday of the month at 11:15 AM',
+      vi: 'Chầu Thánh Thể vào Thứ Năm lúc 9:00 tối, và Chúa Nhật đầu tháng lúc 11:15 sáng' },
   ],
 };
 

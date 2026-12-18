@@ -63,9 +63,10 @@
   .dark .time small { font-size: .76rem; }
   .dark .language { font-size: .8rem; padding: 3px 10px; }
   .dark .day { font-size: .76rem; letter-spacing: .05em; margin-bottom: 12px; }
-  .other { margin-top: 12px; padding-block: 18px; grid-template-rows: auto auto auto; }
-  .other .row { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 0; padding-block: 0; align-items: start; }
-  .other .day, .other .mass, .other .note { grid-column: 1 / -1; }
+  .other { margin-top: 12px; padding-block: 18px; }
+  /* Any number of Masses per column; the day labels keep two lines so the first times line up. */
+  .other .row { display: flex; flex-direction: column; gap: 0; padding-block: 0; }
+  .other .day { min-height: 2.6em; }
   .note { font-size: .85rem; }
 }
 @media (max-width: 365px) {

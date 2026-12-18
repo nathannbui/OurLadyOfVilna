@@ -1,10 +1,14 @@
 .street img { aspect-ratio: 5 / 2; object-position: 50% 55%; }
 @media (max-width: 699px) { .street img { aspect-ratio: 4 / 3; } }
 .facts { display: grid; gap: 40px; margin-top: 48px; }
-@media (min-width: 900px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px; } }
+@media (min-width: 700px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 56px; } }
+@media (min-width: 1100px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px; } }
 .facts h2 { font-size: 1.75rem; margin-bottom: 12px; }
 .facts :global(.reading) { font-size: 1.125rem; }
 .address { font: 400 1.375rem/1.45 var(--font-serif); color: var(--walnut); margin-bottom: 16px; }
 .facts dl { margin: 0; display: grid; gap: 14px; }
 .facts dd { margin: 0; }
 .facts dd a { display: inline-flex; min-height: var(--tap); align-items: center; }
+.rectory { margin: -4px 0 18px; font-size: 1.0625rem; color: var(--copy); }
+.rectory :global(.label) { margin-right: 8px; }
+.person { font: 400 1.25rem/1.4 var(--font-serif); color: var(--walnut); }
