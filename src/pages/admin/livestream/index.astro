@@ -2,8 +2,8 @@
 import Admin from '../../../layouts/Admin.astro';
 import Icon from '../../../components/ui/Icon';
 import BilingualFields from '../../../components/admin/BilingualFields';
-import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit, currentLive, startLive, extendLive, endLive, LIVE_HOURS } from '../../../lib/db';
-import { resolveFacebookVideo } from '../../../lib/facebook';
+import { listLivestreams, createLivestream, updateLivestream, deleteLivestream, getLivestream, audit, currentLive, startLive, extendLive, endLive, setLiveUrl, LIVE_HOURS } from '../../../lib/db';
+import { resolveFacebookVideo, facebookShareUrl } from '../../../lib/facebook';
 import { formatTime } from '../../../lib/i18n';
 import { bilingual, checked, httpsUrl, intParam, str } from '../../../lib/forms';
 import { redirect } from '../../../lib/admin';
@@ -27,6 +27,11 @@ if (Astro.request.method === 'POST') {
         errors.push('The website’s database needs its update before you can go live. Ask Nathan to run the database update (migration 0004).');
       }
     }
+  } else if (intent === 'replace_live') {
+    typedVideo = str(f, 'video') ?? '';
+    const video = await resolveFacebookVideo(typedVideo);
+    if (!video) errors.push('Paste the link to the live video itself, from the address bar (facebook.com/…/videos/…) or Share › Copy link.');
+    else { await setLiveUrl(video); await audit(me, 'update', 'livestream', null); return redirect('/admin/livestream/', 'saved'); }
   } else if (intent === 'extend_live') {
     await extendLive(); await audit(me, 'live_extend', 'livestream', null); return redirect('/admin/livestream/', 'liveExtended');
   } else if (intent === 'end_live') {
@@ -62,6 +67,20 @@ const confirmId = intParam(Astro.url.searchParams.get('delete'));
       <div class="panel__body">
         <p>The video has been on the homepage since <strong>{formatTime(live.startedAt, 'en')}</strong>. It comes off by itself at <strong>{formatTime(live.endsAt, 'en')}</strong>.</p>
         <p class="meta"><a href={live.videoUrl} rel="noopener noreferrer" target="_blank">{live.videoUrl}</a></p>
+        {facebookShareUrl(live.videoUrl) && (
+          <div class="callout" role="status">
+            <p><strong>The homepage shows a “Watch on Facebook” picture instead of the video.</strong> Facebook did not tell the website the video’s full address, and its player needs it.</p>
+            <p>To show the video itself: open the live video on Facebook in a browser, copy the address from the address bar (it looks like facebook.com/…/videos/…), and paste it below.</p>
+          </div>
+        )}
+        <form method="post" class="replace">
+          <input type="hidden" name="intent" value="replace_live" />
+          <div class="field">
+            <label for="video-replace">{facebookShareUrl(live.videoUrl) ? 'Full address of the live video' : 'Change the video link'}</label>
+            <input id="video-replace" name="video" type="url" required placeholder="https://www.facebook.com/…/videos/…" value={typedVideo} />
+          </div>
+          <button class="button button--secondary" type="submit">Use this link</button>
+        </form>
         <div class="actions">
           <form method="post"><input type="hidden" name="intent" value="end_live" /><button class="button" type="submit">End now</button></form>
           <form method="post"><input type="hidden" name="intent" value="extend_live" /><button class="button button--secondary" type="submit">Keep it up one more hour</button></form>
@@ -120,6 +139,10 @@ const confirmId = intParam(Astro.url.searchParams.get('delete'));
   .live--on { border-color: #b3261e; box-shadow: inset 4px 0 0 #b3261e; }
   .status--live { background: #b3261e; color: #fff; }
   .dot { display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #ff6b5b; box-shadow: 0 0 0 3px rgb(255 107 91 / 0.3); }
+  .callout { margin: 14px 0; padding: 14px 16px; border-radius: 8px; background: #fff7e6; border: 1px solid #ecd39a; color: #5a4210; }
+  .callout p { margin: 0; } .callout p + p { margin-top: 6px; }
+  .replace { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 6px 0 18px; }
+  .replace .field { flex: 1 1 22rem; margin: 0; }
   .links-h { margin: 0 0 6px; font-size: 1.35rem; }
   .links-intro { margin: 0 0 18px; color: var(--adm-muted, #5a4d44); }
   .add-link { margin-top: 24px; }
