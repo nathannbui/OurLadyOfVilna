@@ -74,7 +74,7 @@ const en = {
   },
   band: {
     title: 'Mass schedule', details: 'Mass & confession details', next: 'Next Mass', changes: 'Schedule change',
-    weekdays: 'Weekdays', noMass: 'No Mass on', and: 'and',
+    weekdays: 'Weekdays', noMassShort: 'No Mass', today: 'Today',
     holy: 'Holy days', obligation: 'Days of obligation',
     saturdayVigil: 'Saturday vigil', comingSoon: 'Mass times are being confirmed with the parish.',
   },
@@ -195,7 +195,7 @@ const vi: Dict = {
   },
   band: {
     title: 'Lịch Thánh lễ', details: 'Chi tiết giờ lễ và giải tội', next: 'Thánh lễ kế tiếp', changes: 'Thay đổi giờ lễ',
-    weekdays: 'Ngày thường', noMass: 'Không có lễ', and: 'và',
+    weekdays: 'Ngày thường', noMassShort: 'Không có lễ', today: 'Hôm nay',
     holy: 'Ngày lễ', obligation: 'Lễ buộc',
     saturdayVigil: 'Lễ vọng thứ Bảy', comingSoon: 'Giờ lễ đang được giáo xứ xác nhận.',
   },
