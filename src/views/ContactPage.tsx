@@ -1,64 +1,48 @@
-/** Contact: Mass at the altar, the address, the office, and a way to Mass times. */
-import PageHead from '../components/ui/PageHead';
+/** Contact (D-34): every detail in one list beside the altar, what to do next, then Mass this weekend. */
+import ActionBand from '../components/ui/ActionBand';
+import MassBoard from '../components/ui/MassBoard';
 import Verified from '../components/ui/Verified';
+import { callAction, directionsAction } from '../lib/actions';
 import { t, href, type Lang } from '../lib/i18n';
-import { contact, clergy, visible, mapsUrl, links } from '../content/parish';
-import { cx } from '../lib/cx';
+import { contact, clergy, massSchedule, visible } from '../content/parish';
 import styles from './ContactPage.module.css';
 
 export default function ContactPage({ lang }: { lang: Lang }) {
   const s = t(lang);
-  const office = contact.verified && (contact.phone || contact.email || contact.officeHours);
+  const weekend = massSchedule.masses.filter((m) => m.weekday === 6 || m.weekday === 0);
   return (
     <>
-      <PageHead lang={lang} title={s.contact.title} lede={s.contact.lede} />
-      <div className="container page-body">
-        <figure className={cx('photo', styles.street)}>
-          <img src="/images/contact-altar.webp" alt={s.contact.altarAlt} width={1600} height={1067} loading="eager" decoding="async" />
-          <figcaption>{s.contact.altarCaption}</figcaption>
-        </figure>
-        <div className={styles.facts}>
-          <section>
-            <h2>{s.contact.visit}</h2>
+      <div className={styles.hero}>
+        <div className={`container ${styles.layout}`}>
+          <div>
+            <h1>{s.contact.title}</h1>
             <Verified lang={lang} block={contact} showDate>
-              <address className={styles.address}>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address>
-              {contact.rectory && <p className={styles.rectory}><span className="label">{s.contact.rectory}</span> {contact.rectory}</p>}
-              <p><a className="button" href={mapsUrl()} rel="noopener noreferrer">{s.contact.directions}</a></p>
-            </Verified>
-          </section>
-          <section>
-            <h2>{s.contact.office}</h2>
-            {office ? (
-              <dl>
-                {contact.phone && <div><dt className="label">{s.contact.phone}</dt><dd><a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></dd></div>}
-                {contact.fax && <div><dt className="label">{s.contact.fax}</dt><dd>{contact.fax}</dd></div>}
-                {contact.email && <div><dt className="label">{s.contact.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
-                {contact.officeHours && <div><dt className="label">{s.contact.hours}</dt><dd>{contact.officeHours[lang]}</dd></div>}
-                {contact.facebookUrl && <div><dt className="label">{s.contact.facebook}</dt><dd><a href={contact.facebookUrl} rel="noopener noreferrer">Facebook</a></dd></div>}
+              <dl className={styles.details}>
+                <div><dt>{s.contact.visit}</dt><dd><address>{contact.street}<br />{contact.city}, {contact.region} {contact.postal}</address></dd></div>
+                {contact.rectory && <div><dt>{s.contact.rectory}</dt><dd>{contact.rectory}</dd></div>}
+                {contact.phone && <div><dt>{s.contact.phone}</dt><dd><a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a></dd></div>}
+                {contact.email && <div><dt>{s.contact.email}</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
+                {contact.fax && <div><dt>{s.contact.fax}</dt><dd>{contact.fax}</dd></div>}
+                {contact.officeHours && <div><dt>{s.contact.hours}</dt><dd>{contact.officeHours[lang]}</dd></div>}
+                {contact.facebookUrl && <div><dt>{s.contact.facebook}</dt><dd><a href={contact.facebookUrl} rel="noopener noreferrer">Facebook</a></dd></div>}
+                {visible(clergy) && clergy.people.map((p) => <div key={p.name}><dt>{p.role[lang]}</dt><dd>{p.name}</dd></div>)}
               </dl>
-            ) : (
-              <>
-                <p className="reading">{s.contact.officeText}</p>
-                <p><a className="more" href={links.parishDirectory} rel="noopener noreferrer">{s.contact.directory}</a></p>
-              </>
-            )}
-          </section>
-          {visible(clergy) && clergy.people.length > 0 && (
-            <section>
-              <h2>{s.contact.clergy}</h2>
-              <Verified lang={lang} block={clergy} quiet>
-                <dl>
-                  {clergy.people.map((p) => <div key={p.name}><dt className="label">{p.role[lang]}</dt><dd className={styles.person}>{p.name}</dd></div>)}
-                </dl>
-              </Verified>
-            </section>
-          )}
-          <section>
-            <h2>{s.nav.massTimes}</h2>
-            <p className="reading">{s.massTimes.lede}</p>
-            <p><a className="more" href={href(lang, 'mass-times')}>{s.massTimes.title}</a></p>
-          </section>
+            </Verified>
+          </div>
+          <img className={styles.photo} src="/images/contact-altar.webp" alt={s.contact.altarAlt} width={1600} height={1067} />
         </div>
+      </div>
+      <ActionBand actions={[...directionsAction(lang), ...callAction(lang)]} />
+      <div className={`container ${styles.visit}`}>
+        <figure className="photo">
+          <img src="/images/church-sterling-street.webp" alt={s.history.photoAlt} width={1114} height={899} loading="lazy" decoding="async" />
+          <figcaption>{s.contact.streetCaption}</figcaption>
+        </figure>
+        <section>
+          <h2>{s.massTimes.weekend}</h2>
+          <Verified lang={lang} block={massSchedule}><MassBoard lang={lang} masses={weekend} days={[6, 0]} /></Verified>
+          <p><a className="more" href={href(lang, 'mass-times')}>{s.band.details}</a></p>
+        </section>
       </div>
     </>
   );

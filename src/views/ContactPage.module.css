@@ -1,14 +1,21 @@
-.street img { aspect-ratio: 5 / 2; object-position: 50% 55%; }
-@media (max-width: 699px) { .street img { aspect-ratio: 4 / 3; } }
-.facts { display: grid; gap: 40px; margin-top: 48px; }
-@media (min-width: 700px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 56px; } }
-@media (min-width: 1100px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px; } }
-.facts h2 { font-size: 1.75rem; margin-bottom: 12px; }
-.facts :global(.reading) { font-size: 1.125rem; }
-.address { font: 400 1.375rem/1.45 var(--font-serif); color: var(--walnut); margin-bottom: 16px; }
-.facts dl { margin: 0; display: grid; gap: 14px; }
-.facts dd { margin: 0; }
-.facts dd a { display: inline-flex; min-height: var(--tap); align-items: center; }
-.rectory { margin: -4px 0 18px; font-size: 1.0625rem; color: var(--copy); }
-.rectory :global(.label) { margin-right: 8px; }
-.person { font: 400 1.25rem/1.4 var(--font-serif); color: var(--walnut); }
+.hero { background: var(--grain), linear-gradient(var(--page), var(--ivory)); }
+.layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8%; align-items: center; padding-block: clamp(40px, 5vw, 72px); }
+.layout h1 { margin-bottom: 28px; }
+.details { margin: 0 0 18px; border-bottom: 1px solid var(--rule); }
+.details > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 24px; align-items: baseline; padding-block: 13px; border-top: 1px solid var(--rule); }
+.details dt { font: 500 1rem/1.5 var(--font-body); color: var(--bronze); }
+.details dd { margin: 0; font: 400 1.375rem/1.4 var(--font-serif); color: var(--walnut); }
+.details dd a { display: inline-block; padding-block: 8px; margin-block: -8px; }
+.photo {
+  width: 100%; height: auto; max-width: 430px; aspect-ratio: 3 / 4; object-fit: cover; object-position: 56% 50%; justify-self: center;
+  border-radius: 50% 50% 0 0 / 37.5% 37.5% 0 0; outline: 1px solid var(--gold); outline-offset: 7px;
+}
+.visit { display: grid; gap: 48px; align-items: center; padding-block: var(--section-pad); }
+.visit figure img { aspect-ratio: 4 / 3; object-position: 50% 30%; }
+.visit h2 { margin-bottom: 8px; }
+@media (min-width: 900px) { .visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; } }
+@media (max-width: 850px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .photo { width: 80%; max-width: 320px; }
+}
+@media (max-width: 480px) { .details > div { grid-template-columns: minmax(0, 1fr); } }

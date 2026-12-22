@@ -4,7 +4,7 @@
  */
 export type IconName =
   | 'facade' | 'bell' | 'globe' | 'down' | 'up' | 'calendar' | 'pin' | 'arrow' | 'prev' | 'plus' | 'close'
-  | 'pause' | 'play' | 'menu' | 'external' | 'cross' | 'muted' | 'sound'
+  | 'pause' | 'play' | 'menu' | 'external' | 'cross' | 'muted' | 'sound' | 'phone' | 'mail'
   // Dashboard icons (same 48-unit grid and stroke).
   | 'home' | 'image' | 'file' | 'users' | 'clock' | 'eye' | 'trash' | 'edit' | 'upload' | 'check' | 'chevron' | 'logout' | 'alert';
 
@@ -34,6 +34,8 @@ const PATHS: Record<IconName, { vb: string; body: string }> = {
   menu: { vb: '0 0 48 48', body: `<path d="M4 16h40M4 32h40"/>` },
   muted: { vb: '0 0 48 48', body: `<path d="M4.8 16.8h9.6l12-9.6v33.6l-12-9.6H4.8z" stroke-width="3.84"/><path d="m33.6 19.2 9.6 9.6m0-9.6-9.6 9.6" stroke-width="3.84"/>` },
   sound: { vb: '0 0 48 48', body: `<path d="M4.8 16.8h9.6l12-9.6v33.6l-12-9.6H4.8z" stroke-width="3.84"/><path d="M33 17a10 10 0 0 1 0 14m5.5-19.5a18 18 0 0 1 0 25" stroke-width="3.84"/>` },
+  phone: { vb: '0 0 48 48', body: `<path d="M42 33.5v5a4 4 0 0 1-4.4 4A36 36 0 0 1 5.500 10.400 4 4 0 0 1 9.500 6h5.500a4 4 0 0 1 4 3.400c.3 1.900.7 3.700 1.400 5.500a4 4 0 0 1-.9 4.200L17 21.500a30 30 0 0 0 9.500 9.500l2.400-2.500a4 4 0 0 1 4.200-.9c1.800.7 3.600 1.100 5.500 1.400a4 4 0 0 1 3.400 4.500Z"/>` },
+  mail: { vb: '0 0 48 48', body: `<rect x="5" y="10" width="38" height="28" rx="4"/><path d="m6 14 18 13 18-13"/>` },
   external: { vb: '0 0 48 48', body: `<path d="M14 34 34 14M18 14h16v16"/>` },
   cross: { vb: '0 0 14 17', body: `<path d="M7 1v15M2 6h10" stroke-width="1.2" stroke="#aa9148"/>` },
   home: { vb: '0 0 48 48', body: `<path d="M6 21 24 6l18 15v19a2 2 0 0 1-2 2H30V30H18v12H8a2 2 0 0 1-2-2Z"/>` },

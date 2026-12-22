@@ -1,12 +1,13 @@
 /** Mass times. FR-14: active schedule-change notices sit above the schedule until they expire. */
-import Icon from '../components/ui/Icon';
+import ActionBand from '../components/ui/ActionBand';
 import AutoNote from '../components/ui/AutoNote';
 import Verified from '../components/ui/Verified';
 import MassBoard from '../components/ui/MassBoard';
 import Text from '../components/ui/Text';
 import { t, href, formatClock, type Lang } from '../lib/i18n';
 import type { Announcement } from '../lib/db';
-import { massSchedule, confessionSchedule, devotions, massIntentions, contact, visible, mapsUrl } from '../content/parish';
+import { massSchedule, confessionSchedule, devotions, massIntentions, visible } from '../content/parish';
+import { directionsAction } from '../lib/actions';
 import styles from './MassTimesPage.module.css';
 
 export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lang; changes: Announcement[]; hasStreams: boolean }) {
@@ -36,7 +37,7 @@ export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lan
               {massSchedule.holyDays.length > 0 && (
                 <p className={styles.holyDays}>
                   <strong>{s.massTimes.holyDays}</strong>
-                  {massSchedule.holyDays.map((m) => <span key={m.time}>{formatClock(m.time, lang)} · {s.lang[m.language]}</span>)}
+                  {massSchedule.holyDays.map((m) => <span key={m.time}>{formatClock(m.time, lang)}, {s.lang[m.language]}</span>)}
                 </p>
               )}
             </Verified>
@@ -46,22 +47,9 @@ export default function MassTimesPage({ lang, changes, hasStreams }: { lang: Lan
             alt={lang === 'vi' ? 'Linh mục dang tay cầu nguyện tại bàn thờ trong Thánh lễ' : 'A priest prays with arms raised at the altar during Mass'} />
         </div>
       </div>
-      <aside className={styles.band}>
-        <div className="container">
-          {visible(contact) && (
-            <a href={mapsUrl()} rel="noopener noreferrer">
-              <Icon name="pin" size={32} />
-              <span>{s.welcome.directions}<small>{contact.street}, {contact.city}, {contact.region} {contact.postal}</small></span>
-              <Icon name="arrow" size={24} />
-            </a>
-          )}
-          <a href={href(lang, 'mass-times', 'livestream')}>
-            <Icon name="play" size={32} />
-            <span>{hasStreams ? s.news.watchOnline : s.sub.livestream}<small>{s.massTimes.online}</small></span>
-            <Icon name="arrow" size={24} />
-          </a>
-        </div>
-      </aside>
+      <ActionBand actions={[...directionsAction(lang), {
+        icon: 'play', title: hasStreams ? s.news.watchOnline : s.sub.livestream, detail: s.massTimes.online, href: href(lang, 'mass-times', 'livestream'),
+      }]} />
       <div className={`container ${styles.details}`}>
           {hasConfession && (
             <section>

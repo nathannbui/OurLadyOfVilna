@@ -1,12 +1,13 @@
 /** Parish life: this week's events and news, the bulletin and the ways to take part, then recent photos. */
 import ParishHero from './ParishHero';
 import Icon from '../components/ui/Icon';
+import BulletinCover from '../components/ui/BulletinCover';
 import EventCard from '../components/ui/EventCard';
 import AnnouncementCard from '../components/ui/AnnouncementCard';
 import Text from '../components/ui/Text';
 import { t, href, formatDate, type Lang } from '../lib/i18n';
 import type { Announcement, ParishEvent, Bulletin, listAlbums } from '../lib/db';
-import { anniversaryPhotos } from '../content/anniversary';
+import { parishPhoto } from '../lib/photos';
 import { localize } from '../lib/domain/content';
 
 import styles from './ParishLifePage.module.css';
@@ -17,8 +18,8 @@ interface Props { lang: Lang; recent: Announcement[]; upcoming: ParishEvent[]; b
 export default function ParishLifePage({ lang, recent, upcoming, bulletin, albums }: Props) {
   const s = t(lang);
   const communityPhoto = (id: number) => {
-    const photo = anniversaryPhotos.find(item => item.id === id)!;
-    return { src: photo.src, alt: photo.alt[lang] };
+    const { src, alt } = parishPhoto(id, lang);
+    return { src, alt };
   };
   const bulletinDate = bulletin ? formatDate(new Date(`${bulletin.date}T12:00:00Z`), lang, { dateStyle: 'long', timeZone: 'UTC' }) : null;
   return (
@@ -29,20 +30,18 @@ export default function ParishLifePage({ lang, recent, upcoming, bulletin, album
       <div className="container page-body">
         <div className={styles.directory}>
           <section>
-            <Icon name="bell" size={36} />
-            <h2><a href={href(lang, 'parish-life', 'bulletin')}>{s.sub.bulletin}</a></h2>
-            {bulletin && bulletinDate
-              ? <a className="more" href={`/media/${bulletin.fileKey}`} type="application/pdf">{s.news.bulletinOf(bulletinDate)} (PDF)</a>
-              : <p>{s.bulletins.none}</p>}
+            <div className={styles.cover}><BulletinCover lang={lang} href={bulletin ? `/media/${bulletin.fileKey}` : undefined} date={bulletinDate ?? undefined} /></div>
+            <h2><a href={href(lang, 'parish-life', 'bulletin')}>{s.sub.bulletin}<Icon name="arrow" size={24} /></a></h2>
+            <p>{bulletinDate ? s.news.bulletinOf(bulletinDate) : s.bulletins.none}</p>
           </section>
           <section>
-            <Icon name="cross" size={36} />
-            <h2><a href={href(lang, 'parish-life', 'faith-formation')}>{s.sub.faithFormation}</a></h2>
+            <img {...parishPhoto(3727, lang)} className={styles.fans} loading="lazy" decoding="async" />
+            <h2><a href={href(lang, 'parish-life', 'faith-formation')}>{s.sub.faithFormation}<Icon name="arrow" size={24} /></a></h2>
             <p>{lang === 'vi' ? 'Tìm hiểu cách chuẩn bị cho con rước lễ lần đầu hoặc lãnh nhận bí tích Thêm Sức.' : 'Find out how to prepare your child for First Communion or Confirmation.'}</p>
           </section>
           <section>
-            <Icon name="facade" size={36} />
-            <h2><a href={href(lang, 'parish-life', 'parish-groups')}>{s.sub.parishGroups}</a></h2>
+            <img {...parishPhoto(5988, lang)} loading="lazy" decoding="async" />
+            <h2><a href={href(lang, 'parish-life', 'parish-groups')}>{s.sub.parishGroups}<Icon name="arrow" size={24} /></a></h2>
             <p>{lang === 'vi' ? 'Hát lễ, giúp đỡ người lân cận hoặc làm quen với các gia đình khác.' : 'Sing at Mass, help a neighbor, or meet other families in the parish.'}</p>
           </section>
         </div>
@@ -72,6 +71,15 @@ export default function ParishLifePage({ lang, recent, upcoming, bulletin, album
           </section>
         )}
       </div>
+      <section className={styles.celebration} aria-labelledby="celebrate-h">
+        <div className="container">
+          <div className={styles.celebrationHead}>
+            <h2 id="celebrate-h">{s.life.celebrateTitle}</h2>
+            <a href={`${href(lang, 'our-parish', 'history')}#anniversary-2025`}>{s.life.seePhotos}<Icon name="arrow" size={22} /></a>
+          </div>
+          <div className={styles.strip}>{[5995, 5985, 5992, 5993].map((id) => <img key={id} {...parishPhoto(id, lang)} loading="lazy" decoding="async" />)}</div>
+        </div>
+      </section>
     </>
   );
 }

@@ -1,10 +1,12 @@
 /** Religious education and the sacraments. */
 import PageHead from '../components/ui/PageHead';
+import Icon from '../components/ui/Icon';
 import Verified from '../components/ui/Verified';
-import OfficeNote from '../components/ui/OfficeNote';
+import ActionBand from '../components/ui/ActionBand';
 import { t, href, type Lang } from '../lib/i18n';
 import { religiousEducation as re, sacraments, visible } from '../content/parish';
 import { pagePhoto } from '../lib/photos';
+import { callAction, emailAction } from '../lib/actions';
 import styles from './FaithFormationPage.module.css';
 
 export default function FaithFormationPage({ lang }: { lang: Lang }) {
@@ -13,8 +15,7 @@ export default function FaithFormationPage({ lang }: { lang: Lang }) {
   return (
     <>
       <PageHead lang={lang} title={s.sub.faithFormation} lede={s.life.faithText} parent={{ label: s.nav.parishLife, path: ['parish-life'] }} photo={pagePhoto('entrance', lang)} />
-      <div className="container page-body split">
-        <div>
+      <div className={`container page-body ${styles.body}`}>
           {visible(re) && (re.schedule || re.ages || re.fees) && (
             <Verified lang={lang} block={re} showDate quiet>
               {re.schedule && <section className="block"><h2>{s.re.schedule}</h2><p>{re.schedule[lang]}</p></section>}
@@ -32,12 +33,11 @@ export default function FaithFormationPage({ lang }: { lang: Lang }) {
           {sacramentPages.length > 0 && (
             <section className="block">
               <h2>{s.sub.sacraments}</h2>
-              <ul className={styles.links}>{sacramentPages.map((x) => <li key={x.slug}><a href={href(lang, 'parish-life', 'faith-formation', x.slug)}>{x.title[lang]}</a></li>)}</ul>
+              <ul className={styles.links}>{sacramentPages.map((x) => <li key={x.slug}><a href={href(lang, 'parish-life', 'faith-formation', x.slug)}>{x.title[lang]}<Icon name="arrow" size={22} /></a></li>)}</ul>
             </section>
           )}
-        </div>
-        <aside className="side"><OfficeNote lang={lang} /></aside>
       </div>
+      <ActionBand actions={[...callAction(lang), ...emailAction(lang)]} label={s.contact.office} />
     </>
   );
 }

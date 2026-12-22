@@ -35,7 +35,7 @@ export default function HistoryPage({ lang, children, centennial }: Props) {
         <div className={`container ${styles.story}`}>
           <nav aria-label={s.history.label}>
             {history.chapters.map((chapter, i) => (
-              <a key={chapter.title.en} href={`#chapter-${i}`}><span>0{i + 1}</span>{chapter.title[lang]}</a>
+              <a key={chapter.title.en} href={`#chapter-${i}`}><span>{i + 1}</span>{chapter.title[lang]}</a>
             ))}
           </nav>
           {history.chapters.map((chapter, i) => (
@@ -43,7 +43,7 @@ export default function HistoryPage({ lang, children, centennial }: Props) {
               <section className={styles.chapter} id={`chapter-${i}`}>
                 {photos[i] && <img src={`/images/${photos[i].src}.webp`} alt={photos[i].alt} loading="lazy" />}
                 <div>
-                  <div className={styles.number}>{lang === 'vi' ? 'Chương' : 'Chapter'} 0{i + 1}</div>
+                  <div className={styles.number}>{lang === 'vi' ? 'Chương' : 'Chapter'} {i + 1}</div>
                   <h2>{chapter.title[lang]}</h2>
                   {chapter.body.map(p => <p key={p.en} className="reading">{p[lang]}</p>)}
                 </div>

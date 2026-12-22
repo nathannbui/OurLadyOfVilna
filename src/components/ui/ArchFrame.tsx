@@ -1,13 +1,13 @@
 /**
  * A photograph inside the shape of the church's pointed (lancet) windows, with a fine gold line
- * offset behind it, as a frame would sit behind glass. The caption, if any, sits below.
+ * around it, like the arched photographs on the other pages. The caption, if any, sits below.
  */
 import { cx } from '../../lib/cx';
 import styles from './ArchFrame.module.css';
 
-export type FocalPoint = '50% 20%' | '50% 30%' | '50% 40%' | '50% 50%' | '55% 50%';
+export type FocalPoint = '50% 20%' | '50% 30%' | '50% 40%' | '50% 50%' | '55% 50%' | '70% 50%' | '78% 50%';
 const FOCUS: Record<FocalPoint, string | undefined> = {
-  '50% 20%': styles.p50x20, '50% 30%': styles.p50x30, '50% 40%': styles.p50x40, '50% 50%': styles.p50x50, '55% 50%': styles.p55x50,
+  '50% 20%': styles.p50x20, '50% 30%': styles.p50x30, '50% 40%': styles.p50x40, '50% 50%': styles.p50x50, '55% 50%': styles.p55x50, '70% 50%': styles.p70x50, '78% 50%': styles.p78x50,
 };
 
 interface Props {

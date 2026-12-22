@@ -10,5 +10,6 @@ Nothing machine-translated or drafted by the developer is published without revi
 | `src/content/parish.ts` → `history` | History paragraph in both languages | Figma file; needs parish confirmation | ☐ |
 | `src/content/parish.ts` → `prayerCards` | Hope, Mercy, Faith and Love prayers, titles and captions (EN and VI) | **Developer drafts.** Need the parish's approval; set `approved: true` | ☐ |
 | `src/content/parish.ts` → `prayerCards` | Peace | Figma file | ☐ |
+| `src/lib/i18n.ts` (`vi`) → `life` | Celebrating together, See the celebration, Call and Email the parish office (D-34) | Developer drafts | ☐ |
 
 Staff-written announcements and events are the staff's own words and are not part of this review.
