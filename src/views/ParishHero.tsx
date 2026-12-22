@@ -1,4 +1,5 @@
 import Icon from '../components/ui/Icon';
+import { cx } from '../lib/cx';
 import styles from './ParishHero.module.css';
 
 type Photo = { src: string; alt: string };
@@ -26,7 +27,7 @@ export default function ParishHero({ label, title, image, intro, parent, frame, 
           {intro && <p>{intro}</p>}
           {action && <a className={styles.action} href={action.href}>{action.label}<Icon name="arrow" size={20} /></a>}
         </div>
-        {frame !== 'windows' ? <img {...image} className={styles[frame]} fetchPriority="high" /> : (
+        {frame !== 'windows' ? <img {...image} className={cx(frame === 'etching' && 'etching-art', styles[frame])} fetchPriority="high" /> : (
           <div className={styles.windows}>
             {image.map(photo => <img key={photo.src} {...photo} />)}
           </div>

@@ -1,30 +1,23 @@
-.grid { display: grid; padding-block: clamp(40px, 5vw, 84px); }
-.grid a {
-  display: grid;
-  grid-template-columns: clamp(90px, 11vw, 154px) 1fr;
-  column-gap: clamp(20px, 2.5vw, 38px);
-  text-decoration: none;
-}
-.grid img {
-  grid-row: span 2;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  align-self: center;
-  border-radius: 50%;
-  outline: 1px solid var(--gold);
-  outline-offset: 4px;
-}
-.grid h2 { align-self: end; display: flex; align-items: center; gap: 16px; margin: 0 0 8px; font-size: clamp(1.8rem, 3vw, 2.75rem); }
-.grid svg { color: var(--bronze); flex: none; }
-.grid a:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-.grid p { color: var(--copy); margin: 0; font: 400 1.25rem/1.45 var(--font-serif); }
+/* The parish in three parts (D-34): where it came from, what it promised, who serves it. */
+.history { display: grid; gap: 40px; align-items: center; padding-block: var(--section-pad); }
+.history img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 30%; outline: 1px solid var(--gold); outline-offset: 7px; }
+.history h2, .mission h2, .clergy h2 { font-size: var(--section); letter-spacing: var(--tracking); }
+.history h2 { max-width: 12ch; }
+.history :global(.button) { margin-top: 12px; }
+.mission { background: var(--grain), radial-gradient(ellipse at top left, var(--burgundy), var(--wine)); color: var(--on-dark); padding-block: var(--section-pad); }
+.mission > div { display: grid; gap: 36px; }
+.mission h2 { color: var(--on-dark); }
+.mission > div > div p { color: var(--on-dark-muted); max-width: 26em; margin-bottom: 10px; }
+.mission a { color: var(--on-dark-link); }
+.mission blockquote { margin: 0; }
+.mission blockquote p { margin: 0; padding-block: 18px; font: italic 400 clamp(1.5rem, 2.5vw, 2.125rem)/1.35 var(--font-serif); letter-spacing: -.01em; text-wrap: balance; border-top: 1px solid var(--on-dark-rule); }
+.mission blockquote p:last-child { border-bottom: 1px solid var(--on-dark-rule); }
+.clergy { display: grid; gap: 28px; padding-block: var(--section-pad); }
+.clergy h2 { margin: 0; }
+.clergy dl { margin: 0; border-bottom: 1px solid var(--rule); }
+.clergy dl > div { padding-block: 18px; border-top: 1px solid var(--rule); }
+.clergy dt { font: 400 clamp(1.5rem, 2vw, 1.875rem)/1.3 var(--font-serif); color: var(--burgundy); }
+.clergy dd { margin: 2px 0 0; color: var(--copy); }
 @media (min-width: 900px) {
-  .grid { grid-template-columns: 1fr 1fr; }
-  .grid a:first-child { padding-right: 4vw; border-right: 1px solid var(--rule); }
-  .grid a:last-child { padding-left: 4vw; }
-}
-@media (max-width: 899px) {
-  .grid a + a { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 30px; }
-  .grid p { font-size: 1.1rem; }
+  .history, .mission > div, .clergy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; }
 }

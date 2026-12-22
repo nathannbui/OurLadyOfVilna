@@ -1,16 +1,18 @@
 /* Homepage sections (D-25). */
-.section { padding-block: clamp(72px, 9vw, 128px); }
+.section { padding-block: var(--section-pad); }
+.life h2, .story h2 { font-size: var(--section); letter-spacing: var(--tracking); }
 .sectionSand { background: var(--sand) var(--grain); }
 
 /* Welcome: the name, and the church drawn inside its own window shape. */
 .welcome { padding-block: 48px 72px; }
 .welcomeGrid { display: grid; gap: 48px; align-items: center; }
 .welcomeName { margin: 0 0 12px; font-size: clamp(3rem, 7vw, 5.75rem); line-height: 0.96; letter-spacing: -0.03em; max-width: 9ch; }
+.welcomeName:lang(vi) { max-width: none; font-size: clamp(3rem, 5.8vw, 5rem); line-height: 1.02; white-space: nowrap; }
 .welcomeAlt { font: italic 400 clamp(1.375rem, 2.2vw, 1.875rem)/1.25 var(--font-serif); color: var(--bronze); margin: 0 0 26px; }
 .welcomeIntro { color: var(--copy); font: 400 clamp(1.1875rem, 1.6vw, 1.3125rem)/1.6 var(--font-serif); max-width: 26em; }
 .welcomeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 32px 0 0; }
 .welcomeActions a:not(:global(.button)) { display: inline-flex; min-height: var(--tap); align-items: center; font-weight: 500; }
-.welcomeArt { width: 100%; mix-blend-mode: multiply; }
+.welcomeArt { width: 100%; }
 @media (min-width: 900px) {
   .welcome { padding-block: 72px 104px; }
   .welcomeGrid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 0; }
@@ -23,11 +25,11 @@
 
 /* Homepage schedule (D-31): left-aligned like News & events; this week as a calendar (MassBoard). */
 .band {
-  padding-block: clamp(48px, 6vw, 92px);
+  padding-block: var(--section-pad);
   background: var(--grain), radial-gradient(ellipse at top left, var(--burgundy), var(--wine));
   color: var(--on-dark);
 }
-.band h2 { display: flex; align-items: center; gap: 28px; color: inherit; font-size: clamp(2.6rem, 4.6vw, 4rem); letter-spacing: -.035em; margin: 0; }
+.band h2 { display: flex; align-items: center; gap: 28px; color: inherit; font-size: var(--section); letter-spacing: var(--tracking); margin: 0; }
 .band h2::after { content: ''; flex: 1; height: 1px; background: var(--on-dark-rule); }
 .bandChanges a { color: var(--on-dark-link); }
 .bandPreview, .bandChanges { margin: 16px 0; max-width: 44rem; padding: 0; list-style: none; }
@@ -41,51 +43,61 @@
 }
 .bandMore:hover { background: var(--on-dark-label); color: var(--currant); }
 @media (max-width: 600px) {
-  .band { padding-block: 40px; }
   .band h2 { gap: 18px; }
   .bandMore { width: 100%; justify-content: center; }
 }
 
 /* The pledge: one line of it, set large. */
-.pledge { background: var(--sand) var(--grain); padding-block: clamp(64px, 8vw, 104px); text-align: center; }
+.pledge { background: var(--sand) var(--grain); padding-block: var(--section-pad); text-align: center; }
 .pledgeInner { max-width: 52rem; }
 .pledge figure { margin: 0 0 18px; }
 .pledge blockquote { margin: 0 0 18px; }
 .pledge blockquote p { font: italic 400 clamp(1.875rem, 4vw, 3.25rem)/1.2 var(--font-serif); letter-spacing: -0.02em; color: var(--burgundy); margin: 0; text-wrap: balance; }
+.pledge blockquote .pledgeOther { margin-top: 18px; font-size: clamp(1.25rem, 2vw, 1.625rem); line-height: 1.4; letter-spacing: -0.005em; color: var(--bronze); }
 .pledge figcaption { color: var(--umber); font-size: var(--text-sm); }
 .pledgePreview { display: block; margin-top: 6px; font-size: 0.8125rem; color: var(--color-warning-text); }
 
-/* Parish life: two photographs layered, then two short invitations. */
-.lifeGrid { display: grid; gap: 56px; align-items: center; }
-@media (min-width: 900px) { .lifeGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 96px; } }
-.lifeImages { position: relative; max-width: 480px; width: 100%; margin-inline: auto; padding-bottom: clamp(82px, 12vw, 126px); }
-.lifeImages .lifeArch { width: 72%; }
-.lifeInset { position: absolute; right: 0; bottom: 0; width: 63%; z-index: 2; padding: 8px; background: var(--page); box-shadow: 0 22px 44px -22px rgb(56 44 37 / 0.5); }
-.lifeArch img { object-position: 78% center; }
-.lifeInset img { aspect-ratio: 3 / 2; }
-.life h2 { margin-bottom: 28px; }
-.lifeItem { padding-block: 20px; border-top: 1px solid var(--rule); }
-.lifeItem h3 { margin-bottom: 8px; }
-.lifeItem h3 a { text-decoration: none; }
-.lifeItem h3 a:hover { text-decoration: underline; }
-.lifeItem p { color: var(--copy); max-width: 34em; margin: 0; }
-.life :global(.button) { margin-top: 20px; }
+/* Parish life: three of the church's windows, each opening onto one part of it (D-34). */
+.life h2 { margin-bottom: clamp(36px, 4.5vw, 64px); }
+.windows { list-style: none; margin: 0; padding: 0; display: grid; gap: 56px; }
+.windows li { position: relative; }
+.window { margin: 9px 9px 34px; }
+.windows h3 { margin-bottom: 8px; font-size: clamp(1.5rem, 2vw, 1.875rem); }
+.windows h3 a { text-decoration: none; }
+.windows h3 a::after { content: ''; position: absolute; inset: 0; }
+.windows li:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; }
+.windows li:focus-within { outline: 2px solid var(--color-focus); outline-offset: 8px; }
+.windows h3 a:focus-visible { outline: none; }
+.windows p { margin: 0; color: var(--copy); max-width: 34em; }
+.lifeAll { margin: clamp(36px, 4vw, 56px) 0 0; }
+@media (min-width: 760px) { .windows { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 5vw, 72px); } }
+/* On phones each window sits beside its words, so all three fit in a short scroll. */
+@media (max-width: 759px) {
+  .windows { gap: 32px; }
+  .windows li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 20px; align-content: center; }
+  .window { grid-row: 1 / span 2; margin: 5px; align-self: center; }
+  .windows h3 { align-self: end; margin-bottom: 6px; line-height: 1.2; }
+  .windows p { font-size: 1rem; line-height: 1.55; }
+}
 
-.prayerSection { padding-block: clamp(64px, 8vw, 104px); }
-
-/* A century on Sterling Street: the church at dusk behind the dates. */
-.story { position: relative; isolation: isolate; overflow: hidden; background: var(--currant); color: var(--on-dark); padding-block: clamp(80px, 10vw, 144px); }
-.storyBg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; opacity: 0.38; filter: sepia(0.35) saturate(0.8); }
-.story::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--currant) 0%, color-mix(in srgb, var(--currant) 82%, transparent) 45%, color-mix(in srgb, var(--currant) 40%, transparent) 100%); }
-.storyInner { display: grid; gap: 56px; }
-@media (min-width: 900px) { .storyInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 96px; align-items: end; } }
+/* A century on Sterling Street: the church, the story, then the dates along one gold line, as on the history page. */
+.story { background: var(--grain), radial-gradient(ellipse at top, var(--wine), var(--currant)); color: var(--on-dark); padding-block: var(--section-pad); }
+.storyTop { display: grid; gap: 40px; align-items: center; }
+.storyPhoto { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 20%; outline: 1px solid var(--gold); outline-offset: 7px; }
+@media (min-width: 900px) { .storyTop { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 96px; } }
 .story h2 { color: var(--on-dark); }
 .storyPreview { font-size: 0.875rem; color: var(--on-dark-label); }
 .storyText { font: 400 var(--text-read)/1.65 var(--font-serif); color: var(--on-dark-muted); max-width: 30em; }
 .story a { color: var(--on-dark-link); }
-.storyDates { list-style: none; margin: 0; padding: 0; }
-.storyDates li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 18px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--on-dark-rule); color: var(--on-dark-muted); line-height: 1.5; }
-.storyYear { font: 400 2rem/1 var(--font-serif); color: var(--gold); font-variant-numeric: oldstyle-nums; }
+.storyDates { list-style: none; margin: clamp(48px, 5vw, 72px) 0 0; padding: 0; }
+.storyDates li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 18px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--on-dark-rule); color: var(--on-dark-muted); font-size: 1rem; line-height: 1.5; }
+.storyYear { font: 400 2rem/1 var(--font-serif); color: var(--on-dark-label); }
+@media (min-width: 1000px) {
+  .storyDates { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .storyDates li { position: relative; display: block; padding: 28px 22px 0 0; }
+  .storyDates li::before { content: ''; position: absolute; top: -5px; left: 1px; width: 9px; height: 9px; background: var(--on-dark-label); transform: rotate(45deg); }
+  .storyYear { display: block; margin-bottom: 10px; }
+}
 
 .mobile { display: none; }
 @media (max-width: 699px) {
@@ -105,7 +117,7 @@
     justify-content: center;
     gap: 10px;
     border: 1px solid var(--burgundy);
-    border-radius: 8px;
+    border-radius: var(--radius);
     font-size: 1rem;
     text-decoration: none;
   }

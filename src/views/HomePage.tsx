@@ -6,7 +6,7 @@
  */
 import { Fragment, type ReactNode } from 'react';
 import Icon from '../components/ui/Icon';
-import ArchFrame from '../components/ui/ArchFrame';
+import ArchFrame, { type FocalPoint } from '../components/ui/ArchFrame';
 import HomeNews from './HomeNews';
 import MassBoard from '../components/ui/MassBoard';
 import LiveNow from '../components/ui/LiveNow';
@@ -15,7 +15,7 @@ import { t, href, otherLang, type Lang } from '../lib/i18n';
 import type { Announcement, ParishEvent, Bulletin, LiveNow as Live } from '../lib/db';
 import { massAt, type nextMass } from '../lib/domain/mass';
 import { massSchedule, history, mission, contact, visible, mapsUrl, links } from '../content/parish';
-import { anniversaryPhotos } from '../content/anniversary';
+import { parishPhoto } from '../lib/photos';
 import { cx } from '../lib/cx';
 import { parishDateKey, weekdayOf, toParish } from '../lib/domain/time';
 import styles from './HomePage.module.css';
@@ -40,15 +40,20 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
   const s = t(lang);
   const showSchedule = visible(massSchedule);
   const liveMass = live && showSchedule ? massAt(massSchedule.masses, live.startedAt, toParish) : null;
-  const congregation = anniversaryPhotos.find(photo => photo.id === 3663)!;
-  const singers = anniversaryPhotos.find(photo => photo.id === 3788)!;
+  // Each line of the pledge keeps "tôn thờ" together when it wraps.
+  const pledgeLine = (l: Lang) => mission[l][1]?.replace('tôn thờ', 'tôn\u00a0thờ');
+  const windows: { title: string; text: string; href: string; photo: ReturnType<typeof parishPhoto>; position: FocalPoint }[] = [
+    { title: s.life.faithTitle, text: s.life.faithText, href: href(lang, 'parish-life', 'faith-formation'), photo: parishPhoto(3663, lang), position: '78% 50%' },
+    { title: s.life.groupsTitle, text: s.life.groupsText, href: href(lang, 'parish-life', 'parish-groups'), photo: parishPhoto(5988, lang), position: '70% 50%' },
+    { title: s.life.celebrateTitle, text: s.life.celebrateText, href: `${href(lang, 'our-parish', 'history')}#anniversary-2025`, photo: parishPhoto(5994, lang), position: '78% 50%' },
+  ];
 
   return (
     <>
       <section className={styles.welcome}>
         <div className={cx('container', styles.welcomeGrid)}>
           <div className={styles.welcomeCopy}>
-            <h1 className={styles.welcomeName}>{lang === 'en' ? <>Our Lady of Vilna <br className={styles.mobile} />Parish</> : <>Giáo Xứ <br className={styles.mobile} />Đức Mẹ Vilna</>}</h1>
+            <h1 className={styles.welcomeName}>{lang === 'en' ? <>Our Lady of Vilna <br className={styles.mobile} />Parish</> : <>Giáo Xứ <br />Đức Mẹ Vilna</>}</h1>
             <p className={styles.welcomeAlt} lang={otherLang(lang)}>{s.parishNameAlt}</p>
             <p className={styles.welcomeIntro}>
               <span className={styles.desktop}>{s.welcome.intro}</span>
@@ -62,7 +67,7 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
               {visible(contact) && <a href={mapsUrl()} rel="noopener noreferrer"><Icon className={styles.mobile} name="pin" size={20} />{s.welcome.directions}</a>}
             </p>
           </div>
-          <img className={styles.welcomeArt} src="/images/hero-etching.webp" alt={s.welcome.illustration} width={1460} height={974} fetchPriority="high" decoding="async" />
+          <img className={cx('etching-art', styles.welcomeArt)} src="/images/hero-etching.webp" alt={s.welcome.illustration} width={1460} height={974} fetchPriority="high" decoding="async" />
         </div>
       </section>
 
@@ -96,7 +101,10 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
           <div className={cx('container', styles.pledgeInner)}>
             <h2 id="pledge-h" className="visually-hidden">{s.mission.title}</h2>
             <figure>
-              <blockquote lang={lang}><p>{mission[lang][1]}</p></blockquote>
+              <blockquote>
+                <p lang={lang}>{pledgeLine(lang)}</p>
+                <p className={styles.pledgeOther} lang={otherLang(lang)}>{pledgeLine(otherLang(lang))}</p>
+              </blockquote>
               <figcaption>{s.mission.firstLine}{!mission.verified && <span className={styles.pledgePreview}> ({s.unverifiedBanner})</span>}</figcaption>
             </figure>
             <p><a className="more" href={href(lang, 'our-parish', 'mission')}>{s.mission.title}</a></p>
@@ -105,43 +113,38 @@ export default function HomePage({ lang, scheduleChanges, featured, upcoming, bu
       )}
 
       <section className={cx(styles.section, styles.life)} aria-labelledby="life-h">
-        <div className={cx('container', styles.lifeGrid)}>
-          <div className={styles.lifeImages}>
-            <ArchFrame className={styles.lifeArch} src={congregation.src} alt={congregation.alt[lang]} width={congregation.width} height={congregation.height} />
-            <figure className={cx('photo', styles.lifeInset)}>
-              <img src={singers.src} alt={singers.alt[lang]} width={singers.width} height={singers.height} loading="lazy" decoding="async" />
-            </figure>
-          </div>
-          <div>
-            <h2 id="life-h">{s.life.title}</h2>
-            <div className={styles.lifeItem}>
-              <h3><a href={href(lang, 'parish-life', 'faith-formation')}>{s.life.faithTitle}</a></h3>
-              <p>{s.life.faithText}</p>
-            </div>
-            <div className={styles.lifeItem}>
-              <h3><a href={href(lang, 'parish-life', 'parish-groups')}>{s.life.groupsTitle}</a></h3>
-              <p>{s.life.groupsText}</p>
-            </div>
-            <p><a className="button button--secondary" href={href(lang, 'parish-life')}>{s.nav.parishLifeAll}</a></p>
-          </div>
+        <div className="container">
+          <h2 id="life-h">{s.life.title}</h2>
+          <ul className={styles.windows}>
+            {windows.map((w) => (
+              <li key={w.title}>
+                <ArchFrame {...w.photo} position={w.position} className={styles.window} />
+                <h3><a href={w.href}>{w.title}</a></h3>
+                <p>{w.text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.lifeAll}><a className="button button--secondary" href={href(lang, 'parish-life')}>{s.nav.parishLifeAll}</a></p>
         </div>
       </section>
 
       {fan && (
-        <section className={cx(styles.section, styles.sectionSand, styles.prayerSection)} aria-label={s.nav.prayerCards}>
+        <section className={cx(styles.section, styles.sectionSand)} aria-label={s.nav.prayerCards}>
           <div className="container">{fan}</div>
         </section>
       )}
 
       {visible(history) && (
         <section className={styles.story} aria-labelledby="story-h">
-          <img className={styles.storyBg} src="/images/church-sterling-street.webp" alt="" width={1114} height={899} loading="lazy" decoding="async" />
-          <div className={cx('container', styles.storyInner)}>
-            <div>
-              <h2 id="story-h">{s.history.title.split('\n').map((line, i) => <Fragment key={line}>{i > 0 && <br />}{line}</Fragment>)}</h2>
-              {!history.verified && <p className={styles.storyPreview}>{s.unverifiedBanner}</p>}
-              <p className={styles.storyText}>{history.text[lang]}</p>
-              <p><a className="more" href={href(lang, 'our-parish', 'history')}>{s.sub.history}</a></p>
+          <div className="container">
+            <div className={styles.storyTop}>
+              <img className={styles.storyPhoto} src="/images/church-sterling-street.webp" alt={s.history.photoAlt} width={1114} height={899} loading="lazy" decoding="async" />
+              <div>
+                <h2 id="story-h">{s.history.title.split('\n').map((line, i) => <Fragment key={line}>{i > 0 && <br />}{line}</Fragment>)}</h2>
+                {!history.verified && <p className={styles.storyPreview}>{s.unverifiedBanner}</p>}
+                <p className={styles.storyText}>{history.text[lang]}</p>
+                <p><a className="more" href={href(lang, 'our-parish', 'history')}>{s.sub.history}</a></p>
+              </div>
             </div>
             <ol className={styles.storyDates} aria-label={s.history.dates}>
               {history.timeline.filter((d) => d.key).map((d) => <li key={d.year}><span className={styles.storyYear}>{d.year}</span><span>{d.anchor

@@ -95,6 +95,8 @@ const en = {
     findOffice: 'Find the parish office',
     groupsText: 'If you’d like to sing at Mass, help a neighbor or meet other families, tell the parish office what interests you and which Mass you attend.',
     contactParish: 'Contact the parish',
+    celebrateTitle: 'Celebrating together', celebrateText: 'Lion dances, songs and áo dài: see photographs from the parish’s 100th anniversary in October 2025.',
+    seePhotos: 'See the celebration', call: 'Call the parish office', write: 'Email the parish office',
     gardenAlt: 'Statue of Mary in the parish garden',
   },
   prayer: {
@@ -110,7 +112,7 @@ const en = {
   ourParish: { intro: 'Our Lady of Vilna is home to the Vietnamese Martyrs Catholic Community in Worcester, Massachusetts. We celebrate Mass in English and Vietnamese.' },
   mission: {
     title: 'Our mission', caption: 'The pledge of the Vietnamese Martyrs Catholic Community, Worcester, February 16, 1997',
-    originalNote: 'The pledge was written in Vietnamese. The original is printed beside this translation.', original: 'The Vietnamese original', firstLine: 'From the community’s pledge',
+    originalNote: 'The pledge was written in Vietnamese. The original is printed beside this translation.', original: 'The Vietnamese original', translation: 'In English', firstLine: 'From the community’s pledge',
   },
   massTimes: {
     title: 'Mass times', weekend: 'Weekend Mass', weekday: 'Weekday Mass', confession: 'Confession', intentions: 'Mass intentions', holyDays: 'Holy days of obligation', to: 'to', devotions: 'Devotions',
@@ -131,7 +133,7 @@ const en = {
   sacraments: { title: 'Sacraments', requirements: 'Requirements', steps: 'How to begin', contact: 'Who to contact' },
   re: {
     schedule: 'Class schedule', ages: 'Ages and grades', fees: 'Fees', register: 'How to register', form: 'Registration form (PDF, to print)',
-    paperOnly: 'Registration is done on paper at the parish. Print the form, fill it in, and bring it to the parish office. This website does not collect any information about children.',
+    paperOnly: 'This website does not collect any information about children.',
   },
   groups: { contactPerson: 'Contact' },
   events: { when: 'When', where: 'Where', addToCalendar: 'Add to my calendar', openMap: 'Open in maps' },
@@ -221,6 +223,8 @@ const vi: Dict = {
     findOffice: 'Tìm văn phòng giáo xứ',
     groupsText: 'Nếu quý vị muốn hát lễ, giúp đỡ người lân cận hay làm quen với các gia đình khác, xin cho văn phòng giáo xứ biết nguyện vọng và giờ lễ quý vị thường tham dự.',
     contactParish: 'Liên hệ giáo xứ',
+    celebrateTitle: 'Cùng nhau mừng lễ', celebrateText: 'Múa lân, ca hát và tà áo dài: xem hình ảnh mừng 100 năm thành lập giáo xứ, tháng 10 năm 2025.',
+    seePhotos: 'Xem hình ngày lễ', call: 'Gọi văn phòng giáo xứ', write: 'Gửi email cho văn phòng giáo xứ',
     gardenAlt: 'Tượng Đức Mẹ trong vườn giáo xứ',
   },
   prayer: {
@@ -236,7 +240,7 @@ const vi: Dict = {
   ourParish: { intro: 'Giáo Xứ Đức Mẹ Vilna là mái nhà của Cộng đoàn Các Thánh Tử Đạo Việt Nam tại Worcester, Massachusetts. Giáo xứ cử hành Thánh lễ bằng tiếng Anh và tiếng Việt.' },
   mission: {
     title: 'Tôn chỉ', caption: 'Tôn chỉ của Cộng đoàn Các Thánh Tử Đạo Việt Nam, Worcester, ngày 16 tháng 2 năm 1997',
-    originalNote: '', original: 'Nguyên bản tiếng Việt', firstLine: 'Trích tôn chỉ của cộng đoàn',
+    originalNote: '', original: 'Nguyên bản tiếng Việt', translation: 'Bản tiếng Anh', firstLine: 'Trích tôn chỉ của cộng đoàn',
   },
   massTimes: {
     title: 'Giờ lễ', weekend: 'Lễ cuối tuần', weekday: 'Lễ ngày thường', confession: 'Giải tội', intentions: 'Xin lễ', holyDays: 'Lễ buộc', to: 'đến', devotions: 'Lòng sùng kính',
@@ -257,7 +261,7 @@ const vi: Dict = {
   sacraments: { title: 'Bí tích', requirements: 'Điều kiện', steps: 'Cách bắt đầu', contact: 'Liên lạc' },
   re: {
     schedule: 'Lịch học', ages: 'Độ tuổi và lớp', fees: 'Học phí', register: 'Cách ghi danh', form: 'Phiếu ghi danh (PDF, để in)',
-    paperOnly: 'Việc ghi danh được thực hiện bằng giấy tại giáo xứ. Xin in phiếu, điền vào và mang đến văn phòng giáo xứ. Trang mạng này không thu nhận bất cứ thông tin nào về các em.',
+    paperOnly: 'Trang mạng này không thu nhận bất cứ thông tin nào về các em.',
   },
   groups: { contactPerson: 'Liên lạc' },
   events: { when: 'Thời gian', where: 'Địa điểm', addToCalendar: 'Thêm vào lịch', openMap: 'Mở bản đồ' },

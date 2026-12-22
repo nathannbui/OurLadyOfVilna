@@ -20,7 +20,7 @@ export default function MissionPage({ lang }: { lang: Lang }) {
           {lang === 'en' ? (
             <>
               <div className={styles.parallel}>
-                <div>{lines('en')}</div>
+                <div><h2 className={styles.parallelHead}>{s.mission.translation}</h2>{lines('en')}</div>
                 <div><h2 className={styles.parallelHead}>{s.mission.original}</h2>{lines('vi', true)}</div>
               </div>
               <p className="small muted">{s.mission.originalNote}</p>

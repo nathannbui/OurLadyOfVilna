@@ -50,7 +50,7 @@ export default function Lightbox({ lang, photos, feature }: Props) {
       </ul>
       {feature && (
         <button className={styles.viewAll} type="button" onClick={(e) => open(e, 0)} aria-haspopup="dialog">
-          {lang === 'vi' ? `Xem tất cả ${n} hình` : `View all ${n} photos`} <span aria-hidden="true">→</span>
+          {lang === 'vi' ? `Xem tất cả ${n} hình` : `View all ${n} photos`}
         </button>
       )}
       <dialog
